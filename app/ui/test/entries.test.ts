@@ -6,7 +6,7 @@ import EntryCard from '@/components/app/EntryCard.vue'
 import { InitialsAvatar } from '@/components/ui/avatar'
 import { ScoreStamp } from '@/components/ui/score-stamp'
 import { useEntries } from '@/composables/useEntries'
-import { groupByMonth, groupByWritten, takeMerged } from '@/lib/entries'
+import { groupByMonth, takeMerged } from '@/lib/entries'
 import { expectAccessible } from './axe'
 
 function visit(id: string, date: string, created: string): RestaurantReview {
@@ -85,23 +85,6 @@ describe('takeMerged', () => {
 })
 
 describe('groups', () => {
-  it('groups the table by the past week and the months', () => {
-    const now = new Date('2026-11-23T12:00:00.000Z')
-    const groups = groupByWritten(
-      [
-        visit('a', '2026-10-02', '2026-11-22T10:00:00.000Z'),
-        visit('b', '2026-11-01', '2026-11-10T10:00:00.000Z'),
-        visit('c', '2026-10-01', '2026-10-05T10:00:00.000Z'),
-      ],
-      now,
-    )
-    expect(groups.map((g) => [g.label, ids(g.entries)])).toEqual([
-      ['Past week', ['a']],
-      ['Earlier in November', ['b']],
-      ['October 2026', ['c']],
-    ])
-  })
-
   it('groups a journal by the month of the date', () => {
     const groups = groupByMonth([visit('a', '2026-11-22', '2026-11-22T10:00:00.000Z'), cook('b', '2026-10-30', '2026-11-22T11:00:00.000Z')])
     expect(groups.map((g) => [g.label, ids(g.entries)])).toEqual([

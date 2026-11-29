@@ -1,24 +1,24 @@
 <script setup lang="ts">
-import { ChefHatIcon, UtensilsIcon } from 'lucide-vue-next'
-import { pantryIcon } from '@/lib/pantry'
 import { computed } from 'vue'
 import { CoverPhoto } from '@/components/ui/cover-photo'
 import { RatingDisplay } from '@/components/ui/rating-display'
 import { ScoreStamp } from '@/components/ui/score-stamp'
 import { type AnyReview, kindOf, parentNameOf, reviewPathOf } from '@/lib/reviewKinds'
+import { kindIcons } from './kindIcons'
 import ReviewDate from './ReviewDate.vue'
 
 // EntryCard shows one review as one experience. The photo variant is for a
 // review with photos. See decision 00009.
-const props = withDefaults(defineProps<{ review: AnyReview; variant?: 'photo' | 'row'; showCreator?: boolean }>(), {
+// tag is a label above the subject, such as "On this day".
+const props = withDefaults(defineProps<{ review: AnyReview; variant?: 'photo' | 'row'; showCreator?: boolean; tag?: string }>(), {
   variant: undefined,
   showCreator: true,
+  tag: undefined,
 })
 
 const photo = computed(() => props.review.photos[0] ?? null)
 const shape = computed(() => props.variant ?? (photo.value ? 'photo' : 'row'))
-const icons = { restaurant: UtensilsIcon, recipe: ChefHatIcon, pantryItem: pantryIcon }
-const icon = computed(() => icons[kindOf(props.review)])
+const icon = computed(() => kindIcons[kindOf(props.review)])
 const subject = computed(() => parentNameOf(props.review))
 </script>
 
@@ -49,6 +49,7 @@ const subject = computed(() => parentNameOf(props.review))
       <component :is="icon" v-else class="size-6" aria-hidden="true" />
     </div>
     <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+      <p v-if="tag" class="bg-accent text-accent-foreground self-start rounded-full px-2.5 py-0.5 text-xs font-semibold">{{ tag }}</p>
       <p class="kicker text-sm" aria-hidden="true">{{ subject }}</p>
       <h3 class="font-serif text-lg leading-[23px] font-semibold wrap-anywhere">
         <RouterLink :to="reviewPathOf(review)" class="rounded-sm after:absolute after:inset-0 after:rounded-xl">

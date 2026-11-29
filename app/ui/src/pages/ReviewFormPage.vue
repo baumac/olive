@@ -13,6 +13,7 @@ import { PhotoUpload } from '@/components/ui/photo-upload'
 import { RatingInput } from '@/components/ui/rating-input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
+import { noteReviewDate } from '@/composables/useDigest'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { apiFailure, fieldErrors, notApprovedText, writeLimitText } from '@/lib/api'
 import { clearDraft, saveDraft, takeDraft } from '@/lib/drafts'
@@ -286,6 +287,7 @@ async function submit() {
       ? await kind.updateReview(parentId, props.reviewId, { date, scores: scoreValues(), title, feedback: feedback || null })
       : await kind.createReview(parentId, { date, scores: scoreValues(), title, feedback: feedback || undefined })
     clearDraft(draftKey.value)
+    noteReviewDate(result.date)
     toast.success('Review saved', { description: result.title })
     if (!(await uploadQueued(result.id))) {
       // The edit page shows the saved review. The person can add the photo again.

@@ -11,7 +11,9 @@ The system is shadcn-vue with Tailwind CSS v4, as decision 00009 decides. The to
 - Show data as the API stores it: tags in lowercase with hyphens (`wood-fired`), names and titles as typed.
 - Name the review scores in plain words: "Space", "Service", "Food", "Value" for restaurants, and "Taste", "Ease", "Instructions", "Value" for recipes. The API calls the restaurant value score `price`. "Value" tells that a high score is good.
 - A review is an entry in the UI. Its date reads "Visited on 14 Nov 2026" or "Cooked on 22 Nov 2026".
-- The words of the journal: "On the table" for the home, "Past week" and the months for the groups, "Every visit" and "Every cook" for the reviews of a subject, "You" for the journal of the signed in person.
+- The words of the journal: "On the table" for the home, "Every visit" and "Every cook" for the reviews of a subject, "You" for the journal of the signed in person.
+- The words of the weeks: "This week so far", "Last week", "Week of 16 November 2026", "In progress", "Top scores", "New on the table", "Memories", "A year ago this week", "On this day", "Every entry", "A quiet week", and "All weeks". See decision 00013.
+- The counts of a week read "14 entries from 6 people · 3 new on the table" and "6 visits · 5 cooks · 3 tastings". A digest has no rank numbers and no average of the week.
 - No emoji and no exclamation marks.
 
 ## Visual foundations
@@ -57,9 +59,9 @@ The system is shadcn-vue with Tailwind CSS v4, as decision 00009 decides. The to
 
 ## Components
 
-From shadcn-vue: `Button`, `Input`, `Textarea`, `Label`, `Form`, `Select`, `Card`, `Badge`, `Alert`, `Dialog`, `Skeleton`, `Avatar`, `Sonner` (our `Toast`) and `DropdownMenu`. Project components in `app/ui/src/components/ui/`, one folder each: `RatingInput`, `RatingDisplay`, `ScoreStamp`, `TagInput`, `LoadMore`, `ThemeToggle`, `UserMenu`, `SignInForm`, `SignUpForm`, `FilterBar`, `EmptyState`, `PhotoUpload`, `PhotoGrid`, `PhotoViewer`, `CoverPhoto` and `MapView`. `AppHeader`, `BottomNav`, `EntryCard`, `PantryItemCard`, `CategoryChips`, `ScoreSummary`, `VisitorNote`, `ErrorPage` and `KindSwitch` know the routes or the kinds, and `LocationField`, `FavoriteButton`, and `SaveToListMenu` call the API, so they live in `app/ui/src/components/app/`. The Pages group shows whole pages: `SignInPage` and `SignUpPage` live in `app/ui/src/pages/`. Screens use these components and never style native controls directly. A new component goes into the set only when a screen needs it.
+From shadcn-vue: `Button`, `Input`, `Textarea`, `Label`, `Form`, `Select`, `Card`, `Badge`, `Alert`, `Dialog`, `Skeleton`, `Avatar`, `Sonner` (our `Toast`) and `DropdownMenu`. Project components in `app/ui/src/components/ui/`, one folder each: `RatingInput`, `RatingDisplay`, `ScoreStamp`, `TagInput`, `LoadMore`, `ThemeToggle`, `UserMenu`, `SignInForm`, `SignUpForm`, `FilterBar`, `EmptyState`, `PhotoUpload`, `PhotoGrid`, `PhotoViewer`, `CoverPhoto` and `MapView`. `AppHeader`, `BottomNav`, `EntryCard`, `PantryItemCard`, `CategoryChips`, `ScoreSummary`, `VisitorNote`, `ErrorPage`, `KindSwitch`, `DigestLead`, `TopScores`, `NewOnTheTable`, `MemoryList` and `WeekRow` know the routes or the kinds, and `LocationField`, `FavoriteButton`, and `SaveToListMenu` call the API, so they live in `app/ui/src/components/app/`. The Pages group shows whole pages: `SignInPage` and `SignUpPage` live in `app/ui/src/pages/`. Screens use these components and never style native controls directly. A new component goes into the set only when a screen needs it.
 
-The previews here are static HTML renditions of the Vue components. They show the look and the states, not the behavior. The components are in `app/ui`. Sync this system from the code with `/design-sync` in Claude Code, so the previews run the Vue components and stay in step with them. The design canvas "The Table: a food journal redesign" has the screens these components make.
+The previews here are static HTML renditions of the Vue components. They show the look and the states, not the behavior. The components are in `app/ui`. Sync this system from the code with `/design-sync` in Claude Code, so the previews run the Vue components and stay in step with them. The design canvas "The Table: a food journal redesign" has the screens these components make. The design canvas "Weekly digest mockup" has the home, the digest page, and the archive.
 
 Format dates, numbers and API text as the "Dates, numbers and language" section says. Sign up, sign in, tokens and sign out follow the "User authentication" section.
 

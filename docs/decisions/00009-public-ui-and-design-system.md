@@ -19,7 +19,7 @@ The users want to see a score at a glance and to fill a form fast.
 Most visitors arrive through a shared link. The page of a review or a list is often their first page of the app.
 
 Expected outcome:
-- the home shows the latest reviews of all users, the newest written first
+- the home shows the entries of all users by week. See decision 00013.
 - a user adds a review from each screen with one button, and selects or adds the restaurant or the recipe in the same form
 - each reviewer has a journal of the own entries by month
 - a shared review or list tells a visitor without an account what the app is
@@ -62,13 +62,13 @@ Out of scope:
 ## The concepts
 
 - **Entry**: one review, shown as one experience. It has the photo, the subject, the title, the reviewer, the date, and the overall. The API calls it a review. See decision 00005.
-- **Table**: the home at `/`. It shows the latest entries of all users, the newest written first.
+- **Table**: the home at `/`. It shows this week so far, the digest of the last finished week, and the memories. See decision 00013.
 - **Journal**: the page of one reviewer. It has the entries by month, the favorites, and the lists. See decision 00006.
 - **Score stamp**: the overall in a round saffron disc. It sits on photos and is the pin of the maps.
 - **Score block**: the large overall with each score on a line, as on a menu.
 
 Examples:
-- Ana opens the app. The table shows that Priya visited Kin Khao Noodle Bar two days ago and gave it 8.8.
+- Ana opens the app. "This week so far" shows that Priya visited Kin Khao Noodle Bar and gave it 8.8.
 - Ana selects "Add review" in the bottom bar, then "I ate out". She selects Luigi's Trattoria, "Yesterday", four scores, and a title.
 - Ana sends the link of her review to a friend. The friend sees the photo, the score block, and the feedback. A note at the end tells what Olive is.
 
@@ -127,11 +127,9 @@ A new component goes into the set only when a screen needs it.
 ## The table
 
 - the heading is "On the table", with the day above it and "What everyone ate, cooked, and tasted lately." below it
-- "All", "Ate out", "Cooked", and "Tasted" select the kinds. `?kind=restaurants`, `?kind=recipes`, and `?kind=pantry` keep the selection in the URL.
-- the groups are "Past week", then the months, such as "Earlier in November" and "October 2026". The group comes from `created`, the time the review was written. A late review of an old dinner is then at the top, with its own "Visited on" date.
+- decision 00013 has the sections of the home: "This week so far", the digest of the last finished week, and the memories
 - an entry with photos shows the first photo with the score stamp. An entry without photos is a short row with the overall on the right.
 - an entry shows the subject, the title, the reviewer, and "Visited on 20 Nov 2026" or "Cooked on 22 Nov 2026"
-- "Load more entries" loads the next entries
 - a signed out visitor sees two sentences above the entries. They tell what the scores are and link to the sign up page.
 
 ## Lists of subjects
@@ -251,10 +249,11 @@ A new component goes into the set only when a screen needs it.
 - a middleware of the SDK handles a `401`. See decision 00003.
 - forms save a draft in `sessionStorage` before each request that needs an account, and restore it after sign in
 
-## The table
+## The journal entries
 
-- `useEntries` loads `listAllRestaurantReviews`, `listAllRecipeReviews`, and `listAllPantryItemReviews` with `sort=-created`. Each source keeps its own cursor.
-- it merges the loaded entries by the key of the sort, the newest first. The table uses `-created`. The journal uses `-date`, which sorts by `date`, then `created`.
+- decision 00013 has the requests of the home, the digest pages, and the archive
+- `useEntries` loads the review lists of a reviewer. Each source keeps its own cursor.
+- it merges the loaded entries by the key of the sort, the newest first. The journal uses `-date`, which sorts by `date`, then `created`.
 - with both sources, the order is always this key. The sort control and the score filters need one kind.
 - the merged list ends where a source runs out of loaded entries but has more pages. Each shown entry is then in its final place.
 - "Load more entries" loads the next page of each source that has run out
