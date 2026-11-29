@@ -42,7 +42,7 @@ test('a quiet week links the weeks around it', async ({ page }) => {
 })
 
 test('a future week and a date that does not exist show the not found screen', async ({ page }) => {
-  for (const path of [`/weeks/${mondayOf(new Date(), 1)}`, '/weeks/2026-02-30', '/weeks/abc', '/weeks/1899-12-25']) {
+  for (const path of [`/weeks/${mondayOf(new Date(), 1)}`, '/weeks/2026-02-30', '/weeks/abc', '/weeks/1899-12-25', '/weeks/9999-12-28']) {
     await page.goto(path)
     await expect(page.getByRole('heading', { name: 'We cannot find this page' }), path).toBeVisible()
   }

@@ -1,16 +1,18 @@
 import type { Ref } from 'vue'
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { archiveSources, loadArchivePages } from '@/composables/useDigest'
 import { apiFailure } from '@/lib/api'
 import { takeMerged } from '@/lib/entries'
 import type { AnyReview } from '@/lib/reviewKinds'
-import { type WeekSummary, browserZone, groupByWeek } from '@/lib/weeks'
+import { type WeekSummary, browserZone, groupByWeek, weekOfInstant } from '@/lib/weeks'
 
 // weeksPerLoad is the number of complete weeks that one load adds.
 export const weeksPerLoad = 10
 
 export interface Weeks {
   zone: Ref<string>
+  // current is the Monday of the current week.
+  current: Ref<string>
   weeks: Ref<WeekSummary[]>
   hasMore: Ref<boolean>
   loading: Ref<boolean>
@@ -23,9 +25,11 @@ export interface Weeks {
 
 // useWeeks lists the weeks with entries, the newest first. It merges the
 // reviews of all kinds by the time they were written. A week shows only
-// when the merge has passed its start. See decision 00013.
+// when the merge has passed its start. A new zone or current week on a
+// visible tab loads it again. See decision 00013.
 export function useWeeks(): Weeks {
   const zone = ref(browserZone())
+  const current = ref(weekOfInstant(new Date(), zone.value).monday)
   const weeks = ref<WeekSummary[]>([])
   const hasMore = ref(false)
   const loading = ref(true)
@@ -64,6 +68,7 @@ export function useWeeks(): Weeks {
   async function reload() {
     const g = ++generation
     zone.value = browserZone()
+    current.value = weekOfInstant(new Date(), zone.value).monday
     sources = archiveSources()
     merged = []
     loading.value = true
@@ -100,5 +105,17 @@ export function useWeeks(): Weeks {
     }
   }
 
-  return { zone, weeks, hasMore, loading, loadingMore, failed, moreFailed, reload, loadMore }
+  function onVisible() {
+    if (document.visibilityState !== 'visible') {
+      return
+    }
+    const z = browserZone()
+    if (z !== zone.value || weekOfInstant(new Date(), z).monday !== current.value) {
+      void reload()
+    }
+  }
+  onMounted(() => document.addEventListener('visibilitychange', onVisible))
+  onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible))
+
+  return { zone, current, weeks, hasMore, loading, loadingMore, failed, moreFailed, reload, loadMore }
 }

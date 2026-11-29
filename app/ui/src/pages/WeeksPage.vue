@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CircleAlertIcon, MessageSquareIcon } from 'lucide-vue-next'
-import { computed, onMounted } from 'vue'
+import { computed, nextTick, onMounted } from 'vue'
 import WeekRow from '@/components/app/WeekRow.vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -10,7 +10,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { useWeeks } from '@/composables/useWeeks'
 import { formatCount } from '@/lib/format'
-import { weekOfInstant } from '@/lib/weeks'
 
 usePageTitle('All weeks')
 
@@ -18,7 +17,19 @@ usePageTitle('All weeks')
 const archive = useWeeks()
 onMounted(() => void archive.reload())
 
-const current = computed(() => weekOfInstant(new Date(), archive.zone.value).monday)
+const rowId = (monday: string) => `week-${monday}`
+
+// loadMore moves the focus to the first new week. A keyboard user then
+// goes on from there after the button goes away.
+async function loadMore() {
+  const start = archive.weeks.value.length
+  await archive.loadMore()
+  await nextTick()
+  const first = archive.weeks.value[start]
+  if (first) {
+    document.getElementById(rowId(first.week.monday))?.focus()
+  }
+}
 const status = computed(() => {
   if (archive.loading.value) {
     return 'Loading weeks'
@@ -55,8 +66,8 @@ const status = computed(() => {
     />
     <template v-else>
       <ul class="flex flex-col gap-3">
-        <li v-for="w in archive.weeks.value" :key="w.week.monday">
-          <WeekRow :summary="w" :in-progress="w.week.monday === current" />
+        <li v-for="w in archive.weeks.value" :id="rowId(w.week.monday)" :key="w.week.monday" tabindex="-1" class="rounded-xl">
+          <WeekRow :summary="w" :in-progress="w.week.monday === archive.current.value" />
         </li>
       </ul>
       <Alert v-if="archive.moreFailed.value" variant="destructive">
@@ -64,7 +75,7 @@ const status = computed(() => {
         <AlertTitle>More weeks did not load</AlertTitle>
         <AlertDescription>Check your connection and try again.</AlertDescription>
       </Alert>
-      <LoadMore :cursor="archive.hasMore.value ? 'more' : null" :loading="archive.loadingMore.value" label="Load more weeks" @load="archive.loadMore" />
+      <LoadMore :cursor="archive.hasMore.value ? 'more' : null" :loading="archive.loadingMore.value" label="Load more weeks" @load="loadMore" />
     </template>
   </main>
 </template>

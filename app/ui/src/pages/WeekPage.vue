@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CircleAlertIcon } from 'lucide-vue-next'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import DigestSections from '@/components/app/DigestSections.vue'
 import EntryCard from '@/components/app/EntryCard.vue'
@@ -16,7 +16,7 @@ import { useKindQuery } from '@/composables/useKindQuery'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { formatCount } from '@/lib/format'
 import { kindOf } from '@/lib/reviewKinds'
-import { type Day, countsOf, countsText, kindCountsText, parseWeekDay, weekOf, weekTitle } from '@/lib/weeks'
+import { type Day, addDays, countsOf, countsText, kindCountsText, parseWeekDay, weekOf, weekTitle } from '@/lib/weeks'
 
 // WeekPage is the digest of one week with every entry. See decision 00013.
 const props = defineProps<{ date: string }>()
@@ -24,17 +24,21 @@ const props = defineProps<{ date: string }>()
 const route = useRoute()
 const router = useRouter()
 
-// target is the Monday of the week of the date, or null for a date that
-// is not valid.
+// target is the Monday of the week of the date. A date that is not valid
+// or after the current week gives null. weekOf then never gets a day after
+// 9999.
 function target(clock: Clock): Day | null {
   const day = parseWeekDay(props.date)
-  return day === null ? null : weekOf(day, clock.zone).monday
+  if (day === null || day > addDays(clock.current.monday, 6)) {
+    return null
+  }
+  return weekOf(day, clock.zone).monday
 }
 
 const page = useDigest(
   async (clock) => {
     const monday = target(clock)
-    if (monday === null || monday !== props.date || monday > clock.current.monday) {
+    if (monday === null || monday !== props.date) {
       return null
     }
     return loadWeekPage(weekOf(monday, clock.zone), clock)
@@ -45,7 +49,7 @@ const clock = page.clock
 const data = page.data
 
 const monday = computed(() => target(clock.value))
-const notFound = computed(() => monday.value === null || monday.value > clock.value.current.monday)
+const notFound = computed(() => monday.value === null)
 const inProgress = computed(() => monday.value === clock.value.current.monday)
 
 // Another day of a week opens its Monday.
@@ -71,6 +75,18 @@ const entriesPerLoad = 20
 const shown = ref(entriesPerLoad)
 watch([kind, () => props.date], () => (shown.value = entriesPerLoad))
 const filtered = computed(() => (kind.value === 'all' ? entries.value : entries.value.filter((e) => kindOf(e) === kind.value)))
+const entryId = (id: string) => `week-entry-${id}`
+
+// showMore moves the focus to the first new entry. A keyboard user then
+// goes on from there after the button goes away.
+async function showMore() {
+  const first = filtered.value[shown.value]
+  shown.value += entriesPerLoad
+  await nextTick()
+  if (first) {
+    document.getElementById(entryId(first.id))?.focus()
+  }
+}
 
 // linkTitle leaves out the year of a week in the year of the page.
 function linkTitle(other: Day): string {
@@ -113,6 +129,7 @@ const status = computed(() => (ready.value ? formatCount(entries.value.length, '
         <p class="font-serif text-[21px] leading-[26px] font-semibold">A quiet week</p>
         <p class="text-muted-foreground text-sm">Nobody wrote an entry in this week.</p>
       </div>
+      <h2 v-if="entries.length > 0 || data.newSubjects.length > 0" class="sr-only">The digest</h2>
       <DigestSections :digest="data" />
       <MemoryList v-if="data.memories.length > 0" :years="data.memories" headings="dates" />
 
@@ -120,14 +137,16 @@ const status = computed(() => (ready.value ? formatCount(entries.value.length, '
         <h2 id="every-entry-heading" class="font-serif text-[26px] leading-8 font-semibold">Every entry</h2>
         <KindSwitch :kind="kind" label="Show" :labels="{ all: 'All', restaurant: 'Ate out', recipe: 'Cooked', pantryItem: 'Tasted' }" />
         <ul v-if="filtered.length > 0" class="flex flex-col gap-3">
-          <li v-for="e in filtered.slice(0, shown)" :key="e.id"><EntryCard :review="e" variant="row" /></li>
+          <li v-for="e in filtered.slice(0, shown)" :id="entryId(e.id)" :key="e.id" tabindex="-1" class="rounded-xl">
+            <EntryCard :review="e" variant="row" />
+          </li>
         </ul>
         <p v-else class="text-muted-foreground text-sm">No entries of this kind in this week.</p>
         <LoadMore
           :cursor="filtered.length > shown ? 'more' : null"
           :loading="false"
           label="Load more entries"
-          @load="shown += entriesPerLoad"
+          @load="showMore"
         />
       </section>
 

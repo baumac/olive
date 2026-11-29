@@ -29,7 +29,7 @@ import {
 } from '@/lib/weeks'
 import weekStarts from '../../../specs/api/week-starts.json'
 
-// The tests run in Los Angeles and give Berlin to the week code. They then
+// The tests run in Los Angeles. They give Berlin to the week code. They then
 // show that the code uses the given zone.
 const zone = 'Europe/Berlin'
 beforeAll(() => {

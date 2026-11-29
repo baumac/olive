@@ -47,8 +47,8 @@ function formatIn(zone: string): Intl.DateTimeFormat {
   return f
 }
 
-// localMs gives the clock time of an instant in a zone, as milliseconds
-// of a UTC date with that clock time.
+// localMs gives the clock time of an instant in a zone. The value is the
+// milliseconds of a UTC date with that clock time.
 function localMs(instant: number, zone: string): number {
   const parts: Record<string, number> = {}
   for (const p of formatIn(zone).formatToParts(new Date(instant))) {

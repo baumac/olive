@@ -28,8 +28,13 @@ export async function everyEntryLink(page: Page, name: string): Promise<Locator>
   const link = region.getByRole('link', { name })
   await expect(region).toBeVisible()
   const more = page.getByRole('button', { name: 'Load more entries' })
+  const rows = region.getByRole('listitem')
   while ((await link.count()) === 0 && (await more.count()) > 0) {
+    const before = await rows.count()
     await more.click()
+    // The button can go away with the last entries. The next check then
+    // waits for the new rows.
+    await expect(rows).not.toHaveCount(before)
   }
   return link
 }
