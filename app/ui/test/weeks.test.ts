@@ -128,7 +128,9 @@ describe('weeks', () => {
     expect(weekTitle('2026-11-16', false)).toBe('Week of 16 November')
     expect(weekRange('2026-11-16')).toBe('16–22 November')
     expect(weekRange('2026-11-16', true)).toBe('16–22 November 2026')
-    expect(weekRange('2026-11-30')).toMatch(/^30 November\s?–\s?6 December$/)
+    expect(weekRange('2026-11-30')).toBe('30 November – 6 December')
+    expect(weekRange('2026-11-30', true)).toBe('30 November – 6 December 2026')
+    expect(weekRange('2026-12-28')).toBe('28 December – 3 January')
     expect(todayText('2026-11-28')).toBe('Saturday 28 November')
   })
 })
@@ -264,7 +266,7 @@ describe('the memories', () => {
 
   it('has the dates of two months at the turn of the year', () => {
     expect(memoryRange(weekOf('2026-12-30', zone), 1)).toEqual({ gte: '2025-12-28', lte: '2026-01-03' })
-    expect(memoryRangeText({ gte: '2025-12-28', lte: '2026-01-03' })).toMatch(/^28 December 2025\s?–\s?3 January 2026$/)
+    expect(memoryRangeText({ gte: '2025-12-28', lte: '2026-01-03' })).toBe('28 December 2025 – 3 January 2026')
     expect(memoryRangeText({ gte: '2025-11-16', lte: '2025-11-22' })).toBe('16–22 November 2025')
   })
 

@@ -164,6 +164,22 @@ function utcFormat(options: Intl.DateTimeFormatOptions) {
 const dayMonthYear = utcFormat({ day: 'numeric', month: 'long', year: 'numeric' })
 const dayMonth = utcFormat({ day: 'numeric', month: 'long' })
 const weekdayDayMonth = utcFormat({ weekday: 'long', day: 'numeric', month: 'long' })
+const monthName = utcFormat({ month: 'long' })
+
+// rangeText gives "16–22 November" or "28 December – 3 January". It does
+// not use formatRange. Its spaces differ between the versions of ICU.
+function rangeText(from: Day, to: Day, withYear: boolean): string {
+  const [a, b] = [new Date(utcDay(from)), new Date(utcDay(to))]
+  const [ma, mb] = [monthName.format(a), monthName.format(b)]
+  if (withYear && a.getUTCFullYear() !== b.getUTCFullYear()) {
+    return `${a.getUTCDate()} ${ma} ${a.getUTCFullYear()} – ${b.getUTCDate()} ${mb} ${b.getUTCFullYear()}`
+  }
+  const year = withYear ? ` ${b.getUTCFullYear()}` : ''
+  if (ma === mb) {
+    return `${a.getUTCDate()}–${b.getUTCDate()} ${mb}${year}`
+  }
+  return `${a.getUTCDate()} ${ma} – ${b.getUTCDate()} ${mb}${year}`
+}
 
 // weekTitle gives "Week of 16 November 2026". withYear false leaves out the
 // year.
@@ -173,8 +189,7 @@ export function weekTitle(monday: Day, withYear = true): string {
 
 // weekRange gives "16–22 November", or "16–22 November 2025" with the year.
 export function weekRange(monday: Day, withYear = false): string {
-  const f = withYear ? dayMonthYear : dayMonth
-  return f.formatRange(utcDay(monday), utcDay(addDays(monday, 6)))
+  return rangeText(monday, addDays(monday, 6), withYear)
 }
 
 // todayText gives "Saturday 28 November" for the header of the home.
@@ -446,7 +461,7 @@ export function memoryHeading(yearsBack: number): string {
 
 // memoryRangeText gives "16–22 November 2025" for a digest page.
 export function memoryRangeText(range: { gte: Day; lte: Day }): string {
-  return dayMonthYear.formatRange(utcDay(range.gte), utcDay(range.lte))
+  return rangeText(range.gte, range.lte, true)
 }
 
 // The archive.
