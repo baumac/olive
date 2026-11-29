@@ -1,5 +1,6 @@
 import { uniqueTag } from '../api'
 import { expect, test } from '../fixtures'
+import { everyEntryLink, weekPathOf } from '../weeks'
 
 test('the sections link the pantry', async ({ page }) => {
   await page.goto('/pantry')
@@ -126,7 +127,7 @@ test('the category chips filter the pantry', async ({ page, api }) => {
   await expect(page.getByText(`Tag: ${tag}`)).toBeVisible()
 })
 
-test('a user writes a tasting of a new pantry item from Add review', async ({ page, user: _ }) => {
+test('a user writes a tasting of a new pantry item from Add review', async ({ page, api, user: _ }) => {
   await page.goto('/reviews/new?kind=pantry')
   await expect(page.getByRole('heading', { name: 'What did you have?' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'I tasted' })).toHaveAttribute('aria-pressed', 'true')
@@ -151,7 +152,9 @@ test('a user writes a tasting of a new pantry item from Add review', async ({ pa
   await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Every tasting' }).getByRole('listitem').filter({ hasText: 'Bitter and smooth' })).toBeVisible()
 
-  await page.goto('/?kind=pantry')
+  const itemId = new URL(page.url()).pathname.split('/')[2]!
+  const [saved] = await api.listPantryItemReviews(itemId)
+  await page.goto(`${weekPathOf(saved!.created)}?kind=pantry`)
   await expect(page.getByRole('navigation', { name: 'Show' }).getByRole('link', { name: 'Tasted' })).toHaveAttribute('aria-current', 'page')
-  await expect(page.getByRole('link', { name: `${name}: Bitter and smooth` })).toBeVisible()
+  await expect(await everyEntryLink(page, `${name}: Bitter and smooth`)).toBeVisible()
 })

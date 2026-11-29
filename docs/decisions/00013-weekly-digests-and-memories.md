@@ -1,6 +1,6 @@
 ---
 description: The home of the UI shows a weekly digest. A digest gathers the entries that the group wrote in one week. The week runs from Monday to Sunday in the zone of the reader. It has a lead, the top scores, the new subjects, and the counts. Memories show the entries of the same week in earlier years. The UI builds the digest from the review lists. The Public API only gets a `date` filter.
-status: proposed
+status: implemented
 ---
 
 # Motivation
@@ -310,6 +310,9 @@ The memories:
 - `lib/weeks.ts` has the weeks, the rules, the two headlines of the lead, and the average of a shared lead
 - it also has the texts of the counts and the group headings of the memories
 - the short rows use `EntryCard` with `variant="row"`
+- `EntryCard` gets a `tag` above the subject. The memories use it for "On this day".
+- `DigestSections` has `DigestLead`, `TopScores`, and `NewOnTheTable`. The home and the digest page use it.
+- `MemoryList` shows the memories. `WeekRow` is a row of the archive. `ScoreLine` is a line with a dotted leader and the overall.
 - `groupByWritten` of `lib/entries.ts` goes away. The journal keeps `groupByMonth` and `useEntries`.
 - `specs/design-system` gets the lead, the top scores, "New on the table", the memories, and the week rows
 - the words of the design system change. "Past week" and the month groups go away.

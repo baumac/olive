@@ -270,3 +270,16 @@ a.rv-btn { text-decoration: none; }
 .rv-steps { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; counter-reset: step; }
 .rv-steps li { display: grid; grid-template-columns: 24px 1fr; gap: var(--space-3); align-items: start; font-size: 14px; counter-increment: step; }
 .rv-steps li::before { content: counter(step); display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: var(--radius-full); background: var(--accent); color: var(--accent-foreground); font-size: 12px; font-weight: 600; }
+
+/* Weekly digest: decision 00013 */
+.rv-rule-double { border: 0; border-top: 4px double var(--foreground); margin: 0; }
+.rv-line { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; font-size: 15px; line-height: 22px; }
+.rv-line-leader { flex: 1; min-width: 16px; border-bottom: 1px dotted color-mix(in oklab, var(--muted-foreground) 40%, transparent); transform: translateY(-4px); }
+.rv-line-score { flex: none; font-family: var(--font-serif); font-size: 17px; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
+.rv-lead-headline { margin: 0; font-family: var(--font-serif); font-size: 26px; line-height: 32px; font-weight: 600; }
+.rv-tops { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-2xl); background: var(--card); }
+.rv-tops .rv-kicker { width: 64px; flex: none; font-size: 14px; }
+.rv-tops-name { font-family: var(--font-serif); font-size: 18px; font-weight: 600; }
+.rv-tops-meta { margin: 0; padding-left: 72px; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+.rv-subject-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: var(--radius-full); background: var(--accent); color: var(--accent-foreground); font-size: 14px; font-weight: 600; text-decoration: none; }
+.rv-tag { align-self: flex-start; padding: 2px 10px; border-radius: var(--radius-full); background: var(--accent); color: var(--accent-foreground); font-size: 12px; font-weight: 600; }

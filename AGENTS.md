@@ -227,8 +227,11 @@ The `CI result` job passes only when all other jobs pass. Read it first.
   - `app/ui/src/lib/reviewKinds.ts` has the score fields, the paths, and the API calls of restaurants, recipes, and pantry items. The review form, the review page, the review list, and the gallery work for all kinds. See decisions 00004 and 00012.
   - `app/ui/src/lib/pantry.ts` has the categories, their icons, and the filters of the Pantry at `/pantry`. The category chips set `?category=`.
   - The UI shows the `date` of a review as "Visited on", "Cooked on", or "Tasted on". `parseDay` of `format.ts` reads it as a local date. `new Date()` would read it as UTC. See decision 00005.
-  - `/` is the table, the latest reviews of all kinds. `useEntries` merges the review lists. The journal of a reviewer at `/reviewers/{id}` uses it too. See decision 00009.
-  - `?kind=restaurants`, `?kind=recipes`, or `?kind=pantry` selects one kind on the table, on a journal, and on a tag page. `KindSwitch` sets it. Without it, all kinds show.
+  - `/` is the table. It shows this week so far, the digest of the last finished week, and the memories. See decisions 00009 and 00013.
+  - `/weeks/{date}` is the digest of one week with "Every entry". `/weeks` is the archive of the weeks. `lib/weeks.ts` has the weeks and the rules of the digest. `composables/useDigest.ts` and `composables/useWeeks.ts` make the requests. See decision 00013.
+  - The weeks use the time zone of the browser. `startOfDay` of `lib/weeks.ts` and `webui` have the same rule for a week start.
+  - `useEntries` merges the review lists of the journal of a reviewer at `/reviewers/{id}`. See decision 00009.
+  - `?kind=restaurants`, `?kind=recipes`, or `?kind=pantry` selects one kind in "Every entry" of a week, on a journal, and on a tag page. `KindSwitch` sets it. Without it, all kinds show.
   - `/reviews/new` is "Add review" without a subject. `?kind=recipes` starts it with "I cooked", and `?kind=pantry` with "I tasted". `NewReviewPage` embeds `ReviewFormPage`. See decision 00005.
   - `BottomNav` has "Table", "Restaurants", "Add review", "Recipes", and "Pantry". "You" is in `UserMenu`. See decision 00012.
   - The Fraunces font files and their license are in `app/ui/src/assets/fonts`. See decision 00009.
@@ -239,6 +242,7 @@ The `CI result` job passes only when all other jobs pass. Read it first.
   - Tests make their data through `@reviews/sdk` and find elements by role and accessible name
   - `api.signUp` confirms and approves the user with the superuser of the test app. `api.signUpPending` only confirms.
   - `api.emailLink` reads the link of an email from the log of the test app. The test app has no mail server.
+  - `tests/weeks.ts` gives the week page of an entry from its `created`. A test finds its entry in "Every entry" of that week. The home shows only five entries of the week.
   - **`tests/photos`** - the small test images of the photo tests
   - **`tests/photon.ts`** - the fake geocoder of the place search and the fake map tiles. The tests need no network.
 

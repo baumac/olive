@@ -219,6 +219,10 @@ export class TestApi {
     })
   }
 
+  listPantryItemReviews(pantryItemId: string): Promise<PantryItemReview[]> {
+    return new PantryApi(this.config()).listPantryItemReviews({ pantryItemId }).then((page) => page.items)
+  }
+
   createPantryItemReview(user: TestUser, pantryItemId: string, review: WithOptionalDate<PantryItemReviewCreate>): Promise<PantryItemReview> {
     return new PantryApi(this.config(user.token)).createPantryItemReview({ pantryItemId, pantryItemReviewCreate: { date: today(), ...review } })
   }

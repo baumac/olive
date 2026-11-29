@@ -1,8 +1,8 @@
 import { parseDay, parseTimestamp } from './format'
 import type { AnyReview } from './reviewKinds'
 
-// An entry is a review of any kind. The table and the journal merge the
-// restaurant reviews and the recipe reviews. See decision 00009.
+// An entry is a review of any kind. The digests, the archive, and the
+// journal merge the review lists. See decisions 00009 and 00013.
 
 // created sorts by the time a review was written. date sorts by the day of
 // the visit or the cook, then by created.
@@ -58,9 +58,7 @@ export interface EntryGroup {
   entries: AnyReview[]
 }
 
-const weekMs = 7 * 24 * 60 * 60 * 1000
 const monthYear = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' })
-const monthName = new Intl.DateTimeFormat('en-GB', { month: 'long' })
 
 function addTo(groups: EntryGroup[], key: string, label: string, entry: AnyReview) {
   const last = groups[groups.length - 1]
@@ -69,23 +67,6 @@ function addTo(groups: EntryGroup[], key: string, label: string, entry: AnyRevie
   } else {
     groups.push({ key, label, entries: [entry] })
   }
-}
-
-// groupByWritten groups the entries of the table: "Past week", then
-// "Earlier in November" for the current month, then "October 2026".
-export function groupByWritten(entries: AnyReview[], now: Date = new Date()): EntryGroup[] {
-  const groups: EntryGroup[] = []
-  for (const e of entries) {
-    const written = parseTimestamp(e.created)
-    if (now.getTime() - written.getTime() < weekMs) {
-      addTo(groups, 'week', 'Past week', e)
-      continue
-    }
-    const key = `${written.getFullYear()}-${written.getMonth()}`
-    const thisMonth = written.getFullYear() === now.getFullYear() && written.getMonth() === now.getMonth()
-    addTo(groups, key, thisMonth ? `Earlier in ${monthName.format(written)}` : monthYear.format(written), e)
-  }
-  return groups
 }
 
 // groupByMonth groups the entries of a journal by the month of their date.

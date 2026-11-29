@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import type { TestApi, TestUser } from '../api'
 import { uniqueTag } from '../api'
 import { expect, test } from '../fixtures'
+import { mondayOf } from '../weeks'
 
 const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
@@ -193,7 +194,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expectNoViolations(page)
     })
 
-    test('the journal and the table have no axe violations', async ({ page, api, user }) => {
+    test('the journal, the table, and the weeks have no axe violations', async ({ page, api, user }) => {
       await restaurantWithReview(api, user)
       await page.goto('/my-reviews')
       await expect(page.getByRole('heading', { name: user.name, level: 1 })).toBeVisible()
@@ -204,6 +205,15 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.goto('/')
       await expect(page.getByRole('heading', { name: 'On the table', level: 1 })).toBeVisible()
       await expect(page.getByRole('status')).not.toHaveText('Loading entries')
+      await expectNoViolations(page)
+
+      await page.goto(`/weeks/${mondayOf(new Date())}`)
+      await expect(page.getByRole('heading', { name: 'Every entry' })).toBeVisible()
+      await expectNoViolations(page)
+
+      await page.goto('/weeks')
+      await expect(page.getByRole('heading', { name: 'All weeks', level: 1 })).toBeVisible()
+      await expect(page.getByRole('status')).not.toHaveText('Loading weeks')
       await expectNoViolations(page)
 
       await page.goto('/reviews/new')

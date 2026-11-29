@@ -142,3 +142,19 @@ export function fieldErrors(problem: Problem | null): Record<string, string> {
   }
   return out
 }
+
+// loadAllLimit is the page size of loadAll. It is the largest limit of the
+// API.
+export const loadAllLimit = 100
+
+// loadAll gets each page of a list. See decision 00013.
+export async function loadAll<T>(page: (limit: number, cursor?: string) => Promise<{ items: T[]; nextCursor: string | null }>): Promise<T[]> {
+  const out: T[] = []
+  let cursor: string | undefined
+  do {
+    const p = await page(loadAllLimit, cursor)
+    out.push(...p.items)
+    cursor = p.nextCursor ?? undefined
+  } while (cursor)
+  return out
+}
