@@ -1,4 +1,4 @@
-import type { DateRange, TimestampRange } from '@reviews/sdk'
+import type { DateRange, TimestampRange } from '@olive/sdk'
 import type { Ref } from 'vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { apiFailure, loadAll, pantryApi, recipesApi, restaurantsApi } from '@/lib/api'

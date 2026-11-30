@@ -1,4 +1,4 @@
-package reviewsapi_test
+package oliveapi_test
 
 import (
 	"context"
@@ -22,39 +22,39 @@ const reviewJSON = `{
 // fakeServer embeds the interface. A test implements only the operations
 // that it calls.
 type fakeServer struct {
-	reviewsapi.StrictServerInterface
-	listReviews      func(reviewsapi.ListRestaurantReviewsRequestObject) reviewsapi.ListRestaurantReviewsResponseObject
-	getRestaurant    func(reviewsapi.GetRestaurantRequestObject) reviewsapi.GetRestaurantResponseObject
-	createRestaurant func(reviewsapi.CreateRestaurantRequestObject) reviewsapi.CreateRestaurantResponseObject
-	updateRestaurant func(reviewsapi.UpdateRestaurantRequestObject) reviewsapi.UpdateRestaurantResponseObject
-	signIn           func(reviewsapi.SignInRequestObject) reviewsapi.SignInResponseObject
+	oliveapi.StrictServerInterface
+	listReviews      func(oliveapi.ListRestaurantReviewsRequestObject) oliveapi.ListRestaurantReviewsResponseObject
+	getRestaurant    func(oliveapi.GetRestaurantRequestObject) oliveapi.GetRestaurantResponseObject
+	createRestaurant func(oliveapi.CreateRestaurantRequestObject) oliveapi.CreateRestaurantResponseObject
+	updateRestaurant func(oliveapi.UpdateRestaurantRequestObject) oliveapi.UpdateRestaurantResponseObject
+	signIn           func(oliveapi.SignInRequestObject) oliveapi.SignInResponseObject
 }
 
-func (f *fakeServer) ListRestaurantReviews(_ context.Context, r reviewsapi.ListRestaurantReviewsRequestObject) (reviewsapi.ListRestaurantReviewsResponseObject, error) {
+func (f *fakeServer) ListRestaurantReviews(_ context.Context, r oliveapi.ListRestaurantReviewsRequestObject) (oliveapi.ListRestaurantReviewsResponseObject, error) {
 	return f.listReviews(r), nil
 }
 
-func (f *fakeServer) GetRestaurant(_ context.Context, r reviewsapi.GetRestaurantRequestObject) (reviewsapi.GetRestaurantResponseObject, error) {
+func (f *fakeServer) GetRestaurant(_ context.Context, r oliveapi.GetRestaurantRequestObject) (oliveapi.GetRestaurantResponseObject, error) {
 	return f.getRestaurant(r), nil
 }
 
-func (f *fakeServer) CreateRestaurant(_ context.Context, r reviewsapi.CreateRestaurantRequestObject) (reviewsapi.CreateRestaurantResponseObject, error) {
+func (f *fakeServer) CreateRestaurant(_ context.Context, r oliveapi.CreateRestaurantRequestObject) (oliveapi.CreateRestaurantResponseObject, error) {
 	return f.createRestaurant(r), nil
 }
 
-func (f *fakeServer) UpdateRestaurant(_ context.Context, r reviewsapi.UpdateRestaurantRequestObject) (reviewsapi.UpdateRestaurantResponseObject, error) {
+func (f *fakeServer) UpdateRestaurant(_ context.Context, r oliveapi.UpdateRestaurantRequestObject) (oliveapi.UpdateRestaurantResponseObject, error) {
 	return f.updateRestaurant(r), nil
 }
 
-func (f *fakeServer) SignIn(_ context.Context, r reviewsapi.SignInRequestObject) (reviewsapi.SignInResponseObject, error) {
+func (f *fakeServer) SignIn(_ context.Context, r oliveapi.SignInRequestObject) (oliveapi.SignInResponseObject, error) {
 	return f.signIn(r), nil
 }
 
 func serve(t *testing.T, f *fakeServer, method, target, contentType, body string) *httptest.ResponseRecorder {
 	t.Helper()
-	h := reviewsapi.HandlerWithOptions(
-		reviewsapi.NewStrictHandler(f, nil),
-		reviewsapi.StdHTTPServerOptions{BaseURL: "/v1"},
+	h := oliveapi.HandlerWithOptions(
+		oliveapi.NewStrictHandler(f, nil),
+		oliveapi.StdHTTPServerOptions{BaseURL: "/v1"},
 	)
 	req := httptest.NewRequest(method, target, strings.NewReader(body))
 	if contentType != "" {
@@ -66,7 +66,7 @@ func serve(t *testing.T, f *fakeServer, method, target, contentType, body string
 }
 
 func TestReviewReadsScores(t *testing.T) {
-	var r reviewsapi.RestaurantReview
+	var r oliveapi.RestaurantReview
 	if err := json.Unmarshal([]byte(reviewJSON), &r); err != nil {
 		t.Fatal(err)
 	}
@@ -77,10 +77,10 @@ func TestReviewReadsScores(t *testing.T) {
 
 func TestMergePatchSeparatesMissingAndNull(t *testing.T) {
 	f := &fakeServer{}
-	var got reviewsapi.RestaurantPatch
-	f.updateRestaurant = func(r reviewsapi.UpdateRestaurantRequestObject) reviewsapi.UpdateRestaurantResponseObject {
+	var got oliveapi.RestaurantPatch
+	f.updateRestaurant = func(r oliveapi.UpdateRestaurantRequestObject) oliveapi.UpdateRestaurantResponseObject {
 		got = *r.Body
-		return reviewsapi.UpdateRestaurant200JSONResponse{}
+		return oliveapi.UpdateRestaurant200JSONResponse{}
 	}
 	rec := serve(t, f, http.MethodPatch, "/v1/restaurants/k3x9m2p7q1w8z4a",
 		"application/merge-patch+json", `{"description": null}`)
@@ -100,10 +100,10 @@ func TestMergePatchSeparatesMissingAndNull(t *testing.T) {
 
 func TestDeepObjectAndExplodedFilters(t *testing.T) {
 	f := &fakeServer{}
-	var got reviewsapi.ListRestaurantReviewsParams
-	f.listReviews = func(r reviewsapi.ListRestaurantReviewsRequestObject) reviewsapi.ListRestaurantReviewsResponseObject {
+	var got oliveapi.ListRestaurantReviewsParams
+	f.listReviews = func(r oliveapi.ListRestaurantReviewsRequestObject) oliveapi.ListRestaurantReviewsResponseObject {
 		got = r.Params
-		return reviewsapi.ListRestaurantReviews200JSONResponse{Items: []reviewsapi.RestaurantReview{}}
+		return oliveapi.ListRestaurantReviews200JSONResponse{Items: []oliveapi.RestaurantReview{}}
 	}
 	rec := serve(t, f, http.MethodGet,
 		"/v1/restaurants/k3x9m2p7q1w8z4a/reviews?food[gte]=4&food[lt]=5"+
@@ -125,10 +125,10 @@ func TestDeepObjectAndExplodedFilters(t *testing.T) {
 
 func TestNextCursorNullOnLastPage(t *testing.T) {
 	f := &fakeServer{}
-	f.listReviews = func(reviewsapi.ListRestaurantReviewsRequestObject) reviewsapi.ListRestaurantReviewsResponseObject {
-		return reviewsapi.ListRestaurantReviews200JSONResponse{
-			Items:      []reviewsapi.RestaurantReview{},
-			NextCursor: nullable.NewNullNullable[reviewsapi.NextCursor](),
+	f.listReviews = func(oliveapi.ListRestaurantReviewsRequestObject) oliveapi.ListRestaurantReviewsResponseObject {
+		return oliveapi.ListRestaurantReviews200JSONResponse{
+			Items:      []oliveapi.RestaurantReview{},
+			NextCursor: nullable.NewNullNullable[oliveapi.NextCursor](),
 		}
 	}
 	rec := serve(t, f, http.MethodGet, "/v1/restaurants/k3x9m2p7q1w8z4a/reviews", "", "")
@@ -139,9 +139,9 @@ func TestNextCursorNullOnLastPage(t *testing.T) {
 
 func TestProblemResponse(t *testing.T) {
 	f := &fakeServer{}
-	f.getRestaurant = func(reviewsapi.GetRestaurantRequestObject) reviewsapi.GetRestaurantResponseObject {
-		return reviewsapi.GetRestaurant404ApplicationProblemPlusJSONResponse{
-			NotFoundApplicationProblemPlusJSONResponse: reviewsapi.NotFoundApplicationProblemPlusJSONResponse{
+	f.getRestaurant = func(oliveapi.GetRestaurantRequestObject) oliveapi.GetRestaurantResponseObject {
+		return oliveapi.GetRestaurant404ApplicationProblemPlusJSONResponse{
+			NotFoundApplicationProblemPlusJSONResponse: oliveapi.NotFoundApplicationProblemPlusJSONResponse{
 				Type: "about:blank", Title: "Not Found", Status: 404,
 			},
 		}
@@ -153,7 +153,7 @@ func TestProblemResponse(t *testing.T) {
 	if ct := rec.Header().Get("Content-Type"); ct != "application/problem+json" {
 		t.Errorf("content type %q", ct)
 	}
-	var p reviewsapi.Problem
+	var p oliveapi.Problem
 	if err := json.Unmarshal(rec.Body.Bytes(), &p); err != nil || p.Title != "Not Found" {
 		t.Errorf("body %s: %v", rec.Body, err)
 	}
@@ -162,15 +162,15 @@ func TestProblemResponse(t *testing.T) {
 func TestResponseHeaders(t *testing.T) {
 	f := &fakeServer{}
 	location := "/v1/restaurants/k3x9m2p7q1w8z4a"
-	f.createRestaurant = func(reviewsapi.CreateRestaurantRequestObject) reviewsapi.CreateRestaurantResponseObject {
-		return reviewsapi.CreateRestaurant201JSONResponse{
-			Headers: reviewsapi.CreateRestaurant201ResponseHeaders{Location: &location},
+	f.createRestaurant = func(oliveapi.CreateRestaurantRequestObject) oliveapi.CreateRestaurantResponseObject {
+		return oliveapi.CreateRestaurant201JSONResponse{
+			Headers: oliveapi.CreateRestaurant201ResponseHeaders{Location: &location},
 		}
 	}
-	f.signIn = func(reviewsapi.SignInRequestObject) reviewsapi.SignInResponseObject {
-		return reviewsapi.SignIn429ApplicationProblemPlusJSONResponse{
-			TooManyRequestsApplicationProblemPlusJSONResponse: reviewsapi.TooManyRequestsApplicationProblemPlusJSONResponse{
-				Headers: reviewsapi.TooManyRequestsResponseHeaders{RetryAfter: 60},
+	f.signIn = func(oliveapi.SignInRequestObject) oliveapi.SignInResponseObject {
+		return oliveapi.SignIn429ApplicationProblemPlusJSONResponse{
+			TooManyRequestsApplicationProblemPlusJSONResponse: oliveapi.TooManyRequestsApplicationProblemPlusJSONResponse{
+				Headers: oliveapi.TooManyRequestsResponseHeaders{RetryAfter: 60},
 			},
 		}
 	}

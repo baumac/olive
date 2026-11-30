@@ -1,5 +1,5 @@
-import type { Problem } from '@reviews/sdk'
-import { ResponseError } from '@reviews/sdk'
+import type { Problem } from '@olive/sdk'
+import { ResponseError } from '@olive/sdk'
 
 // rejectWith makes the error of an API call that failed with a problem.
 export function rejectWith(status: number, fields: Partial<Problem> = {}) {

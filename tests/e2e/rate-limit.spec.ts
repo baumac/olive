@@ -32,7 +32,7 @@ test('too many sign ins show the rate limit alert', async ({ page }) => withApp(
   await expect(page.getByRole('alert')).toContainText('Too many tries')
 }))
 
-test('too many photo uploads show an error', async ({ page }) => withApp(8099, { REVIEWS_PHOTO_UPLOAD_LIMIT: '1' }, async (app) => {
+test('too many photo uploads show an error', async ({ page }) => withApp(8099, { OLIVE_PHOTO_UPLOAD_LIMIT: '1' }, async (app) => {
   const api = new TestApi(app.baseURL, app.superuserToken)
   const user = await api.signUp('Ana')
   const restaurant = await api.createRestaurant(user, { name: 'Busy Place' })
@@ -46,7 +46,7 @@ test('too many photo uploads show an error', async ({ page }) => withApp(8099, {
   await expect(page.getByText('You added many photos in a short time. Try again later.')).toBeVisible()
 }))
 
-test('too many new lists show an error', async ({ page }) => withApp(8095, { REVIEWS_CREATE_LIMIT: '1' }, async (app) => {
+test('too many new lists show an error', async ({ page }) => withApp(8095, { OLIVE_CREATE_LIMIT: '1' }, async (app) => {
   const api = new TestApi(app.baseURL, app.superuserToken)
   const user = await api.signUp('Ana')
   const restaurant = await api.createRestaurant(user, { name: 'Busy Place' })

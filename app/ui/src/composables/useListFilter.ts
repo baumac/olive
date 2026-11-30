@@ -1,4 +1,4 @@
-import type { SavedList } from '@reviews/sdk'
+import type { SavedList } from '@olive/sdk'
 import type { FilterDef, Option } from '@/components/ui/filter-bar'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'

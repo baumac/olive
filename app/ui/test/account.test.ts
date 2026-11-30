@@ -71,7 +71,7 @@ describe('SignUpPage', () => {
 describe('ConfirmEmailPage', () => {
   it('signs the person in with the token of the link', async () => {
     const confirm = vi.spyOn(usersApi, 'confirmEmail').mockResolvedValue({ expires, user })
-    localStorage.setItem('reviews-sign-up-redirect', '/restaurants/new')
+    localStorage.setItem('olive-sign-up-redirect', '/restaurants/new')
     const { w, router } = await mountPage(ConfirmEmailPage, '/confirm-email#token=abc.def')
     await w.get('form').trigger('submit')
     await flushPromises()
@@ -84,7 +84,7 @@ describe('ConfirmEmailPage', () => {
     expect(confirm).toHaveBeenCalledWith({ emailConfirmation, cookie: true })
     expect(currentUser.value?.id).toBe(user.id)
     expect(router.currentRoute.value.fullPath).toBe('/restaurants/new')
-    expect(localStorage.getItem('reviews-sign-up-redirect')).toBeNull()
+    expect(localStorage.getItem('olive-sign-up-redirect')).toBeNull()
   })
 
   it('tells about a link that does not work', async () => {

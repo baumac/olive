@@ -90,8 +90,8 @@ Out of scope:
 | `app` | `olive:local` | the app server on port 8090 with the `pb_data` volume |
 | `cloudflared` | `cloudflare/cloudflared` | the Cloudflare Tunnel. It sends the requests of the public host name to `app:8090`. |
 
-- `deploy/.env` has `CLOUDFLARE_TUNNEL_TOKEN`, `PB_ENCRYPTION_KEY`, and the `REVIEWS_` variables of the app
-- `compose.yaml` names each `REVIEWS_` variable. A new variable of the app needs a line there.
+- `deploy/.env` has `CLOUDFLARE_TUNNEL_TOKEN`, `PB_ENCRYPTION_KEY`, and the `OLIVE_` variables of the app
+- `compose.yaml` names each `OLIVE_` variable. A new variable of the app needs a line there.
 - `make build-image` builds the image `olive:local` from `deploy/Dockerfile`
 - the app applies the migrations when it starts
 - to make the first superuser, run `olive superuser create EMAIL PASSWORD` with `--encryptionEnv=PB_ENCRYPTION_KEY`
@@ -128,9 +128,9 @@ Cloudflare must not set a `Referrer-Policy` of `no-referrer`, and must not turn 
 
 | Variable | Decision |
 |---|---|
-| `REVIEWS_SIGN_IN_LIMIT`, `REVIEWS_SIGN_IN_FAILURE_LIMIT`, `REVIEWS_CREATE_LIMIT`, `REVIEWS_EDIT_LIMIT`, `REVIEWS_PHOTO_UPLOAD_LIMIT`, `REVIEWS_PLACE_SEARCH_LIMIT`, `REVIEWS_EMAIL_LIMIT` | 00003 |
-| `REVIEWS_PLACES_URL`, `REVIEWS_MAP_TILE_URL`, `REVIEWS_MAP_ATTRIBUTION` | 00008 |
-| `REVIEWS_VALIDATE_RESPONSES`, `REVIEWS_VALIDATE_REQUESTS` | 00001 |
+| `OLIVE_SIGN_IN_LIMIT`, `OLIVE_SIGN_IN_FAILURE_LIMIT`, `OLIVE_CREATE_LIMIT`, `OLIVE_EDIT_LIMIT`, `OLIVE_PHOTO_UPLOAD_LIMIT`, `OLIVE_PLACE_SEARCH_LIMIT`, `OLIVE_EMAIL_LIMIT` | 00003 |
+| `OLIVE_PLACES_URL`, `OLIVE_MAP_TILE_URL`, `OLIVE_MAP_ATTRIBUTION` | 00008 |
+| `OLIVE_VALIDATE_RESPONSES`, `OLIVE_VALIDATE_REQUESTS` | 00001 |
 | `PB_ENCRYPTION_KEY` | this decision |
 | `APP_MEMORY_LIMIT`, `APP_GOMEMLIMIT` | this decision |
 
@@ -180,7 +180,7 @@ test('a signed out person signs in to write a review', async ({ page, api }) => 
 
 - tests find elements by role and accessible name, as a screen reader does. They use no CSS classes or test IDs.
 - a test that cannot find an element by its role and name shows an accessibility problem
-- tests make their data through `@reviews/sdk`, not through the UI
+- tests make their data through `@olive/sdk`, not through the UI
 - each test makes its own users with unique email addresses
 - a test that searches or filters gets its name or tag from `uniqueTag`. All projects of one run share one app.
 - `api.signUp` confirms and approves the user with the superuser of the test app. `api.signUpPending` only confirms.
@@ -345,8 +345,8 @@ make renovate         # Open or update the pull request. Needs RENOVATE_TOKEN an
 
 - `make test-e2e` runs `make build-app` first. The tests use `./bin/olive` with the embedded UI build, as a release does.
 - `global-setup.ts` calls `startApp` of `app.ts`. It starts the binary on `127.0.0.1:8097` with a new folder and waits for `/api/health`. The fake geocoder runs on port 8096.
-- `startApp` makes a folder with the `reviews-e2e-` prefix in the temp folder. `stop` deletes only this folder.
-- each app has a superuser. `startApp` signs it in, and `global-setup.ts` gives the token to the test workers. `tests/app.ts` sets the Application URL `https://reviews.example.com`.
+- `startApp` makes a folder with the `olive-e2e-` prefix in the temp folder. `stop` deletes only this folder.
+- each app has a superuser. `startApp` signs it in, and `global-setup.ts` gives the token to the test workers. `tests/app.ts` sets the Application URL `https://olive.example.com`.
 - `global-setup.ts` raises the sign up, create, edit, photo upload, and place search limits of the app. Parallel sign ups come from one IP address.
 - the `noCspViolations` fixture of `tests/fixtures.ts` runs in each test. See decision 00002.
 - `@playwright/test`, `playwright-core`, and `@axe-core/playwright` have pinned versions. `@axe-core/playwright` has `playwright-core` as a peer dependency, and a newer one would not match the types.

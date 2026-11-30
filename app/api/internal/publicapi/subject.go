@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/baumac/olive/app/api/internal/subjects"
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 )
 
 // subject has the tables of one kind of thing that users review. The review,
@@ -17,7 +17,7 @@ type subject struct {
 	// plural is the plural noun of the problem details.
 	plural        string
 	notFound      string
-	listLimitCode reviewsapi.ProblemCode
+	listLimitCode oliveapi.ProblemCode
 	// The search scores depend only on the row. bm25 also depends on all
 	// other rows. A write then moves the bm25 ranks under an open cursor.
 	search       []scoreColumn
@@ -35,7 +35,7 @@ var restaurantSubject = newSubject(subject{
 	noun:          "restaurant",
 	plural:        "restaurants",
 	notFound:      restaurantNotFound,
-	listLimitCode: reviewsapi.ProblemCodeListRestaurantLimit,
+	listLimitCode: oliveapi.ProblemCodeListRestaurantLimit,
 	search:        []scoreColumn{{"name", 10}, {"tags", 4}, {"address", 2}, {"description", 1}},
 	reviewSearch:  []scoreColumn{{"title", 10}, {"restaurant_name", 2}, {"feedback", 1}},
 })
@@ -51,7 +51,7 @@ func newSubject(sub subject) subject {
 // problem is a 4xx result of the code that all subjects share. Each
 // operation changes it to its own response type.
 type problem struct {
-	body reviewsapi.Problem
+	body oliveapi.Problem
 	// retryAfter is the Retry-After header of a 429 in seconds.
 	retryAfter int
 }
@@ -70,7 +70,7 @@ func statusProblem(status int, detail string) *problem {
 	return &problem{body: newProblem(status, detail)}
 }
 
-func codeProblem(status int, code reviewsapi.ProblemCode, detail string) *problem {
+func codeProblem(status int, code oliveapi.ProblemCode, detail string) *problem {
 	p := statusProblem(status, detail)
 	p.body.Code = &code
 	return p
@@ -85,10 +85,10 @@ func notFoundProblem(detail string) *problem {
 }
 
 func notCreatorProblem(detail string) *problem {
-	return codeProblem(http.StatusForbidden, reviewsapi.ProblemCodeNotCreator, detail)
+	return codeProblem(http.StatusForbidden, oliveapi.ProblemCodeNotCreator, detail)
 }
 
-func conflictProblem(code reviewsapi.ProblemCode, detail string) *problem {
+func conflictProblem(code oliveapi.ProblemCode, detail string) *problem {
 	return codeProblem(http.StatusConflict, code, detail)
 }
 
@@ -97,36 +97,36 @@ func tooManyRequestsProblem(wait time.Duration, detail string) *problem {
 	return &problem{body: r.Body, retryAfter: r.Headers.RetryAfter}
 }
 
-func (p *problem) badRequest() reviewsapi.BadRequestApplicationProblemPlusJSONResponse {
-	return reviewsapi.BadRequestApplicationProblemPlusJSONResponse(p.body)
+func (p *problem) badRequest() oliveapi.BadRequestApplicationProblemPlusJSONResponse {
+	return oliveapi.BadRequestApplicationProblemPlusJSONResponse(p.body)
 }
 
-func (p *problem) forbidden() reviewsapi.ForbiddenApplicationProblemPlusJSONResponse {
-	return reviewsapi.ForbiddenApplicationProblemPlusJSONResponse(p.body)
+func (p *problem) forbidden() oliveapi.ForbiddenApplicationProblemPlusJSONResponse {
+	return oliveapi.ForbiddenApplicationProblemPlusJSONResponse(p.body)
 }
 
-func (p *problem) notFound() reviewsapi.NotFoundApplicationProblemPlusJSONResponse {
-	return reviewsapi.NotFoundApplicationProblemPlusJSONResponse(p.body)
+func (p *problem) notFound() oliveapi.NotFoundApplicationProblemPlusJSONResponse {
+	return oliveapi.NotFoundApplicationProblemPlusJSONResponse(p.body)
 }
 
-func (p *problem) conflict() reviewsapi.ConflictApplicationProblemPlusJSONResponse {
-	return reviewsapi.ConflictApplicationProblemPlusJSONResponse(p.body)
+func (p *problem) conflict() oliveapi.ConflictApplicationProblemPlusJSONResponse {
+	return oliveapi.ConflictApplicationProblemPlusJSONResponse(p.body)
 }
 
-func (p *problem) contentTooLarge() reviewsapi.ContentTooLargeApplicationProblemPlusJSONResponse {
-	return reviewsapi.ContentTooLargeApplicationProblemPlusJSONResponse(p.body)
+func (p *problem) contentTooLarge() oliveapi.ContentTooLargeApplicationProblemPlusJSONResponse {
+	return oliveapi.ContentTooLargeApplicationProblemPlusJSONResponse(p.body)
 }
 
-func (p *problem) unsupportedMediaType() reviewsapi.UnsupportedMediaTypeApplicationProblemPlusJSONResponse {
-	return reviewsapi.UnsupportedMediaTypeApplicationProblemPlusJSONResponse(p.body)
+func (p *problem) unsupportedMediaType() oliveapi.UnsupportedMediaTypeApplicationProblemPlusJSONResponse {
+	return oliveapi.UnsupportedMediaTypeApplicationProblemPlusJSONResponse(p.body)
 }
 
-func (p *problem) invalidImage() reviewsapi.InvalidImageApplicationProblemPlusJSONResponse {
-	return reviewsapi.InvalidImageApplicationProblemPlusJSONResponse(p.body)
+func (p *problem) invalidImage() oliveapi.InvalidImageApplicationProblemPlusJSONResponse {
+	return oliveapi.InvalidImageApplicationProblemPlusJSONResponse(p.body)
 }
 
-func (p *problem) tooManyRequests() reviewsapi.TooManyRequestsApplicationProblemPlusJSONResponse {
-	return reviewsapi.TooManyRequestsApplicationProblemPlusJSONResponse{
-		Body: p.body, Headers: reviewsapi.TooManyRequestsResponseHeaders{RetryAfter: p.retryAfter},
+func (p *problem) tooManyRequests() oliveapi.TooManyRequestsApplicationProblemPlusJSONResponse {
+	return oliveapi.TooManyRequestsApplicationProblemPlusJSONResponse{
+		Body: p.body, Headers: oliveapi.TooManyRequestsResponseHeaders{RetryAfter: p.retryAfter},
 	}
 }

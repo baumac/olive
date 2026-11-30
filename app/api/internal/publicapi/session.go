@@ -8,7 +8,7 @@ import (
 )
 
 // sessionCookieName is the name of the cookieAuth scheme in the spec.
-const sessionCookieName = "reviews_session"
+const sessionCookieName = "olive_session"
 
 var crossOrigin = http.NewCrossOriginProtection()
 

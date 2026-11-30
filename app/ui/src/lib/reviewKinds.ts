@@ -16,7 +16,7 @@ import type {
   RestaurantReview,
   RestaurantReviewCreate,
   RestaurantVersion,
-} from '@reviews/sdk'
+} from '@olive/sdk'
 import { listsApi, pantryApi, recipesApi, restaurantsApi, reviewersApi } from './api'
 import { type ScoreField, pantryItemScoreFields, recipeScoreFields, scoreFields } from './reviews'
 

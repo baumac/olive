@@ -4,7 +4,7 @@ import { currentUser } from './session'
 // draft has the ID of its user. Another user who signs in on the same tab
 // does not get it.
 
-const prefix = 'reviews-draft:'
+const prefix = 'olive-draft:'
 
 interface Stored<T> {
   user: string | null

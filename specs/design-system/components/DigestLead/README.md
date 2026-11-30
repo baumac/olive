@@ -9,4 +9,4 @@ Project component. Lives in `@/components/app/DigestLead.vue`, because it links 
 - The kicker is the subject with the icon of the kind. A shared lead adds the count: "Luigi's Trattoria · 2 visits".
 - The heading is the headline, such as "Priya and Marco both went to Luigi's Trattoria" or "Ana tasted Comté 24 months". It links to the subject.
 - Below it, each entry of the lead is one `ScoreLine`: the reviewer, the title as a link to the review, a dotted leader, and the overall.
-- A double rule in `foreground` (`rv-rule-double`) starts the digest on the home, like the masthead of a newspaper.
+- A double rule in `foreground` (`ol-rule-double`) starts the digest on the home, like the masthead of a newspaper.

@@ -13,7 +13,7 @@ import (
 	"github.com/baumac/olive/app/api/internal/history"
 	"github.com/baumac/olive/app/api/internal/recordvalues"
 	"github.com/baumac/olive/app/api/internal/tagname"
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/oapi-codegen/nullable"
 	"github.com/pocketbase/dbx"
 	"github.com/pocketbase/pocketbase/core"
@@ -30,10 +30,10 @@ var restaurantSorts = map[string]sortField{
 
 // ListRestaurants uses keyset pagination. The cursor has the sort values of
 // the last item.
-func (s *Server) ListRestaurants(ctx context.Context, req reviewsapi.ListRestaurantsRequestObject) (reviewsapi.ListRestaurantsResponseObject, error) {
+func (s *Server) ListRestaurants(ctx context.Context, req oliveapi.ListRestaurantsRequestObject) (oliveapi.ListRestaurantsResponseObject, error) {
 	p := req.Params
-	bad := func(detail string) (reviewsapi.ListRestaurantsResponseObject, error) {
-		return reviewsapi.ListRestaurants400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: badRequest(detail)}, nil
+	bad := func(detail string) (oliveapi.ListRestaurantsResponseObject, error) {
+		return oliveapi.ListRestaurants400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: badRequest(detail)}, nil
 	}
 
 	limit := limitOf(p.Limit)
@@ -103,7 +103,7 @@ func (s *Server) ListRestaurants(ctx context.Context, req reviewsapi.ListRestaur
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.ListRestaurants200JSONResponse{Items: items, NextCursor: next}, nil
+	return oliveapi.ListRestaurants200JSONResponse{Items: items, NextCursor: next}, nil
 }
 
 func sortsBy(sort, field string) bool {
@@ -112,11 +112,11 @@ func sortsBy(sort, field string) bool {
 
 // CreateRestaurant sets the user of the bearer token as the creator. The
 // place check and the save run in one transaction.
-func (s *Server) CreateRestaurant(ctx context.Context, req reviewsapi.CreateRestaurantRequestObject) (reviewsapi.CreateRestaurantResponseObject, error) {
+func (s *Server) CreateRestaurant(ctx context.Context, req oliveapi.CreateRestaurantRequestObject) (oliveapi.CreateRestaurantResponseObject, error) {
 	user := stateFrom(ctx).user
 	b := req.Body
 	if p := tooManyTags(createdTags(b.Tags)); p != nil {
-		return reviewsapi.CreateRestaurant422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: *p}, nil
+		return oliveapi.CreateRestaurant422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: *p}, nil
 	}
 	collection, err := s.app.FindCachedCollectionByNameOrId("restaurants")
 	if err != nil {
@@ -149,23 +149,23 @@ func (s *Server) CreateRestaurant(ctx context.Context, req reviewsapi.CreateRest
 		return nil, err
 	}
 	if duplicate != "" {
-		return reviewsapi.CreateRestaurant409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: placeConflict(duplicate)}, nil
+		return oliveapi.CreateRestaurant409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: placeConflict(duplicate)}, nil
 	}
 
 	if err := recordvalues.ExpandTags(s.app, r); err != nil {
 		return nil, err
 	}
 	location := basePath + "/restaurants/" + r.Id
-	return reviewsapi.CreateRestaurant201JSONResponse{
+	return oliveapi.CreateRestaurant201JSONResponse{
 		Body:    toRestaurant(r, map[string]*core.Record{user.Id: user}, nil, nil, viewerData{}),
-		Headers: reviewsapi.CreateRestaurant201ResponseHeaders{Location: &location},
+		Headers: oliveapi.CreateRestaurant201ResponseHeaders{Location: &location},
 	}, nil
 }
 
-func (s *Server) GetRestaurant(ctx context.Context, req reviewsapi.GetRestaurantRequestObject) (reviewsapi.GetRestaurantResponseObject, error) {
+func (s *Server) GetRestaurant(ctx context.Context, req oliveapi.GetRestaurantRequestObject) (oliveapi.GetRestaurantResponseObject, error) {
 	r, err := s.findRestaurant(s.app, req.RestaurantId)
 	if errors.Is(err, sql.ErrNoRows) {
-		return reviewsapi.GetRestaurant404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(restaurantNotFound)}, nil
+		return oliveapi.GetRestaurant404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(restaurantNotFound)}, nil
 	}
 	if err != nil {
 		return nil, err
@@ -174,24 +174,24 @@ func (s *Server) GetRestaurant(ctx context.Context, req reviewsapi.GetRestaurant
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.GetRestaurant200JSONResponse(out), nil
+	return oliveapi.GetRestaurant200JSONResponse(out), nil
 }
 
 // UpdateRestaurant runs the place check and the save in one transaction. Each
 // approved user can change each property. See decision 00004.
-func (s *Server) UpdateRestaurant(ctx context.Context, req reviewsapi.UpdateRestaurantRequestObject) (reviewsapi.UpdateRestaurantResponseObject, error) {
+func (s *Server) UpdateRestaurant(ctx context.Context, req oliveapi.UpdateRestaurantRequestObject) (oliveapi.UpdateRestaurantResponseObject, error) {
 	user := stateFrom(ctx).user
 	b := req.Body
 	if p := tooManyTags(patchedTags(b.Tags)); p != nil {
-		return reviewsapi.UpdateRestaurant422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: *p}, nil
+		return oliveapi.UpdateRestaurant422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: *p}, nil
 	}
 
-	var response reviewsapi.UpdateRestaurantResponseObject
+	var response oliveapi.UpdateRestaurantResponseObject
 	var saved *core.Record
 	err := s.app.RunInTransaction(func(tx core.App) error {
 		r, err := s.findRestaurant(tx, req.RestaurantId)
 		if errors.Is(err, sql.ErrNoRows) {
-			response = reviewsapi.UpdateRestaurant404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(restaurantNotFound)}
+			response = oliveapi.UpdateRestaurant404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(restaurantNotFound)}
 			return nil
 		}
 		if err != nil {
@@ -217,7 +217,7 @@ func (s *Server) UpdateRestaurant(ctx context.Context, req reviewsapi.UpdateRest
 				return err
 			}
 			if duplicate != "" {
-				response = reviewsapi.UpdateRestaurant409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: placeConflict(duplicate)}
+				response = oliveapi.UpdateRestaurant409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: placeConflict(duplicate)}
 				return nil
 			}
 		}
@@ -242,11 +242,11 @@ func (s *Server) UpdateRestaurant(ctx context.Context, req reviewsapi.UpdateRest
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.UpdateRestaurant200JSONResponse(out), nil
+	return oliveapi.UpdateRestaurant200JSONResponse(out), nil
 }
 
 // DeleteRestaurant also deletes the review of the user.
-func (s *Server) DeleteRestaurant(ctx context.Context, req reviewsapi.DeleteRestaurantRequestObject) (reviewsapi.DeleteRestaurantResponseObject, error) {
+func (s *Server) DeleteRestaurant(ctx context.Context, req oliveapi.DeleteRestaurantRequestObject) (oliveapi.DeleteRestaurantResponseObject, error) {
 	p, err := s.deleteParent(restaurantSubject, req.RestaurantId, stateFrom(ctx).user)
 	if err != nil {
 		return nil, err
@@ -254,15 +254,15 @@ func (s *Server) DeleteRestaurant(ctx context.Context, req reviewsapi.DeleteRest
 	if p != nil {
 		switch p.status() {
 		case http.StatusForbidden:
-			return reviewsapi.DeleteRestaurant403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
+			return oliveapi.DeleteRestaurant403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
 		case http.StatusNotFound:
-			return reviewsapi.DeleteRestaurant404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.DeleteRestaurant404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		case http.StatusConflict:
-			return reviewsapi.DeleteRestaurant409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: p.conflict()}, nil
+			return oliveapi.DeleteRestaurant409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: p.conflict()}, nil
 		}
 		return nil, p.unexpected()
 	}
-	return reviewsapi.DeleteRestaurant204Response{}, nil
+	return oliveapi.DeleteRestaurant204Response{}, nil
 }
 
 // deleteParent runs the review check and the delete in one transaction. It
@@ -289,7 +289,7 @@ func (s *Server) deleteParent(sub subject, id string, user *core.Record) (p *pro
 			return err
 		}
 		if n > 0 {
-			p = conflictProblem(reviewsapi.ProblemCodeOtherReviews, "The "+sub.noun+" has reviews of other users. It cannot be deleted.")
+			p = conflictProblem(oliveapi.ProblemCodeOtherReviews, "The "+sub.noun+" has reviews of other users. It cannot be deleted.")
 			return nil
 		}
 		own, err := tx.FindAllRecords(sub.Reviews, dbx.HashExp{sub.Parent: r.Id})
@@ -310,19 +310,19 @@ const restaurantNotFound = "The restaurant does not exist."
 
 // setLocation replaces the complete location. A location without a place
 // ID clears the stored place ID.
-func setLocation(r *core.Record, l reviewsapi.Location) {
+func setLocation(r *core.Record, l oliveapi.Location) {
 	r.Set("latitude", l.Latitude)
 	r.Set("longitude", l.Longitude)
 	r.Set("address", l.Address)
 	r.Set("place_id", placeIDOf(l))
 }
 
-func sameLocation(r *core.Record, l reviewsapi.Location) bool {
+func sameLocation(r *core.Record, l oliveapi.Location) bool {
 	return r.GetFloat("latitude") == l.Latitude && r.GetFloat("longitude") == l.Longitude &&
 		r.GetString("address") == l.Address && r.GetString("place_id") == placeIDOf(l)
 }
 
-func placeIDOf(l reviewsapi.Location) string {
+func placeIDOf(l oliveapi.Location) string {
 	if l.PlaceId == nil {
 		return ""
 	}
@@ -346,9 +346,9 @@ func restaurantWithPlace(app core.App, r *core.Record) (string, error) {
 	return id, err
 }
 
-func locationOf(r *core.Record) reviewsapi.Location {
+func locationOf(r *core.Record) oliveapi.Location {
 	stored := recordvalues.LocationOf(r)
-	l := reviewsapi.Location{Latitude: stored.Latitude, Longitude: stored.Longitude, Address: stored.Address}
+	l := oliveapi.Location{Latitude: stored.Latitude, Longitude: stored.Longitude, Address: stored.Address}
 	if stored.PlaceID != "" {
 		l.PlaceId = &stored.PlaceID
 	}
@@ -383,17 +383,17 @@ func (s *Server) findRestaurant(app core.App, id string) (*core.Record, error) {
 	return findParent(app, restaurantSubject, id)
 }
 
-func (s *Server) restaurantResponse(user, r *core.Record) (reviewsapi.Restaurant, error) {
+func (s *Server) restaurantResponse(user, r *core.Record) (oliveapi.Restaurant, error) {
 	out, err := s.restaurantsOf(user, r)
 	if err != nil {
-		return reviewsapi.Restaurant{}, err
+		return oliveapi.Restaurant{}, err
 	}
 	return out[0], nil
 }
 
 // restaurantsOf gets the creators, ratings, and covers of records. A nil
 // user has no favorite and no own review.
-func (s *Server) restaurantsOf(user *core.Record, records ...*core.Record) ([]reviewsapi.Restaurant, error) {
+func (s *Server) restaurantsOf(user *core.Record, records ...*core.Record) ([]oliveapi.Restaurant, error) {
 	if err := recordvalues.ExpandTags(s.app, records...); err != nil {
 		return nil, err
 	}
@@ -413,7 +413,7 @@ func (s *Server) restaurantsOf(user *core.Record, records ...*core.Record) ([]re
 	if err != nil {
 		return nil, err
 	}
-	items := make([]reviewsapi.Restaurant, len(records))
+	items := make([]oliveapi.Restaurant, len(records))
 	for i, r := range records {
 		items[i] = toRestaurant(r, users, ratings, covers, viewer)
 	}
@@ -421,8 +421,8 @@ func (s *Server) restaurantsOf(user *core.Record, records ...*core.Record) ([]re
 }
 
 // toRestaurant gives a restaurant that ratings does not list no reviews.
-func toRestaurant(r *core.Record, users map[string]*core.Record, ratings map[string]restaurantRating, covers map[string]reviewsapi.RestaurantPhoto, viewer viewerData) reviewsapi.Restaurant {
-	out := reviewsapi.Restaurant{
+func toRestaurant(r *core.Record, users map[string]*core.Record, ratings map[string]restaurantRating, covers map[string]oliveapi.RestaurantPhoto, viewer viewerData) oliveapi.Restaurant {
+	out := oliveapi.Restaurant{
 		Id:             r.Id,
 		Name:           r.GetString("name"),
 		Description:    optionalText(r, "description"),
@@ -432,9 +432,9 @@ func toRestaurant(r *core.Record, users map[string]*core.Record, ratings map[str
 		Phone:          optionalText(r, "phone"),
 		OpeningHours:   optionalText(r, "opening_hours"),
 		PriceLevel:     priceLevelOf(r),
-		Creator:        nullable.NewNullNullable[reviewsapi.Creator](),
-		Rating:         nullable.NewNullNullable[reviewsapi.RestaurantRating](),
-		Cover:          nullable.NewNullNullable[reviewsapi.RestaurantPhoto](),
+		Creator:        nullable.NewNullNullable[oliveapi.Creator](),
+		Rating:         nullable.NewNullNullable[oliveapi.RestaurantRating](),
+		Cover:          nullable.NewNullNullable[oliveapi.RestaurantPhoto](),
 		Favorite:       viewer.favorites[r.Id],
 		OwnReviewCount: viewer.ownReviews[r.Id],
 		Created:        apiTimestamp(r.GetDateTime("created")),
@@ -453,8 +453,8 @@ func toRestaurant(r *core.Record, users map[string]*core.Record, ratings map[str
 	return out
 }
 
-func toCreator(user *core.Record) reviewsapi.Creator {
-	return reviewsapi.Creator{Id: user.Id, Name: user.GetString("name")}
+func toCreator(user *core.Record) oliveapi.Creator {
+	return oliveapi.Creator{Id: user.Id, Name: user.GetString("name")}
 }
 
 // optionalText returns nil for an empty text. PocketBase stores an empty
@@ -471,17 +471,17 @@ func setOptionalText(r *core.Record, field string, v *string) {
 
 // priceLevelOf returns nil for the stored 0 of a restaurant without a price
 // level.
-func priceLevelOf(r *core.Record) *reviewsapi.PriceLevel {
+func priceLevelOf(r *core.Record) *oliveapi.PriceLevel {
 	return recordvalues.OptionalNumber(r, "price_level")
 }
 
 // tagsOf needs the tags of recordvalues.ExpandTags.
-func tagsOf(r *core.Record) *reviewsapi.Tags {
+func tagsOf(r *core.Record) *oliveapi.Tags {
 	return recordvalues.Tags(r)
 }
 
 // setTags sets the IDs of the tags of names. It makes the missing tags.
-func setTags(app core.App, r *core.Record, names *reviewsapi.Tags) error {
+func setTags(app core.App, r *core.Record, names *oliveapi.Tags) error {
 	if names == nil || len(*names) == 0 {
 		return nil
 	}
@@ -515,7 +515,7 @@ func (c *changes) patchText(field string, v nullable.Nullable[string]) {
 }
 
 // patchPriceLevel stores 0 for null.
-func (c *changes) patchPriceLevel(v nullable.Nullable[reviewsapi.PriceLevel]) {
+func (c *changes) patchPriceLevel(v nullable.Nullable[oliveapi.PriceLevel]) {
 	c.patchNumber("price_level", v)
 }
 
@@ -528,7 +528,7 @@ func (c *changes) patchNumber(field string, v nullable.Nullable[int]) {
 	}
 }
 
-func (c *changes) patchTags(app core.App, v nullable.Nullable[reviewsapi.Tags]) error {
+func (c *changes) patchTags(app core.App, v nullable.Nullable[oliveapi.Tags]) error {
 	if !v.IsSpecified() {
 		return nil
 	}
@@ -561,14 +561,14 @@ func (c *changes) patchTags(app core.App, v nullable.Nullable[reviewsapi.Tags]) 
 // column stores 0. PocketBase makes each number column NOT NULL.
 const priceLevelColumn = "NULLIF([[restaurants.price_level]], 0)"
 
-func priceLevelComparisons(r *reviewsapi.PriceLevelRange) []comparison {
+func priceLevelComparisons(r *oliveapi.PriceLevelRange) []comparison {
 	if r == nil {
 		return nil
 	}
 	return comparisons(r.Lt, r.Lte, r.Eq, r.Gte, r.Gt)
 }
 
-func timestampComparisons(r *reviewsapi.TimestampRange) []comparison {
+func timestampComparisons(r *oliveapi.TimestampRange) []comparison {
 	if r == nil {
 		return nil
 	}

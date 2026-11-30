@@ -1,4 +1,4 @@
-import type { Photo } from '@reviews/sdk'
+import type { Photo } from '@olive/sdk'
 import { type ReviewKind, kinds } from './reviewKinds'
 
 export interface AddedPhoto {

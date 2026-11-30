@@ -1,7 +1,7 @@
 import type { RouteLocationNormalizedLoaded, Router } from 'vue-router'
 import { safeRedirect } from './validation'
 
-const redirectKey = 'reviews-sign-up-redirect'
+const redirectKey = 'olive-sign-up-redirect'
 
 // keepRedirect stores the path to open after the confirmation. The link of
 // the email opens a new tab, so the path is in localStorage.

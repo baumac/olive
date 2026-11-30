@@ -8,12 +8,12 @@ COPY specs/api/sdk/client/typescript/package.json specs/api/sdk/client/typescrip
 COPY app/ui/package.json app/ui/
 # The root package.json names this workspace. npm ci needs its package.json.
 COPY tests/package.json tests/
-RUN npm ci --workspace @reviews/sdk --workspace @reviews/ui
+RUN npm ci --workspace @olive/sdk --workspace @olive/ui
 COPY specs/api/sdk/client/typescript specs/api/sdk/client/typescript
 COPY app/ui app/ui
 # vue-tsc also checks the UI tests. They import these files.
 COPY specs/api/tag-names.json specs/api/week-starts.json specs/api/
-RUN npm run build --workspace @reviews/sdk && npm run build --workspace @reviews/ui
+RUN npm run build --workspace @olive/sdk && npm run build --workspace @olive/ui
 
 FROM golang:1.27.4-alpine3.24 AS build
 WORKDIR /src
@@ -29,11 +29,11 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/olive ./app/api
 
 FROM alpine:3.24.4
 RUN apk add --no-cache ca-certificates tzdata \
-    && adduser -D -u 10001 reviews \
+    && adduser -D -u 10001 olive \
     && mkdir /pb_data \
-    && chown reviews:reviews /pb_data
+    && chown olive:olive /pb_data
 COPY --from=build /out/olive /usr/local/bin/olive
-USER reviews
+USER olive
 VOLUME /pb_data
 EXPOSE 8090
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \

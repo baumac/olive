@@ -16,7 +16,7 @@ export interface PreferredLocation {
 export const radiusOptions = [1000, 5000, 10000, 25000, 50000]
 export const defaultRadius = 10000
 
-const key = 'reviews-location'
+const key = 'olive-location'
 
 function read(): PreferredLocation | null {
   try {

@@ -7,15 +7,15 @@ import (
 	"fmt"
 	"net/http"
 
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/pocketbase/pocketbase/core"
 )
 
 // ListRecipeReviews returns 404 when the recipe does not exist. It does not
 // return an empty list.
-func (s *Server) ListRecipeReviews(_ context.Context, req reviewsapi.ListRecipeReviewsRequestObject) (reviewsapi.ListRecipeReviewsResponseObject, error) {
+func (s *Server) ListRecipeReviews(_ context.Context, req oliveapi.ListRecipeReviewsRequestObject) (oliveapi.ListRecipeReviewsResponseObject, error) {
 	p := req.Params
-	all := reviewsapi.ListAllRecipeReviewsParams{
+	all := oliveapi.ListAllRecipeReviewsParams{
 		Limit: p.Limit, Cursor: p.Cursor, Sort: p.Sort, Search: p.Search, RecipeEq: &req.RecipeId,
 		Taste: p.Taste, Ease: p.Ease, Instructions: p.Instructions, Value: p.Value,
 		Overall: p.Overall, Date: p.Date, Created: p.Created, Updated: p.Updated, CreatorEq: p.CreatorEq, CreatorIn: p.CreatorIn,
@@ -36,31 +36,31 @@ func (s *Server) ListRecipeReviews(_ context.Context, req reviewsapi.ListRecipeR
 	case err != nil:
 		return nil, err
 	case page.bad != "":
-		return reviewsapi.ListRecipeReviews400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: badRequest(page.bad)}, nil
+		return oliveapi.ListRecipeReviews400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: badRequest(page.bad)}, nil
 	case page.notFound:
-		return reviewsapi.ListRecipeReviews404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(recipeNotFound)}, nil
+		return oliveapi.ListRecipeReviews404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(recipeNotFound)}, nil
 	}
-	return reviewsapi.ListRecipeReviews200JSONResponse(page.list), nil
+	return oliveapi.ListRecipeReviews200JSONResponse(page.list), nil
 }
 
 // ListAllRecipeReviews gives an empty list for an unknown recipe in
 // recipe[eq], not 404.
-func (s *Server) ListAllRecipeReviews(_ context.Context, req reviewsapi.ListAllRecipeReviewsRequestObject) (reviewsapi.ListAllRecipeReviewsResponseObject, error) {
+func (s *Server) ListAllRecipeReviews(_ context.Context, req oliveapi.ListAllRecipeReviewsRequestObject) (oliveapi.ListAllRecipeReviewsResponseObject, error) {
 	page, err := s.recipeReviewPage(req.Params, nil, nil)
 	if err != nil {
 		return nil, err
 	}
 	if page.bad != "" {
-		return reviewsapi.ListAllRecipeReviews400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: badRequest(page.bad)}, nil
+		return oliveapi.ListAllRecipeReviews400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: badRequest(page.bad)}, nil
 	}
-	return reviewsapi.ListAllRecipeReviews200JSONResponse(page.list), nil
+	return oliveapi.ListAllRecipeReviews200JSONResponse(page.list), nil
 }
 
 // ListReviewerRecipeReviews returns 404 when the user does not exist. It
 // does not return an empty list.
-func (s *Server) ListReviewerRecipeReviews(ctx context.Context, req reviewsapi.ListReviewerRecipeReviewsRequestObject) (reviewsapi.ListReviewerRecipeReviewsResponseObject, error) {
+func (s *Server) ListReviewerRecipeReviews(ctx context.Context, req oliveapi.ListReviewerRecipeReviewsRequestObject) (oliveapi.ListReviewerRecipeReviewsResponseObject, error) {
 	p := req.Params
-	all := reviewsapi.ListAllRecipeReviewsParams{
+	all := oliveapi.ListAllRecipeReviewsParams{
 		Limit: p.Limit, Cursor: p.Cursor, Sort: p.Sort, Search: p.Search, CreatorEq: &req.ReviewerId,
 		RecipeEq: p.RecipeEq, RecipeIn: p.RecipeIn,
 		Taste: p.Taste, Ease: p.Ease, Instructions: p.Instructions, Value: p.Value,
@@ -83,15 +83,15 @@ func (s *Server) ListReviewerRecipeReviews(ctx context.Context, req reviewsapi.L
 	case err != nil:
 		return nil, err
 	case page.bad != "":
-		return reviewsapi.ListReviewerRecipeReviews400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: badRequest(page.bad)}, nil
+		return oliveapi.ListReviewerRecipeReviews400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: badRequest(page.bad)}, nil
 	case page.notFound:
-		return reviewsapi.ListReviewerRecipeReviews404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(reviewerNotFound)}, nil
+		return oliveapi.ListReviewerRecipeReviews404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(reviewerNotFound)}, nil
 	}
-	return reviewsapi.ListReviewerRecipeReviews200JSONResponse(page.list), nil
+	return oliveapi.ListReviewerRecipeReviews200JSONResponse(page.list), nil
 }
 
 type recipeReviewPageResult struct {
-	list     reviewsapi.RecipeReviewList
+	list     oliveapi.RecipeReviewList
 	bad      string
 	notFound bool
 }
@@ -99,7 +99,7 @@ type recipeReviewPageResult struct {
 // recipeReviewPage gets a page of recipe reviews. A nil fingerprintOf uses
 // the parameters of listAllRecipeReviews.
 func (s *Server) recipeReviewPage(
-	p reviewsapi.ListAllRecipeReviewsParams,
+	p oliveapi.ListAllRecipeReviewsParams,
 	fingerprintOf func(sort string) []any,
 	recipe func() (*core.Record, error),
 ) (recipeReviewPageResult, error) {
@@ -113,7 +113,7 @@ func (s *Server) recipeReviewPage(
 	page, err := s.reviewsOf(recipeSubject, reviewQuery{
 		limit: p.Limit, cursor: p.Cursor, sort: p.Sort, search: p.Search,
 		parentEq: p.RecipeEq, parentIn: p.RecipeIn,
-		scores: map[string]*reviewsapi.ScoreRange{
+		scores: map[string]*oliveapi.ScoreRange{
 			"taste": p.Taste, "ease": p.Ease, "instructions": p.Instructions, "value": p.Value,
 		},
 		overall: p.Overall, date: p.Date, created: p.Created, updated: p.Updated, creatorEq: p.CreatorEq, creatorIn: p.CreatorIn,
@@ -121,18 +121,18 @@ func (s *Server) recipeReviewPage(
 	if err != nil || page.bad != "" || page.notFound {
 		return recipeReviewPageResult{bad: page.bad, notFound: page.notFound}, err
 	}
-	items := make([]reviewsapi.RecipeReview, len(page.records))
+	items := make([]oliveapi.RecipeReview, len(page.records))
 	for i, r := range page.records {
 		if items[i], err = toRecipeReview(r, page.users[r.GetString("creator")], page.names[r.GetString("recipe")], page.photos[r.Id]); err != nil {
 			return recipeReviewPageResult{}, err
 		}
 	}
-	return recipeReviewPageResult{list: reviewsapi.RecipeReviewList{Items: items, NextCursor: page.next}}, nil
+	return recipeReviewPageResult{list: oliveapi.RecipeReviewList{Items: items, NextCursor: page.next}}, nil
 }
 
 // CreateRecipeReview makes a review of one cook. A user can write many
 // reviews of one recipe. See decision 00005.
-func (s *Server) CreateRecipeReview(ctx context.Context, req reviewsapi.CreateRecipeReviewRequestObject) (reviewsapi.CreateRecipeReviewResponseObject, error) {
+func (s *Server) CreateRecipeReview(ctx context.Context, req oliveapi.CreateRecipeReviewRequestObject) (oliveapi.CreateRecipeReviewResponseObject, error) {
 	user := stateFrom(ctx).user
 	b := req.Body
 	in := reviewInput{
@@ -145,7 +145,7 @@ func (s *Server) CreateRecipeReview(ctx context.Context, req reviewsapi.CreateRe
 	}
 	if p != nil {
 		if p.status() == http.StatusNotFound {
-			return reviewsapi.CreateRecipeReview404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.CreateRecipeReview404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		}
 		return nil, p.unexpected()
 	}
@@ -154,20 +154,20 @@ func (s *Server) CreateRecipeReview(ctx context.Context, req reviewsapi.CreateRe
 		return nil, err
 	}
 	location := recipeSubject.reviewPath(req.RecipeId, saved.Id)
-	return reviewsapi.CreateRecipeReview201JSONResponse{
+	return oliveapi.CreateRecipeReview201JSONResponse{
 		Body:    out,
-		Headers: reviewsapi.CreateRecipeReview201ResponseHeaders{Location: &location},
+		Headers: oliveapi.CreateRecipeReview201ResponseHeaders{Location: &location},
 	}, nil
 }
 
 // GetRecipeReview returns 404 for a review of a different recipe.
-func (s *Server) GetRecipeReview(_ context.Context, req reviewsapi.GetRecipeReviewRequestObject) (reviewsapi.GetRecipeReviewResponseObject, error) {
+func (s *Server) GetRecipeReview(_ context.Context, req oliveapi.GetRecipeReviewRequestObject) (oliveapi.GetRecipeReviewResponseObject, error) {
 	recipe, r, detail, err := s.findReview(s.app, recipeSubject, req.RecipeId, req.ReviewId)
 	if err != nil {
 		return nil, err
 	}
 	if detail != "" {
-		return reviewsapi.GetRecipeReview404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(detail)}, nil
+		return oliveapi.GetRecipeReview404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(detail)}, nil
 	}
 	users, err := s.creators(r)
 	if err != nil {
@@ -181,11 +181,11 @@ func (s *Server) GetRecipeReview(_ context.Context, req reviewsapi.GetRecipeRevi
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.GetRecipeReview200JSONResponse(out), nil
+	return oliveapi.GetRecipeReview200JSONResponse(out), nil
 }
 
 // UpdateRecipeReview lets only the creator change a review.
-func (s *Server) UpdateRecipeReview(ctx context.Context, req reviewsapi.UpdateRecipeReviewRequestObject) (reviewsapi.UpdateRecipeReviewResponseObject, error) {
+func (s *Server) UpdateRecipeReview(ctx context.Context, req oliveapi.UpdateRecipeReviewRequestObject) (oliveapi.UpdateRecipeReviewResponseObject, error) {
 	user := stateFrom(ctx).user
 	b := req.Body
 	in := reviewInput{scores: map[string]int{}, date: b.Date, title: b.Title, feedback: b.Feedback}
@@ -200,9 +200,9 @@ func (s *Server) UpdateRecipeReview(ctx context.Context, req reviewsapi.UpdateRe
 	if p != nil {
 		switch p.status() {
 		case http.StatusNotFound:
-			return reviewsapi.UpdateRecipeReview404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.UpdateRecipeReview404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		case http.StatusForbidden:
-			return reviewsapi.UpdateRecipeReview403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
+			return oliveapi.UpdateRecipeReview403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
 		}
 		return nil, p.unexpected()
 	}
@@ -214,11 +214,11 @@ func (s *Server) UpdateRecipeReview(ctx context.Context, req reviewsapi.UpdateRe
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.UpdateRecipeReview200JSONResponse(out), nil
+	return oliveapi.UpdateRecipeReview200JSONResponse(out), nil
 }
 
 // DeleteRecipeReview lets only the creator delete a review.
-func (s *Server) DeleteRecipeReview(ctx context.Context, req reviewsapi.DeleteRecipeReviewRequestObject) (reviewsapi.DeleteRecipeReviewResponseObject, error) {
+func (s *Server) DeleteRecipeReview(ctx context.Context, req oliveapi.DeleteRecipeReviewRequestObject) (oliveapi.DeleteRecipeReviewResponseObject, error) {
 	p, err := s.deleteReview(recipeSubject, req.RecipeId, req.ReviewId, stateFrom(ctx).user)
 	if err != nil {
 		return nil, err
@@ -226,31 +226,31 @@ func (s *Server) DeleteRecipeReview(ctx context.Context, req reviewsapi.DeleteRe
 	if p != nil {
 		switch p.status() {
 		case http.StatusNotFound:
-			return reviewsapi.DeleteRecipeReview404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.DeleteRecipeReview404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		case http.StatusForbidden:
-			return reviewsapi.DeleteRecipeReview403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
+			return oliveapi.DeleteRecipeReview403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
 		}
 		return nil, p.unexpected()
 	}
-	return reviewsapi.DeleteRecipeReview204Response{}, nil
+	return oliveapi.DeleteRecipeReview204Response{}, nil
 }
 
 // toRecipeReview gives an empty photos array for nil photos. The spec
 // requires the array.
-func toRecipeReview(r *core.Record, creator *core.Record, recipeName string, photos []reviewsapi.Photo) (reviewsapi.RecipeReview, error) {
+func toRecipeReview(r *core.Record, creator *core.Record, recipeName string, photos []oliveapi.Photo) (oliveapi.RecipeReview, error) {
 	if creator == nil {
-		return reviewsapi.RecipeReview{}, fmt.Errorf("recipe review %s has no creator", r.Id)
+		return oliveapi.RecipeReview{}, fmt.Errorf("recipe review %s has no creator", r.Id)
 	}
 	if recipeName == "" {
-		return reviewsapi.RecipeReview{}, fmt.Errorf("recipe review %s has no recipe", r.Id)
+		return oliveapi.RecipeReview{}, fmt.Errorf("recipe review %s has no recipe", r.Id)
 	}
 	if photos == nil {
-		photos = []reviewsapi.Photo{}
+		photos = []oliveapi.Photo{}
 	}
 	taste, ease, instructions, value := r.GetInt("taste"), r.GetInt("ease"), r.GetInt("instructions"), r.GetInt("value")
 	// TestRecipeOverallColumnEqualsResponse keeps the overall column equal
 	// to this.
-	return reviewsapi.RecipeReview{
+	return oliveapi.RecipeReview{
 		Id: r.Id, Recipe: r.GetString("recipe"), RecipeName: recipeName,
 		Date: r.GetString("date"), Overall: float64(taste+ease+instructions+value) / 4,
 		Taste: taste, Ease: ease, Instructions: instructions, Value: value,
@@ -261,7 +261,7 @@ func toRecipeReview(r *core.Record, creator *core.Record, recipeName string, pho
 
 // AddRecipeReviewPhoto lets only the creator of the review add a photo. A
 // review has at most 5 photos.
-func (s *Server) AddRecipeReviewPhoto(ctx context.Context, req reviewsapi.AddRecipeReviewPhotoRequestObject) (reviewsapi.AddRecipeReviewPhotoResponseObject, error) {
+func (s *Server) AddRecipeReviewPhoto(ctx context.Context, req oliveapi.AddRecipeReviewPhotoRequestObject) (oliveapi.AddRecipeReviewPhotoResponseObject, error) {
 	saved, p, err := s.addPhoto(ctx, recipeSubject, req.RecipeId, req.ReviewId, req.ContentType, req.Body)
 	if err != nil {
 		return nil, err
@@ -269,34 +269,34 @@ func (s *Server) AddRecipeReviewPhoto(ctx context.Context, req reviewsapi.AddRec
 	if p != nil {
 		switch p.status() {
 		case http.StatusBadRequest:
-			return reviewsapi.AddRecipeReviewPhoto400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: p.badRequest()}, nil
+			return oliveapi.AddRecipeReviewPhoto400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: p.badRequest()}, nil
 		case http.StatusForbidden:
-			return reviewsapi.AddRecipeReviewPhoto403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
+			return oliveapi.AddRecipeReviewPhoto403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
 		case http.StatusNotFound:
-			return reviewsapi.AddRecipeReviewPhoto404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.AddRecipeReviewPhoto404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		case http.StatusConflict:
-			return reviewsapi.AddRecipeReviewPhoto409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: p.conflict()}, nil
+			return oliveapi.AddRecipeReviewPhoto409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: p.conflict()}, nil
 		case http.StatusRequestEntityTooLarge:
-			return reviewsapi.AddRecipeReviewPhoto413ApplicationProblemPlusJSONResponse{ContentTooLargeApplicationProblemPlusJSONResponse: p.contentTooLarge()}, nil
+			return oliveapi.AddRecipeReviewPhoto413ApplicationProblemPlusJSONResponse{ContentTooLargeApplicationProblemPlusJSONResponse: p.contentTooLarge()}, nil
 		case http.StatusUnsupportedMediaType:
-			return reviewsapi.AddRecipeReviewPhoto415ApplicationProblemPlusJSONResponse{UnsupportedMediaTypeApplicationProblemPlusJSONResponse: p.unsupportedMediaType()}, nil
+			return oliveapi.AddRecipeReviewPhoto415ApplicationProblemPlusJSONResponse{UnsupportedMediaTypeApplicationProblemPlusJSONResponse: p.unsupportedMediaType()}, nil
 		case http.StatusUnprocessableEntity:
-			return reviewsapi.AddRecipeReviewPhoto422ApplicationProblemPlusJSONResponse{InvalidImageApplicationProblemPlusJSONResponse: p.invalidImage()}, nil
+			return oliveapi.AddRecipeReviewPhoto422ApplicationProblemPlusJSONResponse{InvalidImageApplicationProblemPlusJSONResponse: p.invalidImage()}, nil
 		case http.StatusTooManyRequests:
-			return reviewsapi.AddRecipeReviewPhoto429ApplicationProblemPlusJSONResponse{TooManyRequestsApplicationProblemPlusJSONResponse: p.tooManyRequests()}, nil
+			return oliveapi.AddRecipeReviewPhoto429ApplicationProblemPlusJSONResponse{TooManyRequestsApplicationProblemPlusJSONResponse: p.tooManyRequests()}, nil
 		}
 		return nil, p.unexpected()
 	}
 	location := recipeSubject.photoPath(req.RecipeId, req.ReviewId, saved.Id)
-	return reviewsapi.AddRecipeReviewPhoto201JSONResponse{
+	return oliveapi.AddRecipeReviewPhoto201JSONResponse{
 		Body:    toPhoto(recipeSubject, saved, req.RecipeId),
-		Headers: reviewsapi.AddRecipeReviewPhoto201ResponseHeaders{Location: &location},
+		Headers: oliveapi.AddRecipeReviewPhoto201ResponseHeaders{Location: &location},
 	}, nil
 }
 
 // UpdateRecipeReviewPhoto changes only the alt text. The image never
 // changes.
-func (s *Server) UpdateRecipeReviewPhoto(ctx context.Context, req reviewsapi.UpdateRecipeReviewPhotoRequestObject) (reviewsapi.UpdateRecipeReviewPhotoResponseObject, error) {
+func (s *Server) UpdateRecipeReviewPhoto(ctx context.Context, req oliveapi.UpdateRecipeReviewPhotoRequestObject) (oliveapi.UpdateRecipeReviewPhotoResponseObject, error) {
 	saved, p, err := s.updatePhoto(recipeSubject, req.RecipeId, req.ReviewId, req.PhotoId, stateFrom(ctx).user, req.Body)
 	if err != nil {
 		return nil, err
@@ -304,18 +304,18 @@ func (s *Server) UpdateRecipeReviewPhoto(ctx context.Context, req reviewsapi.Upd
 	if p != nil {
 		switch p.status() {
 		case http.StatusNotFound:
-			return reviewsapi.UpdateRecipeReviewPhoto404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.UpdateRecipeReviewPhoto404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		case http.StatusForbidden:
-			return reviewsapi.UpdateRecipeReviewPhoto403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
+			return oliveapi.UpdateRecipeReviewPhoto403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
 		}
 		return nil, p.unexpected()
 	}
-	return reviewsapi.UpdateRecipeReviewPhoto200JSONResponse(toPhoto(recipeSubject, saved, req.RecipeId)), nil
+	return oliveapi.UpdateRecipeReviewPhoto200JSONResponse(toPhoto(recipeSubject, saved, req.RecipeId)), nil
 }
 
 // DeleteRecipeReviewPhoto lets only the creator of the review delete a
 // photo.
-func (s *Server) DeleteRecipeReviewPhoto(ctx context.Context, req reviewsapi.DeleteRecipeReviewPhotoRequestObject) (reviewsapi.DeleteRecipeReviewPhotoResponseObject, error) {
+func (s *Server) DeleteRecipeReviewPhoto(ctx context.Context, req oliveapi.DeleteRecipeReviewPhotoRequestObject) (oliveapi.DeleteRecipeReviewPhotoResponseObject, error) {
 	p, err := s.deletePhoto(recipeSubject, req.RecipeId, req.ReviewId, req.PhotoId, stateFrom(ctx).user)
 	if err != nil {
 		return nil, err
@@ -323,23 +323,23 @@ func (s *Server) DeleteRecipeReviewPhoto(ctx context.Context, req reviewsapi.Del
 	if p != nil {
 		switch p.status() {
 		case http.StatusNotFound:
-			return reviewsapi.DeleteRecipeReviewPhoto404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.DeleteRecipeReviewPhoto404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		case http.StatusForbidden:
-			return reviewsapi.DeleteRecipeReviewPhoto403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
+			return oliveapi.DeleteRecipeReviewPhoto403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
 		}
 		return nil, p.unexpected()
 	}
-	return reviewsapi.DeleteRecipeReviewPhoto204Response{}, nil
+	return oliveapi.DeleteRecipeReviewPhoto204Response{}, nil
 }
 
 // GetRecipeReviewPhotoFile sends the stored JPEG of the variant.
-func (s *Server) GetRecipeReviewPhotoFile(ctx context.Context, req reviewsapi.GetRecipeReviewPhotoFileRequestObject) (reviewsapi.GetRecipeReviewPhotoFileResponseObject, error) {
+func (s *Server) GetRecipeReviewPhotoFile(ctx context.Context, req oliveapi.GetRecipeReviewPhotoFileRequestObject) (oliveapi.GetRecipeReviewPhotoFileResponseObject, error) {
 	file, detail, err := s.photoFile(ctx, recipeSubject, req.RecipeId, req.ReviewId, req.PhotoId, req.Variant)
 	if err != nil {
 		return nil, err
 	}
 	if detail != "" {
-		return reviewsapi.GetRecipeReviewPhotoFile404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(detail)}, nil
+		return oliveapi.GetRecipeReviewPhotoFile404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(detail)}, nil
 	}
 	return file, nil
 }
@@ -348,7 +348,7 @@ func (f photoFileResponse) VisitGetRecipeReviewPhotoFileResponse(w http.Response
 	return f.VisitGetRestaurantReviewPhotoFileResponse(w)
 }
 
-func (s *Server) ListRecipePhotos(_ context.Context, req reviewsapi.ListRecipePhotosRequestObject) (reviewsapi.ListRecipePhotosResponseObject, error) {
+func (s *Server) ListRecipePhotos(_ context.Context, req oliveapi.ListRecipePhotosRequestObject) (oliveapi.ListRecipePhotosResponseObject, error) {
 	rows, next, p, err := s.galleryPage(recipeSubject, req.RecipeId, req.Params.Cursor, req.Params.Limit)
 	if err != nil {
 		return nil, err
@@ -356,35 +356,35 @@ func (s *Server) ListRecipePhotos(_ context.Context, req reviewsapi.ListRecipePh
 	if p != nil {
 		switch p.status() {
 		case http.StatusBadRequest:
-			return reviewsapi.ListRecipePhotos400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: p.badRequest()}, nil
+			return oliveapi.ListRecipePhotos400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: p.badRequest()}, nil
 		case http.StatusNotFound:
-			return reviewsapi.ListRecipePhotos404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.ListRecipePhotos404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		}
 		return nil, p.unexpected()
 	}
-	items := make([]reviewsapi.RecipePhoto, len(rows))
+	items := make([]oliveapi.RecipePhoto, len(rows))
 	for i, r := range rows {
 		items[i] = r.recipePhoto()
 	}
-	return reviewsapi.ListRecipePhotos200JSONResponse{Items: items, NextCursor: next}, nil
+	return oliveapi.ListRecipePhotos200JSONResponse{Items: items, NextCursor: next}, nil
 }
 
-func (r galleryRow) recipePhoto() reviewsapi.RecipePhoto {
+func (r galleryRow) recipePhoto() oliveapi.RecipePhoto {
 	p := photoOf(recipeSubject, r.photoRow, r.Parent)
-	return reviewsapi.RecipePhoto{
+	return oliveapi.RecipePhoto{
 		Id: p.Id, Alt: p.Alt, Width: p.Width, Height: p.Height, Urls: p.Urls, Created: p.Created,
 		Review:  r.Review,
-		Creator: reviewsapi.Creator{Id: r.Creator, Name: r.CreatorName},
+		Creator: oliveapi.Creator{Id: r.Creator, Name: r.CreatorName},
 	}
 }
 
 // RecipePhotoFilePath returns the path of the GetRecipeReviewPhotoFile
 // operation.
-func RecipePhotoFilePath(recipeID, reviewID, photoID string, variant reviewsapi.PhotoVariant) string {
+func RecipePhotoFilePath(recipeID, reviewID, photoID string, variant oliveapi.PhotoVariant) string {
 	return recipeSubject.photoFilePath(recipeID, reviewID, photoID, variant)
 }
 
-func (s *Server) ListListRecipes(ctx context.Context, req reviewsapi.ListListRecipesRequestObject) (reviewsapi.ListListRecipesResponseObject, error) {
+func (s *Server) ListListRecipes(ctx context.Context, req oliveapi.ListListRecipesRequestObject) (oliveapi.ListListRecipesResponseObject, error) {
 	records, next, p, err := s.listItemPage(ctx, recipeSubject, req.ListId, req.Params.Cursor, req.Params.Limit)
 	if err != nil {
 		return nil, err
@@ -392,9 +392,9 @@ func (s *Server) ListListRecipes(ctx context.Context, req reviewsapi.ListListRec
 	if p != nil {
 		switch p.status() {
 		case http.StatusBadRequest:
-			return reviewsapi.ListListRecipes400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: p.badRequest()}, nil
+			return oliveapi.ListListRecipes400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: p.badRequest()}, nil
 		case http.StatusNotFound:
-			return reviewsapi.ListListRecipes404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.ListListRecipes404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		}
 		return nil, p.unexpected()
 	}
@@ -402,11 +402,11 @@ func (s *Server) ListListRecipes(ctx context.Context, req reviewsapi.ListListRec
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.ListListRecipes200JSONResponse{Items: items, NextCursor: next}, nil
+	return oliveapi.ListListRecipes200JSONResponse{Items: items, NextCursor: next}, nil
 }
 
 // AddListRecipe gives 204 also for a recipe that the list has.
-func (s *Server) AddListRecipe(ctx context.Context, req reviewsapi.AddListRecipeRequestObject) (reviewsapi.AddListRecipeResponseObject, error) {
+func (s *Server) AddListRecipe(ctx context.Context, req oliveapi.AddListRecipeRequestObject) (oliveapi.AddListRecipeResponseObject, error) {
 	p, err := s.addListItem(recipeSubject, req.ListRef, req.RecipeId, stateFrom(ctx).user)
 	if err != nil {
 		return nil, err
@@ -414,18 +414,18 @@ func (s *Server) AddListRecipe(ctx context.Context, req reviewsapi.AddListRecipe
 	if p != nil {
 		switch p.status() {
 		case http.StatusForbidden:
-			return reviewsapi.AddListRecipe403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
+			return oliveapi.AddListRecipe403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
 		case http.StatusNotFound:
-			return reviewsapi.AddListRecipe404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.AddListRecipe404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		case http.StatusConflict:
-			return reviewsapi.AddListRecipe409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: p.conflict()}, nil
+			return oliveapi.AddListRecipe409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: p.conflict()}, nil
 		}
 		return nil, p.unexpected()
 	}
-	return reviewsapi.AddListRecipe204Response{}, nil
+	return oliveapi.AddListRecipe204Response{}, nil
 }
 
-func (s *Server) RemoveListRecipe(ctx context.Context, req reviewsapi.RemoveListRecipeRequestObject) (reviewsapi.RemoveListRecipeResponseObject, error) {
+func (s *Server) RemoveListRecipe(ctx context.Context, req oliveapi.RemoveListRecipeRequestObject) (oliveapi.RemoveListRecipeResponseObject, error) {
 	p, err := s.removeListItem(recipeSubject, req.ListRef, req.RecipeId, stateFrom(ctx).user)
 	if err != nil {
 		return nil, err
@@ -433,11 +433,11 @@ func (s *Server) RemoveListRecipe(ctx context.Context, req reviewsapi.RemoveList
 	if p != nil {
 		switch p.status() {
 		case http.StatusForbidden:
-			return reviewsapi.RemoveListRecipe403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
+			return oliveapi.RemoveListRecipe403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
 		case http.StatusNotFound:
-			return reviewsapi.RemoveListRecipe404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.RemoveListRecipe404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		}
 		return nil, p.unexpected()
 	}
-	return reviewsapi.RemoveListRecipe204Response{}, nil
+	return oliveapi.RemoveListRecipe204Response{}, nil
 }

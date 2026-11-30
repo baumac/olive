@@ -12,7 +12,7 @@ import (
 	"github.com/baumac/olive/app/api/internal/history"
 	"github.com/baumac/olive/app/api/internal/recordvalues"
 	"github.com/baumac/olive/app/api/internal/subjects"
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/oapi-codegen/nullable"
 	"github.com/pocketbase/dbx"
 	validation "github.com/pocketbase/ozzo-validation/v4"
@@ -26,7 +26,7 @@ var recipeSubject = newSubject(subject{
 	noun:          "recipe",
 	plural:        "recipes",
 	notFound:      recipeNotFound,
-	listLimitCode: reviewsapi.ProblemCodeListRecipeLimit,
+	listLimitCode: oliveapi.ProblemCodeListRecipeLimit,
 	search:        []scoreColumn{{"name", 10}, {"tags", 4}, {"ingredients", 2}, {"description", 1}},
 	reviewSearch:  []scoreColumn{{"title", 10}, {"recipe_name", 2}, {"feedback", 1}},
 })
@@ -54,10 +54,10 @@ func totalTimeSort(desc bool) []sortKey {
 }
 
 // ListRecipes uses keyset pagination like ListRestaurants.
-func (s *Server) ListRecipes(ctx context.Context, req reviewsapi.ListRecipesRequestObject) (reviewsapi.ListRecipesResponseObject, error) {
+func (s *Server) ListRecipes(ctx context.Context, req oliveapi.ListRecipesRequestObject) (oliveapi.ListRecipesResponseObject, error) {
 	p := req.Params
-	bad := func(detail string) (reviewsapi.ListRecipesResponseObject, error) {
-		return reviewsapi.ListRecipes400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: badRequest(detail)}, nil
+	bad := func(detail string) (oliveapi.ListRecipesResponseObject, error) {
+		return oliveapi.ListRecipes400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: badRequest(detail)}, nil
 	}
 
 	limit := limitOf(p.Limit)
@@ -110,10 +110,10 @@ func (s *Server) ListRecipes(ctx context.Context, req reviewsapi.ListRecipesRequ
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.ListRecipes200JSONResponse{Items: items, NextCursor: next}, nil
+	return oliveapi.ListRecipes200JSONResponse{Items: items, NextCursor: next}, nil
 }
 
-func totalTimeComparisons(r *reviewsapi.TotalTimeRange) []comparison {
+func totalTimeComparisons(r *oliveapi.TotalTimeRange) []comparison {
 	if r == nil {
 		return nil
 	}
@@ -122,11 +122,11 @@ func totalTimeComparisons(r *reviewsapi.TotalTimeRange) []comparison {
 
 // CreateRecipe sets the user of the token as the creator. The source check
 // and the save run in one transaction.
-func (s *Server) CreateRecipe(ctx context.Context, req reviewsapi.CreateRecipeRequestObject) (reviewsapi.CreateRecipeResponseObject, error) {
+func (s *Server) CreateRecipe(ctx context.Context, req oliveapi.CreateRecipeRequestObject) (oliveapi.CreateRecipeResponseObject, error) {
 	user := stateFrom(ctx).user
 	b := req.Body
 	if p := tooManyTags(createdTags(b.Tags)); p != nil {
-		return reviewsapi.CreateRecipe422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: *p}, nil
+		return oliveapi.CreateRecipe422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: *p}, nil
 	}
 	collection, err := s.app.FindCachedCollectionByNameOrId("recipes")
 	if err != nil {
@@ -147,22 +147,22 @@ func (s *Server) CreateRecipe(ctx context.Context, req reviewsapi.CreateRecipeRe
 		return nil, err
 	}
 	if conflict != nil {
-		return reviewsapi.CreateRecipe409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: *conflict}, nil
+		return oliveapi.CreateRecipe409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: *conflict}, nil
 	}
 	if err := recordvalues.ExpandTags(s.app, r); err != nil {
 		return nil, err
 	}
 	location := recipeSubject.path(r.Id)
-	return reviewsapi.CreateRecipe201JSONResponse{
+	return oliveapi.CreateRecipe201JSONResponse{
 		Body:    toRecipe(r, map[string]*core.Record{user.Id: user}, nil, nil, viewerData{}),
-		Headers: reviewsapi.CreateRecipe201ResponseHeaders{Location: &location},
+		Headers: oliveapi.CreateRecipe201ResponseHeaders{Location: &location},
 	}, nil
 }
 
 // saveRecipe returns the conflict of a source that another recipe has. It
 // then does not save r. The unique index also blocks a second recipe with
 // the source.
-func (s *Server) saveRecipe(ctx context.Context, r *core.Record, tags *reviewsapi.Tags) (*reviewsapi.ConflictApplicationProblemPlusJSONResponse, error) {
+func (s *Server) saveRecipe(ctx context.Context, r *core.Record, tags *oliveapi.Tags) (*oliveapi.ConflictApplicationProblemPlusJSONResponse, error) {
 	var duplicate string
 	err := s.app.RunInTransaction(func(tx core.App) (err error) {
 		if duplicate, err = recipeWithSource(tx, r); err != nil || duplicate != "" {
@@ -204,8 +204,8 @@ func takenSource(app core.App, r *core.Record) string {
 
 // sourceConflict names the recipe with the source of the request. An empty
 // recipeID gives a problem without a recipe.
-func sourceConflict(recipeID string) reviewsapi.ConflictApplicationProblemPlusJSONResponse {
-	p := propertyConflict(reviewsapi.ProblemCodeSourceTaken, "source", "Another recipe has this source.")
+func sourceConflict(recipeID string) oliveapi.ConflictApplicationProblemPlusJSONResponse {
+	p := propertyConflict(oliveapi.ProblemCodeSourceTaken, "source", "Another recipe has this source.")
 	if recipeID != "" {
 		p.Recipe = &recipeID
 	}
@@ -269,10 +269,10 @@ func recipeWithSource(app core.App, r *core.Record) (string, error) {
 	return id, err
 }
 
-func (s *Server) GetRecipe(ctx context.Context, req reviewsapi.GetRecipeRequestObject) (reviewsapi.GetRecipeResponseObject, error) {
+func (s *Server) GetRecipe(ctx context.Context, req oliveapi.GetRecipeRequestObject) (oliveapi.GetRecipeResponseObject, error) {
 	r, err := findParent(s.app, recipeSubject, req.RecipeId)
 	if errors.Is(err, sql.ErrNoRows) {
-		return reviewsapi.GetRecipe404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(recipeNotFound)}, nil
+		return oliveapi.GetRecipe404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(recipeNotFound)}, nil
 	}
 	if err != nil {
 		return nil, err
@@ -281,25 +281,25 @@ func (s *Server) GetRecipe(ctx context.Context, req reviewsapi.GetRecipeRequestO
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.GetRecipe200JSONResponse(out), nil
+	return oliveapi.GetRecipe200JSONResponse(out), nil
 }
 
 // UpdateRecipe runs the source check and the save in one transaction. Each
 // approved user can change each property. See decision 00004.
-func (s *Server) UpdateRecipe(ctx context.Context, req reviewsapi.UpdateRecipeRequestObject) (reviewsapi.UpdateRecipeResponseObject, error) {
+func (s *Server) UpdateRecipe(ctx context.Context, req oliveapi.UpdateRecipeRequestObject) (oliveapi.UpdateRecipeResponseObject, error) {
 	user := stateFrom(ctx).user
 	b := req.Body
 	if p := tooManyTags(patchedTags(b.Tags)); p != nil {
-		return reviewsapi.UpdateRecipe422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: *p}, nil
+		return oliveapi.UpdateRecipe422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: *p}, nil
 	}
 
-	var response reviewsapi.UpdateRecipeResponseObject
+	var response oliveapi.UpdateRecipeResponseObject
 	var saved, current *core.Record
 	err := s.app.RunInTransaction(func(tx core.App) error {
 		r, err := findParent(tx, recipeSubject, req.RecipeId)
 		current = r
 		if errors.Is(err, sql.ErrNoRows) {
-			response = reviewsapi.UpdateRecipe404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(recipeNotFound)}
+			response = oliveapi.UpdateRecipe404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(recipeNotFound)}
 			return nil
 		}
 		if err != nil {
@@ -330,7 +330,7 @@ func (s *Server) UpdateRecipe(ctx context.Context, req reviewsapi.UpdateRecipeRe
 				return err
 			}
 			if duplicate != "" {
-				response = reviewsapi.UpdateRecipe409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: sourceConflict(duplicate)}
+				response = oliveapi.UpdateRecipe409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: sourceConflict(duplicate)}
 				return nil
 			}
 		}
@@ -346,7 +346,7 @@ func (s *Server) UpdateRecipe(ctx context.Context, req reviewsapi.UpdateRecipeRe
 		return tx.SaveWithContext(history.WithEditor(ctx, user.Id), r)
 	})
 	if isSourceTaken(err) {
-		return reviewsapi.UpdateRecipe409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: sourceConflict(takenSource(s.app, current))}, nil
+		return oliveapi.UpdateRecipe409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: sourceConflict(takenSource(s.app, current))}, nil
 	}
 	if err != nil {
 		return nil, err
@@ -358,11 +358,11 @@ func (s *Server) UpdateRecipe(ctx context.Context, req reviewsapi.UpdateRecipeRe
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.UpdateRecipe200JSONResponse(out), nil
+	return oliveapi.UpdateRecipe200JSONResponse(out), nil
 }
 
 // DeleteRecipe also deletes the review of the user.
-func (s *Server) DeleteRecipe(ctx context.Context, req reviewsapi.DeleteRecipeRequestObject) (reviewsapi.DeleteRecipeResponseObject, error) {
+func (s *Server) DeleteRecipe(ctx context.Context, req oliveapi.DeleteRecipeRequestObject) (oliveapi.DeleteRecipeResponseObject, error) {
 	p, err := s.deleteParent(recipeSubject, req.RecipeId, stateFrom(ctx).user)
 	if err != nil {
 		return nil, err
@@ -370,15 +370,15 @@ func (s *Server) DeleteRecipe(ctx context.Context, req reviewsapi.DeleteRecipeRe
 	if p != nil {
 		switch p.status() {
 		case http.StatusForbidden:
-			return reviewsapi.DeleteRecipe403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
+			return oliveapi.DeleteRecipe403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
 		case http.StatusNotFound:
-			return reviewsapi.DeleteRecipe404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.DeleteRecipe404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		case http.StatusConflict:
-			return reviewsapi.DeleteRecipe409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: p.conflict()}, nil
+			return oliveapi.DeleteRecipe409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: p.conflict()}, nil
 		}
 		return nil, p.unexpected()
 	}
-	return reviewsapi.DeleteRecipe204Response{}, nil
+	return oliveapi.DeleteRecipe204Response{}, nil
 }
 
 type recipeRating struct {
@@ -391,22 +391,22 @@ type recipeRating struct {
 	Value        float64 `db:"value"`
 }
 
-func (r recipeRating) toAPI() reviewsapi.RecipeRating {
-	return reviewsapi.RecipeRating{Overall: r.Overall, Taste: r.Taste, Ease: r.Ease, Instructions: r.Instructions, Value: r.Value}
+func (r recipeRating) toAPI() oliveapi.RecipeRating {
+	return oliveapi.RecipeRating{Overall: r.Overall, Taste: r.Taste, Ease: r.Ease, Instructions: r.Instructions, Value: r.Value}
 }
 
 // recipeOf gives one recipe with its ingredients and its steps.
-func (s *Server) recipeOf(user *core.Record, r *core.Record) (reviewsapi.Recipe, error) {
+func (s *Server) recipeOf(user *core.Record, r *core.Record) (oliveapi.Recipe, error) {
 	items, err := s.recipeSummaries(user, r)
 	if err != nil {
-		return reviewsapi.Recipe{}, err
+		return oliveapi.Recipe{}, err
 	}
 	return withDetails(items[0], r), nil
 }
 
 // recipeSummaries gets the creators, the ratings, the covers, the favorites,
 // and the own reviews of records. A nil user has none of the last two.
-func (s *Server) recipeSummaries(user *core.Record, records ...*core.Record) ([]reviewsapi.RecipeSummary, error) {
+func (s *Server) recipeSummaries(user *core.Record, records ...*core.Record) ([]oliveapi.RecipeSummary, error) {
 	if err := recordvalues.ExpandTags(s.app, records...); err != nil {
 		return nil, err
 	}
@@ -422,7 +422,7 @@ func (s *Server) recipeSummaries(user *core.Record, records ...*core.Record) ([]
 	if err != nil {
 		return nil, err
 	}
-	covers := make(map[string]reviewsapi.RecipePhoto, len(rows))
+	covers := make(map[string]oliveapi.RecipePhoto, len(rows))
 	for id, r := range rows {
 		covers[id] = r.recipePhoto()
 	}
@@ -430,22 +430,22 @@ func (s *Server) recipeSummaries(user *core.Record, records ...*core.Record) ([]
 	if err != nil {
 		return nil, err
 	}
-	items := make([]reviewsapi.RecipeSummary, len(records))
+	items := make([]oliveapi.RecipeSummary, len(records))
 	for i, r := range records {
 		items[i] = toRecipeSummary(r, users, ratings, covers, viewer)
 	}
 	return items, nil
 }
 
-func toRecipe(r *core.Record, users map[string]*core.Record, ratings map[string]recipeRating, covers map[string]reviewsapi.RecipePhoto, viewer viewerData) reviewsapi.Recipe {
+func toRecipe(r *core.Record, users map[string]*core.Record, ratings map[string]recipeRating, covers map[string]oliveapi.RecipePhoto, viewer viewerData) oliveapi.Recipe {
 	return withDetails(toRecipeSummary(r, users, ratings, covers, viewer), r)
 }
 
 // withDetails copies each field of sum by its name. A new field of
 // RecipeSummary then also gets into Recipe. The spec makes Recipe with allOf,
 // so Recipe has each field of RecipeSummary.
-func withDetails(sum reviewsapi.RecipeSummary, r *core.Record) reviewsapi.Recipe {
-	out := reviewsapi.Recipe{Ingredients: listOf(r, "ingredients"), Steps: listOf(r, "steps")}
+func withDetails(sum oliveapi.RecipeSummary, r *core.Record) oliveapi.Recipe {
+	out := oliveapi.Recipe{Ingredients: listOf(r, "ingredients"), Steps: listOf(r, "steps")}
 	from := reflect.ValueOf(sum)
 	to := reflect.ValueOf(&out).Elem()
 	for i := range from.NumField() {
@@ -455,8 +455,8 @@ func withDetails(sum reviewsapi.RecipeSummary, r *core.Record) reviewsapi.Recipe
 }
 
 // toRecipeSummary gives a recipe that ratings does not list no reviews.
-func toRecipeSummary(r *core.Record, users map[string]*core.Record, ratings map[string]recipeRating, covers map[string]reviewsapi.RecipePhoto, viewer viewerData) reviewsapi.RecipeSummary {
-	out := reviewsapi.RecipeSummary{
+func toRecipeSummary(r *core.Record, users map[string]*core.Record, ratings map[string]recipeRating, covers map[string]oliveapi.RecipePhoto, viewer viewerData) oliveapi.RecipeSummary {
+	out := oliveapi.RecipeSummary{
 		Id:             r.Id,
 		Name:           r.GetString("name"),
 		Description:    optionalText(r, "description"),
@@ -464,9 +464,9 @@ func toRecipeSummary(r *core.Record, users map[string]*core.Record, ratings map[
 		Source:         optionalText(r, "source"),
 		TotalTime:      optionalNumber(r, "total_time"),
 		Servings:       optionalNumber(r, "servings"),
-		Creator:        nullable.NewNullNullable[reviewsapi.Creator](),
-		Rating:         nullable.NewNullNullable[reviewsapi.RecipeRating](),
-		Cover:          nullable.NewNullNullable[reviewsapi.RecipePhoto](),
+		Creator:        nullable.NewNullNullable[oliveapi.Creator](),
+		Rating:         nullable.NewNullNullable[oliveapi.RecipeRating](),
+		Cover:          nullable.NewNullNullable[oliveapi.RecipePhoto](),
 		Favorite:       viewer.favorites[r.Id],
 		OwnReviewCount: viewer.ownReviews[r.Id],
 		Created:        apiTimestamp(r.GetDateTime("created")),

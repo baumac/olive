@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PantryItem, RecipeSummary, Restaurant } from '@reviews/sdk'
+import type { PantryItem, RecipeSummary, Restaurant } from '@olive/sdk'
 import { watch } from 'vue'
 import { usePagedList } from '@/composables/usePagedList'
 import { type ParentSummary, type ReviewKind, kinds } from '@/lib/reviewKinds'

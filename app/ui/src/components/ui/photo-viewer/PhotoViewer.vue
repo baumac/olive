@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Photo } from '@reviews/sdk'
+import type { Photo } from '@olive/sdk'
 import { ChevronLeftIcon, ChevronRightIcon, PencilIcon } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { ConfirmDelete } from '@/components/ui/confirm-delete'

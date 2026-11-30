@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { RecipeSummary } from '@reviews/sdk'
+import type { RecipeSummary } from '@olive/sdk'
 import { ClockIcon } from 'lucide-vue-next'
 import { formatMinutes } from '@/lib/format'
 import ParentCard from './ParentCard.vue'

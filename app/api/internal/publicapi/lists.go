@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/oapi-codegen/nullable"
 	"github.com/pocketbase/dbx"
 	"github.com/pocketbase/pocketbase/core"
@@ -92,8 +92,8 @@ func listNameTaken(app core.App, creator, name, exceptID string) (bool, error) {
 	return err == nil, err
 }
 
-func nameTaken() reviewsapi.ConflictApplicationProblemPlusJSONResponse {
-	return propertyConflict(reviewsapi.ProblemCodeListNameTaken, "name", "Another list of the user has this name.")
+func nameTaken() oliveapi.ConflictApplicationProblemPlusJSONResponse {
+	return propertyConflict(oliveapi.ProblemCodeListNameTaken, "name", "Another list of the user has this name.")
 }
 
 // listsWith returns the lists of ids that have the parent.
@@ -183,9 +183,9 @@ func (s *Server) favoritesQuery(sub subject, userID string, records ...*core.Rec
 		AndWhere(dbx.In(parent, ids...))
 }
 
-func toSavedList(list, creator *core.Record, counts listCounts) reviewsapi.SavedList {
-	return reviewsapi.SavedList{
-		Id: list.Id, Name: list.GetString("name"), Kind: reviewsapi.SavedListKind(list.GetString("kind")), Creator: toCreator(creator),
+func toSavedList(list, creator *core.Record, counts listCounts) oliveapi.SavedList {
+	return oliveapi.SavedList{
+		Id: list.Id, Name: list.GetString("name"), Kind: oliveapi.SavedListKind(list.GetString("kind")), Creator: toCreator(creator),
 		RestaurantCount: counts.restaurants[list.Id], RecipeCount: counts.recipes[list.Id], PantryItemCount: counts.pantryItems[list.Id],
 		Created: apiTimestamp(list.GetDateTime("created")), Updated: apiTimestamp(list.GetDateTime("updated")),
 	}
@@ -247,13 +247,13 @@ func (s *Server) publicList(viewer *core.Record, id string) (list, creator *core
 
 // ListReviewerLists puts the favorites list first. The other lists follow,
 // the newest first.
-func (s *Server) ListReviewerLists(ctx context.Context, req reviewsapi.ListReviewerListsRequestObject) (reviewsapi.ListReviewerListsResponseObject, error) {
+func (s *Server) ListReviewerLists(ctx context.Context, req oliveapi.ListReviewerListsRequestObject) (oliveapi.ListReviewerListsResponseObject, error) {
 	user, err := s.findReviewer(stateFrom(ctx).user, req.ReviewerId)
 	if err != nil {
 		return nil, err
 	}
 	if user == nil {
-		return reviewsapi.ListReviewerLists404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(reviewerNotFound)}, nil
+		return oliveapi.ListReviewerLists404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(reviewerNotFound)}, nil
 	}
 	lists, err := s.app.FindAllRecords("lists", dbx.HashExp{"creator": user.Id})
 	if err != nil {
@@ -286,7 +286,7 @@ func (s *Server) ListReviewerLists(ctx context.Context, req reviewsapi.ListRevie
 			return nil, err
 		}
 	}
-	items := make([]reviewsapi.SavedList, len(lists))
+	items := make([]oliveapi.SavedList, len(lists))
 	for i, l := range lists {
 		items[i] = toSavedList(l, user, counts)
 		if withRestaurant != nil {
@@ -302,7 +302,7 @@ func (s *Server) ListReviewerLists(ctx context.Context, req reviewsapi.ListRevie
 			items[i].HasPantryItem = &has
 		}
 	}
-	return reviewsapi.ListReviewerLists200JSONResponse{Items: items}, nil
+	return oliveapi.ListReviewerLists200JSONResponse{Items: items}, nil
 }
 
 func boolInt(b bool) int {
@@ -314,10 +314,10 @@ func boolInt(b bool) int {
 
 // CreateList runs the limit check, the name check, and the save in one
 // transaction. It saves the name without the spaces at its start and end.
-func (s *Server) CreateList(ctx context.Context, req reviewsapi.CreateListRequestObject) (reviewsapi.CreateListResponseObject, error) {
+func (s *Server) CreateList(ctx context.Context, req oliveapi.CreateListRequestObject) (oliveapi.CreateListResponseObject, error) {
 	user := stateFrom(ctx).user
 	name := req.Body.Name
-	var problem *reviewsapi.ConflictApplicationProblemPlusJSONResponse
+	var problem *oliveapi.ConflictApplicationProblemPlusJSONResponse
 	var list *core.Record
 	err := s.app.RunInTransaction(func(tx core.App) error {
 		n, err := tx.CountRecords("lists", dbx.HashExp{"creator": user.Id})
@@ -325,7 +325,7 @@ func (s *Server) CreateList(ctx context.Context, req reviewsapi.CreateListReques
 			return err
 		}
 		if n >= maxLists {
-			p := conflict(reviewsapi.ProblemCodeListLimit, "The user has the maximum number of lists.")
+			p := conflict(oliveapi.ProblemCodeListLimit, "The user has the maximum number of lists.")
 			problem = &p
 			return nil
 		}
@@ -345,47 +345,47 @@ func (s *Server) CreateList(ctx context.Context, req reviewsapi.CreateListReques
 		return nil, err
 	}
 	if problem != nil {
-		return reviewsapi.CreateList409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: *problem}, nil
+		return oliveapi.CreateList409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: *problem}, nil
 	}
 	location := basePath + "/lists/" + list.Id
-	return reviewsapi.CreateList201JSONResponse{
+	return oliveapi.CreateList201JSONResponse{
 		Body:    toSavedList(list, user, listCounts{}),
-		Headers: reviewsapi.CreateList201ResponseHeaders{Location: &location},
+		Headers: oliveapi.CreateList201ResponseHeaders{Location: &location},
 	}, nil
 }
 
-func (s *Server) GetList(ctx context.Context, req reviewsapi.GetListRequestObject) (reviewsapi.GetListResponseObject, error) {
+func (s *Server) GetList(ctx context.Context, req oliveapi.GetListRequestObject) (oliveapi.GetListResponseObject, error) {
 	list, creator, err := s.publicList(stateFrom(ctx).user, req.ListId)
 	if err != nil {
 		return nil, err
 	}
 	if list == nil {
-		return reviewsapi.GetList404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(listNotFound)}, nil
+		return oliveapi.GetList404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(listNotFound)}, nil
 	}
 	counts, err := s.listCounts(list)
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.GetList200JSONResponse(toSavedList(list, creator, counts)), nil
+	return oliveapi.GetList200JSONResponse(toSavedList(list, creator, counts)), nil
 }
 
 // listChangeForbidden returns the 403 problem if the user cannot rename or
 // delete the list.
-func listChangeForbidden(list *core.Record, userID string) *reviewsapi.ForbiddenApplicationProblemPlusJSONResponse {
+func listChangeForbidden(list *core.Record, userID string) *oliveapi.ForbiddenApplicationProblemPlusJSONResponse {
 	if list.GetString("creator") != userID {
 		p := notCreator("Only the creator of the list can change or delete it.")
 		return &p
 	}
 	if list.GetString("kind") == kindFavorites {
-		p := forbidden(reviewsapi.ProblemCodeFavoritesList, "The favorites list cannot be renamed or deleted.")
+		p := forbidden(oliveapi.ProblemCodeFavoritesList, "The favorites list cannot be renamed or deleted.")
 		return &p
 	}
 	return nil
 }
 
-func (s *Server) UpdateList(ctx context.Context, req reviewsapi.UpdateListRequestObject) (reviewsapi.UpdateListResponseObject, error) {
+func (s *Server) UpdateList(ctx context.Context, req oliveapi.UpdateListRequestObject) (oliveapi.UpdateListResponseObject, error) {
 	user := stateFrom(ctx).user
-	var response reviewsapi.UpdateListResponseObject
+	var response oliveapi.UpdateListResponseObject
 	var saved *core.Record
 	err := s.app.RunInTransaction(func(tx core.App) error {
 		list, err := findList(tx, req.ListId)
@@ -393,11 +393,11 @@ func (s *Server) UpdateList(ctx context.Context, req reviewsapi.UpdateListReques
 			return err
 		}
 		if list == nil {
-			response = reviewsapi.UpdateList404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(listNotFound)}
+			response = oliveapi.UpdateList404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(listNotFound)}
 			return nil
 		}
 		if p := listChangeForbidden(list, user.Id); p != nil {
-			response = reviewsapi.UpdateList403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: *p}
+			response = oliveapi.UpdateList403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: *p}
 			return nil
 		}
 		saved = list
@@ -413,7 +413,7 @@ func (s *Server) UpdateList(ctx context.Context, req reviewsapi.UpdateListReques
 			return err
 		}
 		if taken {
-			response = reviewsapi.UpdateList409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: nameTaken()}
+			response = oliveapi.UpdateList409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: nameTaken()}
 			return nil
 		}
 		list.Set("name", name)
@@ -429,25 +429,25 @@ func (s *Server) UpdateList(ctx context.Context, req reviewsapi.UpdateListReques
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.UpdateList200JSONResponse(toSavedList(saved, user, counts)), nil
+	return oliveapi.UpdateList200JSONResponse(toSavedList(saved, user, counts)), nil
 }
 
 // DeleteList also deletes the items of the list. The restaurants, the
 // recipes, and the pantry items stay.
-func (s *Server) DeleteList(ctx context.Context, req reviewsapi.DeleteListRequestObject) (reviewsapi.DeleteListResponseObject, error) {
+func (s *Server) DeleteList(ctx context.Context, req oliveapi.DeleteListRequestObject) (oliveapi.DeleteListResponseObject, error) {
 	user := stateFrom(ctx).user
-	var response reviewsapi.DeleteListResponseObject = reviewsapi.DeleteList204Response{}
+	var response oliveapi.DeleteListResponseObject = oliveapi.DeleteList204Response{}
 	err := s.app.RunInTransaction(func(tx core.App) error {
 		list, err := findList(tx, req.ListId)
 		if err != nil {
 			return err
 		}
 		if list == nil {
-			response = reviewsapi.DeleteList404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(listNotFound)}
+			response = oliveapi.DeleteList404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(listNotFound)}
 			return nil
 		}
 		if p := listChangeForbidden(list, user.Id); p != nil {
-			response = reviewsapi.DeleteList403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: *p}
+			response = oliveapi.DeleteList403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: *p}
 			return nil
 		}
 		return tx.Delete(list)
@@ -467,7 +467,7 @@ func makeListItemKeys(sub subject) []sortKey {
 	}
 }
 
-func (s *Server) ListListRestaurants(ctx context.Context, req reviewsapi.ListListRestaurantsRequestObject) (reviewsapi.ListListRestaurantsResponseObject, error) {
+func (s *Server) ListListRestaurants(ctx context.Context, req oliveapi.ListListRestaurantsRequestObject) (oliveapi.ListListRestaurantsResponseObject, error) {
 	records, next, p, err := s.listItemPage(ctx, restaurantSubject, req.ListId, req.Params.Cursor, req.Params.Limit)
 	if err != nil {
 		return nil, err
@@ -475,9 +475,9 @@ func (s *Server) ListListRestaurants(ctx context.Context, req reviewsapi.ListLis
 	if p != nil {
 		switch p.status() {
 		case http.StatusBadRequest:
-			return reviewsapi.ListListRestaurants400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: p.badRequest()}, nil
+			return oliveapi.ListListRestaurants400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: p.badRequest()}, nil
 		case http.StatusNotFound:
-			return reviewsapi.ListListRestaurants404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.ListListRestaurants404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		}
 		return nil, p.unexpected()
 	}
@@ -485,7 +485,7 @@ func (s *Server) ListListRestaurants(ctx context.Context, req reviewsapi.ListLis
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.ListListRestaurants200JSONResponse{Items: items, NextCursor: next}, nil
+	return oliveapi.ListListRestaurants200JSONResponse{Items: items, NextCursor: next}, nil
 }
 
 // listItemPage gets one page of the parents of a list. The problem is a 400
@@ -569,7 +569,7 @@ func findItem(app core.App, sub subject, listID, parentID string) (*core.Record,
 }
 
 // AddListRestaurant gives 204 also for a restaurant that the list has.
-func (s *Server) AddListRestaurant(ctx context.Context, req reviewsapi.AddListRestaurantRequestObject) (reviewsapi.AddListRestaurantResponseObject, error) {
+func (s *Server) AddListRestaurant(ctx context.Context, req oliveapi.AddListRestaurantRequestObject) (oliveapi.AddListRestaurantResponseObject, error) {
 	p, err := s.addListItem(restaurantSubject, req.ListRef, req.RestaurantId, stateFrom(ctx).user)
 	if err != nil {
 		return nil, err
@@ -577,15 +577,15 @@ func (s *Server) AddListRestaurant(ctx context.Context, req reviewsapi.AddListRe
 	if p != nil {
 		switch p.status() {
 		case http.StatusForbidden:
-			return reviewsapi.AddListRestaurant403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
+			return oliveapi.AddListRestaurant403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
 		case http.StatusNotFound:
-			return reviewsapi.AddListRestaurant404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.AddListRestaurant404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		case http.StatusConflict:
-			return reviewsapi.AddListRestaurant409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: p.conflict()}, nil
+			return oliveapi.AddListRestaurant409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: p.conflict()}, nil
 		}
 		return nil, p.unexpected()
 	}
-	return reviewsapi.AddListRestaurant204Response{}, nil
+	return oliveapi.AddListRestaurant204Response{}, nil
 }
 
 // addListItem runs the checks and the save in one transaction. The save of
@@ -630,7 +630,7 @@ func (s *Server) addListItem(sub subject, ref, parentID string, user *core.Recor
 	return p, err
 }
 
-func (s *Server) RemoveListRestaurant(ctx context.Context, req reviewsapi.RemoveListRestaurantRequestObject) (reviewsapi.RemoveListRestaurantResponseObject, error) {
+func (s *Server) RemoveListRestaurant(ctx context.Context, req oliveapi.RemoveListRestaurantRequestObject) (oliveapi.RemoveListRestaurantResponseObject, error) {
 	p, err := s.removeListItem(restaurantSubject, req.ListRef, req.RestaurantId, stateFrom(ctx).user)
 	if err != nil {
 		return nil, err
@@ -638,13 +638,13 @@ func (s *Server) RemoveListRestaurant(ctx context.Context, req reviewsapi.Remove
 	if p != nil {
 		switch p.status() {
 		case http.StatusForbidden:
-			return reviewsapi.RemoveListRestaurant403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
+			return oliveapi.RemoveListRestaurant403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
 		case http.StatusNotFound:
-			return reviewsapi.RemoveListRestaurant404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.RemoveListRestaurant404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		}
 		return nil, p.unexpected()
 	}
-	return reviewsapi.RemoveListRestaurant204Response{}, nil
+	return oliveapi.RemoveListRestaurant204Response{}, nil
 }
 
 // removeListItem gives no problem for a parent that the list does not have.

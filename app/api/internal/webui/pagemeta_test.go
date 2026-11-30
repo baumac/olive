@@ -98,25 +98,25 @@ func TestReadIndexAttributes(t *testing.T) {
 func TestPublicBaseURL(t *testing.T) {
 	t.Parallel()
 	for in, want := range map[string]string{
-		"https://reviews.example.com/":           "https://reviews.example.com",
-		"https://reviews.example.com":            "https://reviews.example.com",
-		"http://203.0.113.7:8090":                "http://203.0.113.7:8090",
-		"http://localhost:8090":                  "",
-		"http://LOCALHOST:8080/":                 "",
-		"http://app.localhost":                   "",
-		"http://127.0.0.1:8090":                  "",
-		"http://[::1]:8090":                      "",
-		"http://0.0.0.0:8090":                    "",
-		"http://192.168.1.10:8090":               "",
-		"http://10.0.0.5":                        "",
-		"http://[fd00::1]":                       "",
-		"http://169.254.1.1":                     "",
-		"https://user:pass@reviews.example.com/": "https://reviews.example.com",
-		"https://reviews.example.com/?ref=x#top": "https://reviews.example.com",
-		"https://example.com/reviews/":           "https://example.com/reviews",
-		"javascript:alert(1)":                    "",
-		"":                                       "",
-		"reviews.example.com":                    "",
+		"https://olive.example.com/":           "https://olive.example.com",
+		"https://olive.example.com":            "https://olive.example.com",
+		"http://203.0.113.7:8090":              "http://203.0.113.7:8090",
+		"http://localhost:8090":                "",
+		"http://LOCALHOST:8080/":               "",
+		"http://app.localhost":                 "",
+		"http://127.0.0.1:8090":                "",
+		"http://[::1]:8090":                    "",
+		"http://0.0.0.0:8090":                  "",
+		"http://192.168.1.10:8090":             "",
+		"http://10.0.0.5":                      "",
+		"http://[fd00::1]":                     "",
+		"http://169.254.1.1":                   "",
+		"https://user:pass@olive.example.com/": "https://olive.example.com",
+		"https://olive.example.com/?ref=x#top": "https://olive.example.com",
+		"https://example.com/reviews/":         "https://example.com/reviews",
+		"javascript:alert(1)":                  "",
+		"":                                     "",
+		"olive.example.com":                    "",
 	} {
 		if got := publicBaseURL(in); got != want {
 			t.Errorf("publicBaseURL(%q) = %q, want %q", in, got, want)
@@ -148,7 +148,7 @@ func TestPageMeta(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer app.Cleanup()
-	app.Settings().Meta.AppURL = "https://reviews.example.com/"
+	app.Settings().Meta.AppURL = "https://olive.example.com/"
 
 	user := save(t, app, "users", map[string]any{"email": "ana@example.com", "password": "correct-horse", "name": "Ana", "approved": true})
 	restaurant := save(t, app, "restaurants", map[string]any{
@@ -179,13 +179,13 @@ func TestPageMeta(t *testing.T) {
 		{"GET", restaurantPath, 200, []string{
 			`<title>Luigi&#39;s &lt;script&gt;alert(1)&lt;/script&gt; &amp; &#34;Co&#34; · Olive</title>`,
 			`<meta name="description" content="Pasta and pizza." />`,
-			`<meta property="og:url" content="https://reviews.example.com` + restaurantPath + `" />`,
+			`<meta property="og:url" content="https://olive.example.com` + restaurantPath + `" />`,
 			`<meta property="og:type" content="website" />`,
 			`<meta property="og:image" content="https://site.example.com/og-image.png" />`,
 			`<meta property="og:image:alt" content="Logo &amp; tagline" />`,
 			`<meta property="og:site_name" content="Olive" />`,
 		}},
-		{"GET", restaurantPath + "/", 200, []string{`content="https://reviews.example.com` + restaurantPath + `"`}},
+		{"GET", restaurantPath + "/", 200, []string{`content="https://olive.example.com` + restaurantPath + `"`}},
 		{"HEAD", restaurantPath, 200, nil},
 		{"GET", "/restaurants/" + plain.Id, 200, []string{
 			`<meta name="description" content="Reviews of Plain on Olive." />`,
@@ -195,7 +195,7 @@ func TestPageMeta(t *testing.T) {
 			`<meta property="og:title" content="Great &lt;b&gt;food&lt;/b&gt; · Luigi&#39;s`,
 			`<meta name="twitter:description" content="The best pasta." />`,
 			`<meta property="og:type" content="article" />`,
-			`<meta property="og:image" content="https://reviews.example.com/v1` + reviewPath + `/photos/` + photo.Id + `/full" />`,
+			`<meta property="og:image" content="https://olive.example.com/v1` + reviewPath + `/photos/` + photo.Id + `/full" />`,
 			`<meta property="og:image:width" content="640" />`,
 			`<meta property="og:image:alt" content="A plate of pasta" />`,
 		}},
@@ -215,7 +215,7 @@ func TestPageMeta(t *testing.T) {
 			`<title>Ana · Olive</title>`,
 			`<meta name="description" content="Reviews by Ana on Olive." />`,
 			`<meta property="og:type" content="profile" />`,
-			`<meta property="og:url" content="https://reviews.example.com/reviewers/` + user.Id + `" />`,
+			`<meta property="og:url" content="https://olive.example.com/reviewers/` + user.Id + `" />`,
 			`<meta property="og:image" content="https://site.example.com/og-image.png" />`,
 		}},
 		{"GET", "/Reviewers/" + user.Id + "/", 200, []string{`<title>Ana · Olive</title>`}},
@@ -225,16 +225,16 @@ func TestPageMeta(t *testing.T) {
 			`<title>Date &lt;i&gt;night&lt;/i&gt; by Ana · Olive</title>`,
 			`<meta name="description" content="A list of 1 restaurant by Ana on Olive." />`,
 			`<meta property="og:type" content="website" />`,
-			`<meta property="og:url" content="https://reviews.example.com/lists/` + list.Id + `" />`,
+			`<meta property="og:url" content="https://olive.example.com/lists/` + list.Id + `" />`,
 		}},
 		{"GET", "/lists/aaaaaaaaaaaaaaa", 404, []string{`content="Default"`}},
 		{"GET", "/tags/caf%C3%A9", 200, []string{
 			`<title>Tag café · Olive</title>`,
 			`<meta name="description" content="1 restaurant with the tag café on Olive." />`,
-			`<meta property="og:url" content="https://reviews.example.com/tags/caf%C3%A9" />`,
+			`<meta property="og:url" content="https://olive.example.com/tags/caf%C3%A9" />`,
 		}},
 		{"GET", "/tags/cafe%CC%81", 200, []string{`<title>Tag café · Olive</title>`}},
-		{"GET", "/tags/%20Caf%C3%A9!", 200, []string{`<title>Tag café · Olive</title>`, `content="https://reviews.example.com/tags/caf%C3%A9" />`}},
+		{"GET", "/tags/%20Caf%C3%A9!", 200, []string{`<title>Tag café · Olive</title>`, `content="https://olive.example.com/tags/caf%C3%A9" />`}},
 		{"GET", "/tags/unused", 404, []string{`content="Default"`}},
 		{"GET", "/tags/none", 404, []string{`content="Default"`}},
 	} {

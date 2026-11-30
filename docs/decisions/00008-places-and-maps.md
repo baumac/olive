@@ -160,9 +160,9 @@ The usage rules of these servers:
 
 | Variable | Use |
 |---|---|
-| `REVIEWS_PLACES_URL` | the base URL of a Photon server, or `off` |
-| `REVIEWS_MAP_TILE_URL` | a URL template with `{z}`, `{x}`, and `{y}`, and optionally `{r}`, or `off`. `off` turns all maps off. |
-| `REVIEWS_MAP_ATTRIBUTION` | the credit of a tile server that is not from OpenStreetMap. The map shows it before the OpenStreetMap credit. |
+| `OLIVE_PLACES_URL` | the base URL of a Photon server, or `off` |
+| `OLIVE_MAP_TILE_URL` | a URL template with `{z}`, `{x}`, and `{y}`, and optionally `{r}`, or `off`. `off` turns all maps off. |
+| `OLIVE_MAP_ATTRIBUTION` | the credit of a tile server that is not from OpenStreetMap. The map shows it before the OpenStreetMap credit. |
 
 A Photon server of the operator can give the `website`, `phone`, and `opening_hours` of a place, when it imports the data with `-extra-tags`.
 A paid geocoder needs a new adapter in `places.go`, and its terms must allow the app to store the results.
@@ -232,7 +232,7 @@ A key in the tile URL of a paid server is visible to all users.
 
 ## The preferred location
 
-- `lib/preferredLocation.ts` keeps the point, a label, and the radius in `localStorage` with the key `reviews-location`
+- `lib/preferredLocation.ts` keeps the point, a label, and the radius in `localStorage` with the key `olive-location`
 - sign out does not remove it. It is a setting of the browser, not data of the account.
 - the UI calls `navigator.geolocation.getCurrentPosition` only after a click. A page load never asks.
 - it rounds the point to 3 decimals, about 100 meters. The API and its logs then do not get the exact position. The cards show "Less than 100 m" for a shorter distance.

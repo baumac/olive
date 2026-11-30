@@ -15,7 +15,7 @@ import (
 	"strings"
 
 	"github.com/baumac/olive/app/api/internal/tagname"
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/getkin/kin-openapi/openapi3filter"
 	"github.com/pocketbase/pocketbase/apis"
@@ -46,14 +46,14 @@ func limitBody() *hook.Handler[*core.RequestEvent] {
 	}
 }
 
-func bodyTooLarge() reviewsapi.Problem {
+func bodyTooLarge() oliveapi.Problem {
 	return newProblem(http.StatusRequestEntityTooLarge, "The request body is too large.")
 }
 
 // readBody checks the body against the spec. Without validate, it does only
 // the checks that the strict handler needs to decode the body. The strict
 // handler then reads the same bytes from r.Body.
-func readBody(ctx context.Context, in *openapi3filter.RequestValidationInput, validate bool) (map[string]json.RawMessage, *reviewsapi.Problem) {
+func readBody(ctx context.Context, in *openapi3filter.RequestValidationInput, validate bool) (map[string]json.RawMessage, *oliveapi.Problem) {
 	r := in.Request
 	body := in.Route.Operation.RequestBody.Value
 	mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
@@ -106,7 +106,7 @@ func readBody(ctx context.Context, in *openapi3filter.RequestValidationInput, va
 		errs = append(errs, bodyErrors(err)...)
 	}
 	if len(errs) > 0 {
-		p := reviewsapi.Problem(unprocessable(sortedErrors(errs)))
+		p := oliveapi.Problem(unprocessable(sortedErrors(errs)))
 		return nil, &p
 	}
 	if changeProperties(schema, props, "x-trim", trimWhitespace) {
@@ -406,6 +406,6 @@ func lengthMessage(s *openapi3.Schema) string {
 
 // sortedErrors keeps the first error of each property.
 func sortedErrors(errs fieldErrors) fieldErrors {
-	slices.SortStableFunc(errs, func(a, b reviewsapi.ValidationError) int { return strings.Compare(a.Property, b.Property) })
-	return slices.CompactFunc(errs, func(a, b reviewsapi.ValidationError) bool { return a.Property == b.Property })
+	slices.SortStableFunc(errs, func(a, b oliveapi.ValidationError) int { return strings.Compare(a.Property, b.Property) })
+	return slices.CompactFunc(errs, func(a, b oliveapi.ValidationError) bool { return a.Property == b.Property })
 }

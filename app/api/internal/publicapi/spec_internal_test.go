@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/getkin/kin-openapi/openapi3filter"
 )
@@ -33,7 +33,7 @@ func TestSpecRules(t *testing.T) {
 			doc.Paths.Find("/restaurants").Post.Responses.Delete("403")
 		}, "needs a 403 response"},
 	} {
-		doc, err := reviewsapi.GetSwagger()
+		doc, err := oliveapi.GetSwagger()
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -12,7 +12,7 @@ import (
 	"sync"
 
 	"github.com/baumac/olive/app/api/internal/tagname"
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/getkin/kin-openapi/openapi3filter"
 	"github.com/getkin/kin-openapi/routers"
@@ -60,7 +60,7 @@ type apiSpec struct {
 
 // embeddedSpec decodes the spec that the Go SDK embeds one time. The callers
 // only read it.
-var embeddedSpec = sync.OnceValues(reviewsapi.GetSwagger)
+var embeddedSpec = sync.OnceValues(oliveapi.GetSwagger)
 
 // loadSpec reads the spec that the Go SDK embeds.
 func loadSpec() (*apiSpec, error) {

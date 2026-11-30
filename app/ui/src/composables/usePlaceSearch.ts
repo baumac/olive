@@ -1,4 +1,4 @@
-import type { Place } from '@reviews/sdk'
+import type { Place } from '@olive/sdk'
 import { onBeforeUnmount, ref, watch } from 'vue'
 import type { MapPoint } from '@/components/ui/map'
 import { apiFailure, placesApi } from '@/lib/api'

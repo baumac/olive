@@ -1,8 +1,8 @@
-import type { AuthToken, User } from '@reviews/sdk'
+import type { AuthToken, User } from '@olive/sdk'
 import { computed, ref } from 'vue'
 import { parseTimestamp } from './format'
 
-const storageKey = 'reviews-session'
+const storageKey = 'olive-session'
 
 // Session has no token. The token is in an HttpOnly cookie. See decision
 // 00003.

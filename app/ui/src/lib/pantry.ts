@@ -1,4 +1,4 @@
-import type { PantryItem, PantryItemCategory } from '@reviews/sdk'
+import type { PantryItem, PantryItemCategory } from '@olive/sdk'
 import { BeerIcon, ShoppingBasketIcon, WineIcon } from 'lucide-vue-next'
 import type { FilterDef, FilterValue, Option } from '@/components/ui/filter-bar'
 import { tagSuggester } from '@/lib/tags'

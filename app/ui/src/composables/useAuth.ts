@@ -1,6 +1,6 @@
 import type { Router } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { ResponseError } from '@reviews/sdk'
+import { ResponseError } from '@olive/sdk'
 import { apiFailure, endSession, usersApi } from '@/lib/api'
 import { clearSession, refreshDue, saveSession, saveUser, sessionExpires, signedIn } from '@/lib/session'
 import { clearAllDrafts } from '@/lib/drafts'

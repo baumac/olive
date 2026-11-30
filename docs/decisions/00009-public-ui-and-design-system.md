@@ -74,7 +74,7 @@ Examples:
 
 ## The stack
 
-- the UI is written in TypeScript with Vue and Vue Router. It calls the Public API only through `@reviews/sdk`.
+- the UI is written in TypeScript with Vue and Vue Router. It calls the Public API only through `@olive/sdk`.
 - the components come from [shadcn-vue](https://www.shadcn-vue.com/) on [Tailwind CSS](https://tailwindcss.com/). The CLI copies the source of each component into `app/ui/src/components/ui/`. The project owns this code.
 - [Reka UI](https://reka-ui.com/) gives the accessible behavior, such as focus, keyboard control, and ARIA attributes
 - `specs/design-system/README.md` is the start of the design system. It has the tokens, the component rules, the logos, and the icons.

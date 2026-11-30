@@ -108,19 +108,19 @@ The `CI result` job passes only when all other jobs pass. Read it first.
   A daily job deletes a user that waits for more than 30 days and has no data.
 - A migration turns on the PocketBase rate limits. Their default rules limit the PocketBase auth routes, which include the superuser sign in.
 - Environment variables of the app:
-  - `REVIEWS_SIGN_IN_LIMIT` sets the sign up and sign in limit per minute. The end-to-end tests raise it. Their parallel sign ups come from one IP address.
-  - `REVIEWS_SIGN_IN_FAILURE_LIMIT` sets the wrong passwords of each email address per 15 minutes. The default is 10. See decision 00002.
-  - `REVIEWS_PHOTO_UPLOAD_LIMIT` sets the photo uploads of each user per hour. The default is 30. See decision 00003.
-  - `REVIEWS_PLACES_URL` sets the Photon geocoder of the place search. The default is the public server `https://photon.komoot.io`. `off` turns the search off. See decision 00008.
-  - `REVIEWS_PLACE_SEARCH_LIMIT` sets the place searches of each user per minute. The default is 30.
-  - `REVIEWS_CREATE_LIMIT` sets the restaurants, reviews, or lists that each user can create per hour. Each operation has its own count. The default is 30. See decision 00003.
-  - `REVIEWS_EMAIL_LIMIT` sets the emails of each kind that one address can get per hour. The default is 5. See decision 00003.
-  - `REVIEWS_EDIT_LIMIT` sets the updates, deletes, and list changes of each operation per user and hour. The default is 300. See decision 00003.
-  - `REVIEWS_MAP_TILE_URL` sets the tile server of the maps. It is a URL template with `{z}`, `{x}`, and `{y}`. The default is the tile server of OpenStreetMap. `off` turns the maps off. See decision 00008.
-  - `REVIEWS_MAP_ATTRIBUTION` sets the credit of a tile server that is not from OpenStreetMap.
-  - `REVIEWS_TIME_ZONE` sets the zone of the weeks in the link previews of `/weeks/{date}`. It is an IANA name. The default is `CET`. An unknown name stops the app at start. The UI uses the zone of the browser. See decision 00013.
-  - `REVIEWS_VALIDATE_RESPONSES=false` turns off the spec validation of responses. See decision 00001.
-  - `REVIEWS_VALIDATE_REQUESTS=false` turns off the spec validation of parameters and body values. Invalid values can then be saved. Turn it off only with the response validation, or responses with these values get 500.
+  - `OLIVE_SIGN_IN_LIMIT` sets the sign up and sign in limit per minute. The end-to-end tests raise it. Their parallel sign ups come from one IP address.
+  - `OLIVE_SIGN_IN_FAILURE_LIMIT` sets the wrong passwords of each email address per 15 minutes. The default is 10. See decision 00002.
+  - `OLIVE_PHOTO_UPLOAD_LIMIT` sets the photo uploads of each user per hour. The default is 30. See decision 00003.
+  - `OLIVE_PLACES_URL` sets the Photon geocoder of the place search. The default is the public server `https://photon.komoot.io`. `off` turns the search off. See decision 00008.
+  - `OLIVE_PLACE_SEARCH_LIMIT` sets the place searches of each user per minute. The default is 30.
+  - `OLIVE_CREATE_LIMIT` sets the restaurants, reviews, or lists that each user can create per hour. Each operation has its own count. The default is 30. See decision 00003.
+  - `OLIVE_EMAIL_LIMIT` sets the emails of each kind that one address can get per hour. The default is 5. See decision 00003.
+  - `OLIVE_EDIT_LIMIT` sets the updates, deletes, and list changes of each operation per user and hour. The default is 300. See decision 00003.
+  - `OLIVE_MAP_TILE_URL` sets the tile server of the maps. It is a URL template with `{z}`, `{x}`, and `{y}`. The default is the tile server of OpenStreetMap. `off` turns the maps off. See decision 00008.
+  - `OLIVE_MAP_ATTRIBUTION` sets the credit of a tile server that is not from OpenStreetMap.
+  - `OLIVE_TIME_ZONE` sets the zone of the weeks in the link previews of `/weeks/{date}`. It is an IANA name. The default is `CET`. An unknown name stops the app at start. The UI uses the zone of the browser. See decision 00013.
+  - `OLIVE_VALIDATE_RESPONSES=false` turns off the spec validation of responses. See decision 00001.
+  - `OLIVE_VALIDATE_REQUESTS=false` turns off the spec validation of parameters and body values. Invalid values can then be saved. Turn it off only with the response validation, or responses with these values get 500.
     The tags keep their limit of 20. See decision 00011.
 
 ## Architecture
@@ -153,7 +153,7 @@ The `CI result` job passes only when all other jobs pass. Read it first.
     - only the creator can delete a restaurant or a recipe. The reviews of other users block the delete. See decision 00004.
     - `listRestaurantVersions` and `listRecipeVersions` list the history of each change. Only approved users can read them. An undo is a normal update. See decision 00004.
     - each operation that needs a token also needs an approved user. It must have a `403` response. `x-allow-unapproved: true` is the exception for sign out, token refresh, and the operations of `/users/me`. See decision 00003.
-    - the UI keeps its auth token in the HttpOnly `reviews_session` cookie. Other clients send a bearer token. See decision 00003.
+    - the UI keeps its auth token in the HttpOnly `olive_session` cookie. Other clients send a bearer token. See decision 00003.
     - the `reviewers` tag has the public profile of a user and the lists of the restaurant reviews and the recipe reviews of a user
     - the `places` tag has the place search for the location of a restaurant
     - the `lists` tag has the public lists of restaurants, recipes, and pantry items of users. Each user has a favorites list. See decisions 00006 and 00004.
@@ -162,7 +162,7 @@ The `CI result` job passes only when all other jobs pass. Read it first.
     - a tag without a restaurant, a recipe, or a pantry item does not exist for the Public API. A save that leaves a tag without a subject deletes it.
   - **`specs/api/vacuum-ruleset.yaml`** - the vacuum lint rules for the API specifications
   - **`specs/api/sdk`** - the SDKs generated from `specs/api/public-openapi.yaml`. Do not edit generated files. See decision 00001.
-    - **`specs/api/sdk/client/typescript`** - the TypeScript client `@reviews/sdk` that the UI uses
+    - **`specs/api/sdk/client/typescript`** - the TypeScript client `@olive/sdk` that the UI uses
     - **`specs/api/sdk/server/go`** - the Go module with the server interface and the types that the API uses
   - **`specs/design-system`** - the design system for the Public UI: tokens, component guidelines, logos, and icons
     - Start from `specs/design-system/README.md`
@@ -215,12 +215,12 @@ The `CI result` job passes only when all other jobs pass. Read it first.
     - `make test-coverage` does not count `testapp`.
   - **`app/api/internal/webui`** - embeds the UI build and serves it. See decision 00002.
     - It writes the title and link preview tags of restaurant, recipe, pantry item, review, reviewer, list, tag, and week pages into `index.html`. See decision 00002.
-    - `weeks.go` has the weeks of `/weeks/{date}` in the zone of `REVIEWS_TIME_ZONE`. `specs/api/week-starts.json` has the week starts that the Go tests and the UI tests check. See decision 00013.
+    - `weeks.go` has the weeks of `/weeks/{date}` in the zone of `OLIVE_TIME_ZONE`. `specs/api/week-starts.json` has the week starts that the Go tests and the UI tests check. See decision 00013.
     - It serves `/robots.txt`. It disallows all paths for all crawlers. Link preview bots that obey it show no preview. See decision 00002.
     - The app has no structured data, no sitemap, and no canonical link. See decision 00002.
     - It serves `/map-config.json` with the tile server of the maps and allows its origin in the Content Security Policy. See decision 00008.
-- **`app/ui`** - the Public UI, the npm workspace `@reviews/ui`
-  - Calls the Public API only through `@reviews/sdk`
+- **`app/ui`** - the Public UI, the npm workspace `@olive/ui`
+  - Calls the Public API only through `@olive/sdk`
   - Keeps the preferred location of a person in the `localStorage` of the browser. The restaurant list and the maps use it. See decision 00008.
   - Written in TypeScript with Vue, Vue Router, and shadcn-vue on Tailwind CSS. See decision 00009.
   - Follows `specs/design-system`. Components live in `app/ui/src/components/ui`, route-aware components in `app/ui/src/components/app`, and screens in `app/ui/src/pages`.
@@ -237,9 +237,9 @@ The `CI result` job passes only when all other jobs pass. Read it first.
   - The Fraunces font files and their license are in `app/ui/src/assets/fonts`. See decision 00009.
   - `TagInput` suggests the existing tags from `listTags`. `TagPage.vue` at `/tags/{name}` shows the restaurants, the recipes, and the pantry items of a tag. See decision 00011.
   - `HistoryPage.vue` shows the versions. `?undo=NUMBER` of the edit form undoes one version. `lib/history.ts` has the undo. See decision 00004.
-- **`tests`** - the end-to-end tests, the npm workspace `@reviews/tests`. See decision 00010.
+- **`tests`** - the end-to-end tests, the npm workspace `@olive/tests`. See decision 00010.
   - Playwright runs the specs in `tests/e2e` against `./bin/olive` with a new database
-  - Tests make their data through `@reviews/sdk` and find elements by role and accessible name
+  - Tests make their data through `@olive/sdk` and find elements by role and accessible name
   - `api.signUp` confirms and approves the user with the superuser of the test app. `api.signUpPending` only confirms.
   - `api.emailLink` reads the link of an email from the log of the test app. The test app has no mail server.
   - `tests/weeks.ts` gives the week page of an entry from its `created`. A test finds its entry in "Every entry" of that week. The home shows only five entries of the week.

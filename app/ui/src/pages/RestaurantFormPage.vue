@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Location, Place, Restaurant } from '@reviews/sdk'
+import type { Location, Place, Restaurant } from '@olive/sdk'
 import { CircleAlertIcon, MapPinIcon } from 'lucide-vue-next'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'

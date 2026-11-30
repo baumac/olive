@@ -3,12 +3,12 @@ package publicapi
 import (
 	"testing"
 
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 )
 
 func TestSpecHasTheSessionCookie(t *testing.T) {
 	t.Parallel()
-	doc, err := reviewsapi.GetSwagger()
+	doc, err := oliveapi.GetSwagger()
 	if err != nil {
 		t.Fatal(err)
 	}

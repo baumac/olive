@@ -144,7 +144,7 @@ func TestWeekPages(t *testing.T) {
 			`<meta property="og:title" content="` + tc.title + `" />`,
 			`<meta property="og:type" content="article" />`,
 			`<meta name="description" content="` + tc.description + `" />`,
-			`<meta property="og:url" content="https://reviews.example.com` + tc.url + `" />`,
+			`<meta property="og:url" content="https://olive.example.com` + tc.url + `" />`,
 			`<meta property="og:image" content="https://site.example.com/og-image.png" />`,
 		} {
 			if w.Code != 200 || !strings.Contains(body, want) {

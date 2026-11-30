@@ -9,7 +9,7 @@ import (
 	"os"
 	"strconv"
 	"time"
-	// The zones of REVIEWS_TIME_ZONE then work on a host without a zone
+	// The zones of OLIVE_TIME_ZONE then work on a host without a zone
 	// database. Go reads the zones of the host first.
 	_ "time/tzdata"
 
@@ -56,8 +56,8 @@ func setup(app *pocketbase.PocketBase, getenv func(string) string) error {
 // uiOptions reads the settings of the UI from the environment. The
 // Production section of AGENTS.md lists the variables.
 func uiOptions(getenv func(string) string) (webui.Options, error) {
-	opts := webui.Options{TileURL: webui.DefaultTileURL, TileAttribution: getenv("REVIEWS_MAP_ATTRIBUTION")}
-	zone := getenv("REVIEWS_TIME_ZONE")
+	opts := webui.Options{TileURL: webui.DefaultTileURL, TileAttribution: getenv("OLIVE_MAP_ATTRIBUTION")}
+	zone := getenv("OLIVE_TIME_ZONE")
 	if zone == "" {
 		zone = webui.DefaultTimeZone
 	}
@@ -65,15 +65,15 @@ func uiOptions(getenv func(string) string) (webui.Options, error) {
 	// name.
 	loc, err := time.LoadLocation(zone)
 	if err != nil || zone == "Local" {
-		return opts, fmt.Errorf("REVIEWS_TIME_ZONE must be an IANA time zone name, not %q", zone)
+		return opts, fmt.Errorf("OLIVE_TIME_ZONE must be an IANA time zone name, not %q", zone)
 	}
 	opts.TimeZone = loc
-	switch v := getenv("REVIEWS_MAP_TILE_URL"); {
+	switch v := getenv("OLIVE_MAP_TILE_URL"); {
 	case v == "off":
 		opts.TileURL = ""
 	case v != "":
 		if _, err := webui.TileOrigin(v); err != nil {
-			return opts, fmt.Errorf("REVIEWS_MAP_TILE_URL: %w", err)
+			return opts, fmt.Errorf("OLIVE_MAP_TILE_URL: %w", err)
 		}
 		opts.TileURL = v
 	}
@@ -85,13 +85,13 @@ func uiOptions(getenv func(string) string) (webui.Options, error) {
 func options(getenv func(string) string) (publicapi.Options, error) {
 	opts := publicapi.DefaultOptions
 	for name, limit := range map[string]*int{
-		"REVIEWS_SIGN_IN_LIMIT":         &opts.SignInLimit,
-		"REVIEWS_SIGN_IN_FAILURE_LIMIT": &opts.SignInFailureLimit,
-		"REVIEWS_PHOTO_UPLOAD_LIMIT":    &opts.PhotoUploadLimit,
-		"REVIEWS_PLACE_SEARCH_LIMIT":    &opts.PlaceSearchLimit,
-		"REVIEWS_CREATE_LIMIT":          &opts.CreateLimit,
-		"REVIEWS_EDIT_LIMIT":            &opts.EditLimit,
-		"REVIEWS_EMAIL_LIMIT":           &opts.EmailLimit,
+		"OLIVE_SIGN_IN_LIMIT":         &opts.SignInLimit,
+		"OLIVE_SIGN_IN_FAILURE_LIMIT": &opts.SignInFailureLimit,
+		"OLIVE_PHOTO_UPLOAD_LIMIT":    &opts.PhotoUploadLimit,
+		"OLIVE_PLACE_SEARCH_LIMIT":    &opts.PlaceSearchLimit,
+		"OLIVE_CREATE_LIMIT":          &opts.CreateLimit,
+		"OLIVE_EDIT_LIMIT":            &opts.EditLimit,
+		"OLIVE_EMAIL_LIMIT":           &opts.EmailLimit,
 	} {
 		v := getenv(name)
 		if v == "" {
@@ -104,8 +104,8 @@ func options(getenv func(string) string) (publicapi.Options, error) {
 		*limit = n
 	}
 	for name, skip := range map[string]*bool{
-		"REVIEWS_VALIDATE_REQUESTS":  &opts.SkipRequestValidation,
-		"REVIEWS_VALIDATE_RESPONSES": &opts.SkipResponseValidation,
+		"OLIVE_VALIDATE_REQUESTS":  &opts.SkipRequestValidation,
+		"OLIVE_VALIDATE_RESPONSES": &opts.SkipResponseValidation,
 	} {
 		v := getenv(name)
 		if v == "" {
@@ -117,13 +117,13 @@ func options(getenv func(string) string) (publicapi.Options, error) {
 		}
 		*skip = !validate
 	}
-	switch v := getenv("REVIEWS_PLACES_URL"); {
+	switch v := getenv("OLIVE_PLACES_URL"); {
 	case v == "off":
 		opts.PlacesURL = ""
 	case v != "":
 		u, err := url.Parse(v)
 		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-			return opts, fmt.Errorf("REVIEWS_PLACES_URL must be an http or https URL or off, not %q", v)
+			return opts, fmt.Errorf("OLIVE_PLACES_URL must be an http or https URL or off, not %q", v)
 		}
 		opts.PlacesURL = v
 	}

@@ -45,7 +45,7 @@ Expected outcome:
 
 In scope:
 - the operations of the `users` tag
-- the auth tokens, the `reviews_session` cookie, and the check against cross-origin requests
+- the auth tokens, the `olive_session` cookie, and the check against cross-origin requests
 - the approval of new users, its emails, and the cleanup job of users who wait
 - the emails of the sign up and the password reset
 - the session of the UI, its sync between tabs, and the sign up and account pages
@@ -169,7 +169,7 @@ In the UI:
 The UI sends `cookie=true` with `signIn`, `confirmEmail`, `refreshToken`, and `changePassword`. The response then has this header and no `token`:
 
 ```
-Set-Cookie: reviews_session=eyJhbGciOi...; Path=/v1; Max-Age=432000; HttpOnly; Secure; SameSite=Strict
+Set-Cookie: olive_session=eyJhbGciOi...; Path=/v1; Max-Age=432000; HttpOnly; Secure; SameSite=Strict
 ```
 
 - the browser sends the cookie with each request to `/v1`. The API uses its token as the bearer token.
@@ -249,13 +249,13 @@ Why these values:
 
 | Variable | Limit |
 |---|---|
-| `REVIEWS_SIGN_IN_LIMIT` | `sign-in` per minute. The end-to-end tests raise it, because their parallel sign ups come from one IP address. |
-| `REVIEWS_SIGN_IN_FAILURE_LIMIT` | wrong passwords per 15 minutes |
-| `REVIEWS_CREATE_LIMIT` | `create` per hour |
-| `REVIEWS_EDIT_LIMIT` | `edit` per hour |
-| `REVIEWS_PHOTO_UPLOAD_LIMIT` | `photo-upload` per hour |
-| `REVIEWS_PLACE_SEARCH_LIMIT` | `place-search` per minute |
-| `REVIEWS_EMAIL_LIMIT` | emails of each kind per address and hour |
+| `OLIVE_SIGN_IN_LIMIT` | `sign-in` per minute. The end-to-end tests raise it, because their parallel sign ups come from one IP address. |
+| `OLIVE_SIGN_IN_FAILURE_LIMIT` | wrong passwords per 15 minutes |
+| `OLIVE_CREATE_LIMIT` | `create` per hour |
+| `OLIVE_EDIT_LIMIT` | `edit` per hour |
+| `OLIVE_PHOTO_UPLOAD_LIMIT` | `photo-upload` per hour |
+| `OLIVE_PLACE_SEARCH_LIMIT` | `place-search` per minute |
+| `OLIVE_EMAIL_LIMIT` | emails of each kind per address and hour |
 
 ### The UI
 

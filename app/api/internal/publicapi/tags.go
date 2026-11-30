@@ -12,7 +12,7 @@ import (
 
 	"github.com/baumac/olive/app/api/internal/subjects"
 	"github.com/baumac/olive/app/api/internal/tagname"
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oapi-codegen/nullable"
 	"github.com/pocketbase/dbx"
@@ -27,7 +27,7 @@ const maxTags = 20
 
 // tooManyTags gets the 422 problem of more than maxTags unique tags. Only a
 // request without the spec validation gets it. The relation keeps the limit.
-func tooManyTags(tags []string) *reviewsapi.UnprocessableContentApplicationProblemPlusJSONResponse {
+func tooManyTags(tags []string) *oliveapi.UnprocessableContentApplicationProblemPlusJSONResponse {
 	if len(tagname.List(tags)) <= maxTags {
 		return nil
 	}
@@ -38,13 +38,13 @@ func tooManyTags(tags []string) *reviewsapi.UnprocessableContentApplicationProbl
 }
 
 // patchedTags gets the tags of a patch. Null and a missing value give nil.
-func patchedTags(v nullable.Nullable[reviewsapi.Tags]) []string {
+func patchedTags(v nullable.Nullable[oliveapi.Tags]) []string {
 	tags, _ := v.Get()
 	return tags
 }
 
 // createdTags gets the tags of a create body.
-func createdTags(v *reviewsapi.Tags) []string {
+func createdTags(v *oliveapi.Tags) []string {
 	if v == nil {
 		return nil
 	}
@@ -54,10 +54,10 @@ func createdTags(v *reviewsapi.Tags) []string {
 // ListTags lists only the tags with at least one parent of the kinds. A tag
 // with the exact name of the search comes first. A tag with the same key
 // comes next. These two need a parent of any kind.
-func (s *Server) ListTags(_ context.Context, req reviewsapi.ListTagsRequestObject) (reviewsapi.ListTagsResponseObject, error) {
+func (s *Server) ListTags(_ context.Context, req oliveapi.ListTagsRequestObject) (oliveapi.ListTagsResponseObject, error) {
 	p := req.Params
-	bad := func(detail string) (reviewsapi.ListTagsResponseObject, error) {
-		return reviewsapi.ListTags400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: badRequest(detail)}, nil
+	bad := func(detail string) (oliveapi.ListTagsResponseObject, error) {
+		return oliveapi.ListTags400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: badRequest(detail)}, nil
 	}
 	count := tagCount(tagKinds(p.Kind))
 	sorts := map[string]sortField{
@@ -66,7 +66,7 @@ func (s *Server) ListTags(_ context.Context, req reviewsapi.ListTagsRequestObjec
 		},
 		"name": columnSort(subjects.TagCollection, "name"),
 	}
-	sort := string(reviewsapi.ListTagsParamsSortMinusCount)
+	sort := string(oliveapi.ListTagsParamsSortMinusCount)
 	if p.Sort != nil {
 		sort = string(*p.Sort)
 	}
@@ -102,7 +102,7 @@ func (s *Server) ListTags(_ context.Context, req reviewsapi.ListTagsRequestObjec
 	}
 
 	if p.Search != nil && search == "" {
-		return reviewsapi.ListTags200JSONResponse{Items: []reviewsapi.TagSummary{}}, nil
+		return oliveapi.ListTags200JSONResponse{Items: []oliveapi.TagSummary{}}, nil
 	}
 	if search != "" {
 		like := escapeLike(search)
@@ -122,11 +122,11 @@ func (s *Server) ListTags(_ context.Context, req reviewsapi.ListTagsRequestObjec
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.ListTags200JSONResponse{Items: items, NextCursor: next}, nil
+	return oliveapi.ListTags200JSONResponse{Items: items, NextCursor: next}, nil
 }
 
-func (s *Server) GetTag(_ context.Context, req reviewsapi.GetTagRequestObject) (reviewsapi.GetTagResponseObject, error) {
-	notFoundResponse := reviewsapi.GetTag404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(tagNotFound)}
+func (s *Server) GetTag(_ context.Context, req oliveapi.GetTagRequestObject) (oliveapi.GetTagResponseObject, error) {
+	notFoundResponse := oliveapi.GetTag404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(tagNotFound)}
 	r, err := s.app.FindFirstRecordByData(subjects.TagCollection, "name", req.TagName)
 	if errors.Is(err, sql.ErrNoRows) {
 		return notFoundResponse, nil
@@ -141,19 +141,19 @@ func (s *Server) GetTag(_ context.Context, req reviewsapi.GetTagRequestObject) (
 	if items[0].RestaurantCount == 0 && items[0].RecipeCount == 0 && items[0].PantryItemCount == 0 {
 		return notFoundResponse, nil
 	}
-	return reviewsapi.GetTag200JSONResponse(items[0]), nil
+	return oliveapi.GetTag200JSONResponse(items[0]), nil
 }
 
 // tagKindSubjects has the subject of each value of the kind parameter.
-var tagKindSubjects = map[reviewsapi.ListTagsParamsKind]subject{
-	reviewsapi.ListTagsParamsKindRestaurants: restaurantSubject,
-	reviewsapi.ListTagsParamsKindRecipes:     recipeSubject,
-	reviewsapi.ListTagsParamsKindPantry:      pantryItemSubject,
+var tagKindSubjects = map[oliveapi.ListTagsParamsKind]subject{
+	oliveapi.ListTagsParamsKindRestaurants: restaurantSubject,
+	oliveapi.ListTagsParamsKindRecipes:     recipeSubject,
+	oliveapi.ListTagsParamsKindPantry:      pantryItemSubject,
 }
 
 // tagKinds returns the subjects of kind. A nil or unknown kind gets all
 // subjects. Only a request without the spec validation has an unknown kind.
-func tagKinds(kind *reviewsapi.ListTagsParamsKind) []subject {
+func tagKinds(kind *oliveapi.ListTagsParamsKind) []subject {
 	if kind != nil {
 		if sub, ok := tagKindSubjects[*kind]; ok {
 			return []subject{sub}
@@ -187,8 +187,8 @@ func tagCountOf(k subject) string {
 }
 
 // tagSummaries keeps the order of records.
-func (s *Server) tagSummaries(records []*core.Record) ([]reviewsapi.TagSummary, error) {
-	items := make([]reviewsapi.TagSummary, len(records))
+func (s *Server) tagSummaries(records []*core.Record) ([]oliveapi.TagSummary, error) {
+	items := make([]oliveapi.TagSummary, len(records))
 	if len(records) == 0 {
 		return items, nil
 	}
@@ -209,7 +209,7 @@ func (s *Server) tagSummaries(records []*core.Record) ([]reviewsapi.TagSummary, 
 		return nil, err
 	}
 	for i, r := range records {
-		items[i] = reviewsapi.TagSummary{Name: r.GetString("name"), Created: apiTimestamp(r.GetDateTime("created"))}
+		items[i] = oliveapi.TagSummary{Name: r.GetString("name"), Created: apiTimestamp(r.GetDateTime("created"))}
 		for _, row := range rows {
 			if row.ID == r.Id {
 				items[i].RestaurantCount, items[i].RecipeCount, items[i].PantryItemCount = row.Restaurants, row.Recipes, row.PantryItems

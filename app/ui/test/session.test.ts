@@ -43,11 +43,11 @@ describe('session', () => {
   // sends a storage event to this tab.
   const fromOtherTab = (value: string | null) => {
     if (value === null) {
-      localStorage.removeItem('reviews-session')
+      localStorage.removeItem('olive-session')
     } else {
-      localStorage.setItem('reviews-session', value)
+      localStorage.setItem('olive-session', value)
     }
-    window.dispatchEvent(new StorageEvent('storage', { key: 'reviews-session', newValue: value }))
+    window.dispatchEvent(new StorageEvent('storage', { key: 'olive-session', newValue: value }))
   }
 
   it('ends a session that the API refuses and reads again without the cookie', async () => {
@@ -104,7 +104,7 @@ describe('session', () => {
     expect(await checkSession()).toBe('checked')
     expect(sent).toEqual([{ url: '/v1/users/me', method: 'GET' }])
     expect(currentUser.value?.name).toBe('Ana Maria')
-    expect(JSON.parse(localStorage.getItem('reviews-session')!).expires).toBe(expires)
+    expect(JSON.parse(localStorage.getItem('olive-session')!).expires).toBe(expires)
   })
 
   it('refreshes the token on a visit after half of the token time', async () => {
@@ -118,7 +118,7 @@ describe('session', () => {
     vi.setSystemTime(Date.now() + 1 * day)
     await checkSession()
     expect(sent).toEqual(['/v1/users/me', '/v1/users/tokens/refresh?cookie=true'])
-    expect(JSON.parse(localStorage.getItem('reviews-session')!).expires).toBe(expires)
+    expect(JSON.parse(localStorage.getItem('olive-session')!).expires).toBe(expires)
   })
 
   it('does not write an unchanged user', async () => {
@@ -229,7 +229,7 @@ describe('session', () => {
 
   it('keeps the session in localStorage without a token', () => {
     saveSession({ token: 't', expires, user })
-    const stored = JSON.parse(localStorage.getItem('reviews-session')!)
+    const stored = JSON.parse(localStorage.getItem('olive-session')!)
     expect(stored.user.name).toBe('Ana')
     expect(stored).not.toHaveProperty('token')
   })

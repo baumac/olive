@@ -1,5 +1,5 @@
-import type { Location, Place, Restaurant } from '@reviews/sdk'
-import { ResponseError } from '@reviews/sdk'
+import type { Location, Place, Restaurant } from '@olive/sdk'
+import { ResponseError } from '@olive/sdk'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'

@@ -27,29 +27,29 @@ func TestOptions(t *testing.T) {
 	}
 
 	opts, err = options(env(map[string]string{
-		"REVIEWS_SIGN_IN_LIMIT":         "500",
-		"REVIEWS_SIGN_IN_FAILURE_LIMIT": "7",
-		"REVIEWS_PHOTO_UPLOAD_LIMIT":    "400",
-		"REVIEWS_CREATE_LIMIT":          "8",
-		"REVIEWS_EDIT_LIMIT":            "9",
-		"REVIEWS_VALIDATE_REQUESTS":     "false",
-		"REVIEWS_VALIDATE_RESPONSES":    "0",
+		"OLIVE_SIGN_IN_LIMIT":         "500",
+		"OLIVE_SIGN_IN_FAILURE_LIMIT": "7",
+		"OLIVE_PHOTO_UPLOAD_LIMIT":    "400",
+		"OLIVE_CREATE_LIMIT":          "8",
+		"OLIVE_EDIT_LIMIT":            "9",
+		"OLIVE_VALIDATE_REQUESTS":     "false",
+		"OLIVE_VALIDATE_RESPONSES":    "0",
 	}))
 	if err != nil || opts.SignInLimit != 500 || opts.SignInFailureLimit != 7 || opts.PhotoUploadLimit != 400 ||
 		opts.CreateLimit != 8 || opts.EditLimit != 9 || !opts.SkipRequestValidation || !opts.SkipResponseValidation {
 		t.Errorf("all variables: %+v, %v", opts, err)
 	}
 
-	opts, err = options(env(map[string]string{"REVIEWS_VALIDATE_REQUESTS": "true"}))
+	opts, err = options(env(map[string]string{"OLIVE_VALIDATE_REQUESTS": "true"}))
 	if err != nil || opts.SkipRequestValidation {
 		t.Errorf("true: %+v, %v", opts, err)
 	}
 
-	opts, err = options(env(map[string]string{"REVIEWS_PLACES_URL": "off", "REVIEWS_PLACE_SEARCH_LIMIT": "5"}))
+	opts, err = options(env(map[string]string{"OLIVE_PLACES_URL": "off", "OLIVE_PLACE_SEARCH_LIMIT": "5"}))
 	if err != nil || opts.PlacesURL != "" || opts.PlaceSearchLimit != 5 {
 		t.Errorf("place search off: %+v, %v", opts, err)
 	}
-	opts, err = options(env(map[string]string{"REVIEWS_PLACES_URL": "http://127.0.0.1:2322"}))
+	opts, err = options(env(map[string]string{"OLIVE_PLACES_URL": "http://127.0.0.1:2322"}))
 	if err != nil || opts.PlacesURL != "http://127.0.0.1:2322" {
 		t.Errorf("place search URL: %+v, %v", opts, err)
 	}
@@ -58,38 +58,38 @@ func TestOptions(t *testing.T) {
 	if err != nil || ui.TileURL != webui.DefaultTileURL || ui.TileAttribution != "" || ui.TimeZone.String() != webui.DefaultTimeZone {
 		t.Errorf("no UI variables: %+v, %v", ui, err)
 	}
-	ui, err = uiOptions(env(map[string]string{"REVIEWS_TIME_ZONE": "America/New_York"}))
+	ui, err = uiOptions(env(map[string]string{"OLIVE_TIME_ZONE": "America/New_York"}))
 	if err != nil || ui.TimeZone.String() != "America/New_York" {
 		t.Errorf("time zone: %+v, %v", ui, err)
 	}
 	for _, zone := range []string{"Europe/Nowhere", "Local", "cet/../CET"} {
-		if _, err := uiOptions(env(map[string]string{"REVIEWS_TIME_ZONE": zone})); err == nil {
+		if _, err := uiOptions(env(map[string]string{"OLIVE_TIME_ZONE": zone})); err == nil {
 			t.Errorf("time zone %q: no error", zone)
 		}
 	}
-	ui, err = uiOptions(env(map[string]string{"REVIEWS_MAP_TILE_URL": "off"}))
+	ui, err = uiOptions(env(map[string]string{"OLIVE_MAP_TILE_URL": "off"}))
 	if err != nil || ui.TileURL != "" {
 		t.Errorf("map off: %+v, %v", ui, err)
 	}
-	ui, err = uiOptions(env(map[string]string{"REVIEWS_MAP_TILE_URL": "https://t.example.com/{z}/{x}/{y}.png", "REVIEWS_MAP_ATTRIBUTION": "© Example"}))
+	ui, err = uiOptions(env(map[string]string{"OLIVE_MAP_TILE_URL": "https://t.example.com/{z}/{x}/{y}.png", "OLIVE_MAP_ATTRIBUTION": "© Example"}))
 	if err != nil || ui.TileURL != "https://t.example.com/{z}/{x}/{y}.png" || ui.TileAttribution != "© Example" {
 		t.Errorf("map variables: %+v, %v", ui, err)
 	}
-	if _, err := uiOptions(env(map[string]string{"REVIEWS_MAP_TILE_URL": "https://t.example.com/"})); err == nil {
+	if _, err := uiOptions(env(map[string]string{"OLIVE_MAP_TILE_URL": "https://t.example.com/"})); err == nil {
 		t.Error("a tile URL without the parts: no error")
 	}
 
 	for _, vars := range []map[string]string{
-		{"REVIEWS_PLACES_URL": "photon.komoot.io"},
-		{"REVIEWS_PLACES_URL": "ftp://photon.komoot.io"},
-		{"REVIEWS_PLACE_SEARCH_LIMIT": "0"},
-		{"REVIEWS_SIGN_IN_LIMIT": "0"},
-		{"REVIEWS_SIGN_IN_FAILURE_LIMIT": "-1"},
-		{"REVIEWS_PHOTO_UPLOAD_LIMIT": "many"},
-		{"REVIEWS_CREATE_LIMIT": "0"},
-		{"REVIEWS_EDIT_LIMIT": "-3"},
-		{"REVIEWS_VALIDATE_REQUESTS": "off"},
-		{"REVIEWS_VALIDATE_RESPONSES": "yes"},
+		{"OLIVE_PLACES_URL": "photon.komoot.io"},
+		{"OLIVE_PLACES_URL": "ftp://photon.komoot.io"},
+		{"OLIVE_PLACE_SEARCH_LIMIT": "0"},
+		{"OLIVE_SIGN_IN_LIMIT": "0"},
+		{"OLIVE_SIGN_IN_FAILURE_LIMIT": "-1"},
+		{"OLIVE_PHOTO_UPLOAD_LIMIT": "many"},
+		{"OLIVE_CREATE_LIMIT": "0"},
+		{"OLIVE_EDIT_LIMIT": "-3"},
+		{"OLIVE_VALIDATE_REQUESTS": "off"},
+		{"OLIVE_VALIDATE_RESPONSES": "yes"},
 	} {
 		if _, err := options(env(vars)); err == nil {
 			t.Errorf("%v: no error", vars)
@@ -120,9 +120,9 @@ func TestSetup(t *testing.T) {
 	}
 
 	for _, vars := range []map[string]string{
-		{"REVIEWS_SIGN_IN_LIMIT": "many"},
-		{"REVIEWS_MAP_TILE_URL": "https://t.example.com/"},
-		{"REVIEWS_TIME_ZONE": "Europe/Nowhere"},
+		{"OLIVE_SIGN_IN_LIMIT": "many"},
+		{"OLIVE_MAP_TILE_URL": "https://t.example.com/"},
+		{"OLIVE_TIME_ZONE": "Europe/Nowhere"},
 	} {
 		if err := setup(newApp(), env(vars)); err == nil {
 			t.Errorf("%v: no error", vars)
