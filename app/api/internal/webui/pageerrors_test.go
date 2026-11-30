@@ -21,7 +21,7 @@ func newTestApp(t *testing.T) *tests.TestApp {
 		t.Fatal(err)
 	}
 	t.Cleanup(app.Cleanup)
-	app.Settings().Meta.AppURL = "https://reviews.example.com/"
+	app.Settings().Meta.AppURL = "https://olive.example.com/"
 	return app
 }
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Reviewer } from '@reviews/sdk'
+import type { Reviewer } from '@olive/sdk'
 import { computed, watch } from 'vue'
 import ErrorPage from '@/components/app/ErrorPage.vue'
 import JournalEntries from '@/components/app/JournalEntries.vue'

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PantryItem } from '@reviews/sdk'
+import type { PantryItem } from '@olive/sdk'
 import { computed } from 'vue'
 import { categoryIcon, pantryItemMeta } from '@/lib/pantry'
 import ParentCard from './ParentCard.vue'

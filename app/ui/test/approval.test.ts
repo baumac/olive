@@ -1,4 +1,4 @@
-import { FetchError } from '@reviews/sdk'
+import { FetchError } from '@olive/sdk'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -35,8 +35,8 @@ describe('ApprovalBanner', () => {
   })
 
   it('shows nothing for a session without the approved value', async () => {
-    localStorage.setItem('reviews-session', JSON.stringify({ expires, user: { id: user.id, email: user.email, name: user.name } }))
-    window.dispatchEvent(new StorageEvent('storage', { key: 'reviews-session' }))
+    localStorage.setItem('olive-session', JSON.stringify({ expires, user: { id: user.id, email: user.email, name: user.name } }))
+    window.dispatchEvent(new StorageEvent('storage', { key: 'olive-session' }))
     expect(pendingApproval.value).toBe(false)
   })
 

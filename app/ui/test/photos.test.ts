@@ -1,4 +1,4 @@
-import type { Photo } from '@reviews/sdk'
+import type { Photo } from '@olive/sdk'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'

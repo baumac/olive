@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PantryItem } from '@reviews/sdk'
+import type { PantryItem } from '@olive/sdk'
 import { FactoryIcon, HistoryIcon, MapPinIcon, PencilIcon, PlusIcon, SparklesIcon } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'

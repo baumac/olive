@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"testing"
 
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/pocketbase/pocketbase/core"
 )
 
@@ -116,7 +116,7 @@ func TestDashboardRestaurantEdit(t *testing.T) {
 func TestRestaurantFieldPatterns(t *testing.T) {
 	t.Parallel()
 	e := newEnv(t, testOptions)
-	doc, err := reviewsapi.GetSwagger()
+	doc, err := oliveapi.GetSwagger()
 	if err != nil {
 		t.Fatal(err)
 	}

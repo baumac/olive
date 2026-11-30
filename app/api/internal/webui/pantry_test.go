@@ -17,7 +17,7 @@ func TestPantryItemMeta(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer app.Cleanup()
-	app.Settings().Meta.AppURL = "https://reviews.example.com/"
+	app.Settings().Meta.AppURL = "https://olive.example.com/"
 	baseURL := publicBaseURL(app.Settings().Meta.AppURL)
 
 	user := save(t, app, "users", map[string]any{"email": "ana@example.com", "password": "correct-horse", "name": "Ana", "approved": true})
@@ -43,11 +43,11 @@ func TestPantryItemMeta(t *testing.T) {
 		if !ok {
 			t.Fatal("no index")
 		}
-		if meta := p.parentMeta(pantryItemKind, item, baseURL); meta.URL != "https://reviews.example.com"+itemPath || meta.Description != "Nutty and firm." {
+		if meta := p.parentMeta(pantryItemKind, item, baseURL); meta.URL != "https://olive.example.com"+itemPath || meta.Description != "Nutty and firm." {
 			t.Errorf("pantry item meta %+v", meta)
 		}
 		meta := p.reviewMeta(pantryItemKind, item, review, photo, baseURL)
-		if meta.URL != "https://reviews.example.com"+reviewPath || meta.Image != "https://reviews.example.com/v1"+reviewPath+"/photos/"+photo.Id+"/full" {
+		if meta.URL != "https://olive.example.com"+reviewPath || meta.Image != "https://olive.example.com/v1"+reviewPath+"/photos/"+photo.Id+"/full" {
 			t.Errorf("review meta %+v", meta)
 		}
 	})

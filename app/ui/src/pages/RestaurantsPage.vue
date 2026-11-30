@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Restaurant } from '@reviews/sdk'
+import type { Restaurant } from '@olive/sdk'
 import { ListIcon, MapIcon, PlusIcon, UtensilsIcon } from 'lucide-vue-next'
 import { useMediaQuery, usePreferredReducedMotion } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'

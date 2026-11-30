@@ -1,5 +1,5 @@
-import type { Restaurant, SavedList } from '@reviews/sdk'
-import { FetchError } from '@reviews/sdk'
+import type { Restaurant, SavedList } from '@olive/sdk'
+import { FetchError } from '@olive/sdk'
 import { DOMWrapper, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent } from 'vue'

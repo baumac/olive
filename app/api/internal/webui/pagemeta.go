@@ -18,7 +18,7 @@ import (
 	"github.com/baumac/olive/app/api/internal/publicapi"
 	"github.com/baumac/olive/app/api/internal/subjects"
 	"github.com/baumac/olive/app/api/internal/tagname"
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/pocketbase/dbx"
 	"github.com/pocketbase/pocketbase/core"
 	"golang.org/x/text/unicode/norm"
@@ -257,7 +257,7 @@ func (p indexPage) metaFor(app core.App, appURL, path string) (pageMeta, bool, e
 // reviewedKind has the parts of the pages of one kind of reviewed thing.
 type reviewedKind struct {
 	subjects.Tables
-	photoFilePath func(parentID, reviewID, photoID string, variant reviewsapi.PhotoVariant) string
+	photoFilePath func(parentID, reviewID, photoID string, variant oliveapi.PhotoVariant) string
 	noun          string
 	// entry is the word of one review on a week page. See decision 00013.
 	entry string
@@ -437,7 +437,7 @@ func (p indexPage) reviewMeta(kind reviewedKind, parent, review, photo *core.Rec
 	}
 	meta := p.siteImage
 	if photo != nil && baseURL != "" {
-		meta.Image = baseURL + kind.photoFilePath(parent.Id, review.Id, photo.Id, reviewsapi.Full)
+		meta.Image = baseURL + kind.photoFilePath(parent.Id, review.Id, photo.Id, oliveapi.Full)
 		meta.ImageWidth = photo.GetInt("width")
 		meta.ImageHeight = photo.GetInt("height")
 		meta.ImageAlt = photo.GetString("alt")

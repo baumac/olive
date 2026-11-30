@@ -178,10 +178,10 @@ test('the auth token is only in an HttpOnly cookie', async ({ page, api, context
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page).toHaveURL(/:\d+\/$/)
 
-  const cookie = (await context.cookies()).find((c) => c.name === 'reviews_session')
+  const cookie = (await context.cookies()).find((c) => c.name === 'olive_session')
   expect(cookie).toMatchObject({ httpOnly: true, sameSite: 'Strict', path: '/v1' })
   expect(await api.tokenStatus(cookie!.value)).toBe(200)
-  const stored = await page.evaluate(() => ({ cookies: document.cookie, session: localStorage.getItem('reviews-session') }))
+  const stored = await page.evaluate(() => ({ cookies: document.cookie, session: localStorage.getItem('olive-session') }))
   expect(stored.cookies).not.toContain(cookie!.value)
   expect(stored.session).not.toContain(cookie!.value)
   expect(JSON.parse(stored.session!)).not.toHaveProperty('token')
@@ -251,8 +251,8 @@ test('sign out deletes the session', async ({ page, user }) => {
 
   await expect(page.getByText('Signed out')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
-  expect(await page.evaluate(() => localStorage.getItem('reviews-session'))).toBeNull()
-  await expect.poll(async () => (await page.context().cookies()).map((c) => c.name)).not.toContain('reviews_session')
+  expect(await page.evaluate(() => localStorage.getItem('olive-session'))).toBeNull()
+  await expect.poll(async () => (await page.context().cookies()).map((c) => c.name)).not.toContain('olive_session')
 })
 
 test('sign out makes the token invalid on the server', async ({ page, user, api }) => {

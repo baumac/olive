@@ -55,12 +55,12 @@ lint-go:
 	@test -z "$$(gofmt -l app/api specs/api/sdk/server/go)" || { gofmt -l app/api specs/api/sdk/server/go; echo "Run gofmt -w on these files."; exit 1; }
 
 lint-ui: build-sdk-ts
-	npm run typecheck --workspace @reviews/ui
-	npm run typecheck --workspace @reviews/tests
+	npm run typecheck --workspace @olive/ui
+	npm run typecheck --workspace @olive/tests
 
 lint-eslint: $(NODE_MODULES)
-	npm run lint --workspace @reviews/ui
-	npm run lint --workspace @reviews/tests
+	npm run lint --workspace @olive/ui
+	npm run lint --workspace @olive/tests
 
 # security-scan is not part of lint. A new advisory in the database can fail
 # it without a code change. govulncheck reports only the code that the
@@ -85,7 +85,7 @@ generate-sdk-ts:
 		--global-property apiDocs=false,modelDocs=false \
 		--additional-properties supportsES6=true,importFileExtension=.js,useSingleRequestParameter=true,withInterfaces=true,legacyDiscriminatorBehavior=false
 
-GENERATED := specs/api/sdk/server/go/reviewsapi.gen.go specs/api/sdk/client/typescript/src
+GENERATED := specs/api/sdk/server/go/oliveapi.gen.go specs/api/sdk/client/typescript/src
 CHECK_DIR := .check-generate
 
 # check-generate keeps a copy of the generated files, generates them again,
@@ -95,7 +95,7 @@ check-generate:
 	mkdir -p $(CHECK_DIR)
 	tar -cf - $(GENERATED) | tar -xf - -C $(CHECK_DIR)
 	$(MAKE) --no-print-directory generate
-	@diff -r $(CHECK_DIR)/specs/api/sdk/server/go/reviewsapi.gen.go specs/api/sdk/server/go/reviewsapi.gen.go && \
+	@diff -r $(CHECK_DIR)/specs/api/sdk/server/go/oliveapi.gen.go specs/api/sdk/server/go/oliveapi.gen.go && \
 		diff -r $(CHECK_DIR)/specs/api/sdk/client/typescript/src specs/api/sdk/client/typescript/src || \
 		{ echo "The generated SDKs do not match the spec. Run make generate."; exit 1; }
 	rm -rf $(CHECK_DIR)
@@ -109,7 +109,7 @@ test-sdk-go:
 	cd specs/api/sdk/server/go && go test ./...
 
 test-sdk-ts: $(NODE_MODULES)
-	npm test --workspace @reviews/sdk
+	npm test --workspace @olive/sdk
 
 # The race detector makes the tests of the app about 7 times slower. The
 # default timeout of go test is 10 minutes. The CI job stops after 20 minutes.
@@ -124,7 +124,7 @@ test-race:
 	cd app/api && go test -race -timeout $(GO_TEST_TIMEOUT) ./...
 
 test-ui: build-sdk-ts
-	npm test --workspace @reviews/ui
+	npm test --workspace @olive/ui
 
 test-coverage: test-coverage-app test-coverage-ui
 
@@ -140,7 +140,7 @@ test-coverage-app:
 
 # app/ui/vite.config.ts has the minimum of the UI.
 test-coverage-ui: build-sdk-ts
-	npm run coverage --workspace @reviews/ui
+	npm run coverage --workspace @olive/ui
 
 # The end-to-end tests start ./bin/olive. See decision 00010.
 # PROJECT runs one Playwright project, such as make test-e2e PROJECT=webkit.
@@ -148,7 +148,7 @@ test-coverage-ui: build-sdk-ts
 # E2E_FILE=e2e/auth.spec.ts. Make also reads it from the environment.
 E2E_ARGS = $(strip $(if $(PROJECT),--project=$(PROJECT)) $(E2E_FILE))
 test-e2e: build-app
-	npm test --workspace @reviews/tests $(if $(E2E_ARGS),-- $(E2E_ARGS))
+	npm test --workspace @olive/tests $(if $(E2E_ARGS),-- $(E2E_ARGS))
 
 # BROWSER installs one browser, such as make install-browsers BROWSER=firefox.
 install-browsers: $(NODE_MODULES)
@@ -164,19 +164,19 @@ check-ci-matrix: $(NODE_MODULES)
 	node tests/check-ci-matrix.mjs
 
 test-e2e-ui: build-app
-	npm run test:ui --workspace @reviews/tests
+	npm run test:ui --workspace @olive/tests
 
 $(NODE_MODULES): package-lock.json
 	npm ci
 
 # The UI imports the built SDK from specs/api/sdk/client/typescript/dist.
 build-sdk-ts: $(NODE_MODULES)
-	npm run build --workspace @reviews/sdk
+	npm run build --workspace @olive/sdk
 
 # vite build empties the folder, so the target makes .gitkeep again. The Go
 # embed needs a file in the folder.
 build-ui: build-sdk-ts
-	npm run build --workspace @reviews/ui
+	npm run build --workspace @olive/ui
 	touch $(UI_DIST)/.gitkeep
 
 build-app: build-ui
@@ -192,7 +192,7 @@ run-app:
 
 # Run make run-app at the same time. The Vite dev server sends /v1 to it.
 dev-ui: build-sdk-ts
-	npm run dev --workspace @reviews/ui
+	npm run dev --workspace @olive/ui
 
 # renovate-local changes no file and opens no pull request. A git worktree
 # has its git folder out of the work folder. Docker gets the two folders.

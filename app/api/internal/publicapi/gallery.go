@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/oapi-codegen/nullable"
 	"github.com/pocketbase/dbx"
 	"github.com/pocketbase/pocketbase/core"
@@ -49,12 +49,12 @@ type galleryRow struct {
 	CreatorName string `db:"creator_name"`
 }
 
-func (r galleryRow) restaurantPhoto() reviewsapi.RestaurantPhoto {
+func (r galleryRow) restaurantPhoto() oliveapi.RestaurantPhoto {
 	p := photoOf(restaurantSubject, r.photoRow, r.Parent)
-	return reviewsapi.RestaurantPhoto{
+	return oliveapi.RestaurantPhoto{
 		Id: p.Id, Alt: p.Alt, Width: p.Width, Height: p.Height, Urls: p.Urls, Created: p.Created,
 		Review:  r.Review,
-		Creator: reviewsapi.Creator{Id: r.Creator, Name: r.CreatorName},
+		Creator: oliveapi.Creator{Id: r.Creator, Name: r.CreatorName},
 	}
 }
 
@@ -69,7 +69,7 @@ func (w *where) joinReviews(sub subject, creators bool) {
 	}
 }
 
-func (s *Server) ListRestaurantPhotos(_ context.Context, req reviewsapi.ListRestaurantPhotosRequestObject) (reviewsapi.ListRestaurantPhotosResponseObject, error) {
+func (s *Server) ListRestaurantPhotos(_ context.Context, req oliveapi.ListRestaurantPhotosRequestObject) (oliveapi.ListRestaurantPhotosResponseObject, error) {
 	rows, next, p, err := s.galleryPage(restaurantSubject, req.RestaurantId, req.Params.Cursor, req.Params.Limit)
 	if err != nil {
 		return nil, err
@@ -77,17 +77,17 @@ func (s *Server) ListRestaurantPhotos(_ context.Context, req reviewsapi.ListRest
 	if p != nil {
 		switch p.status() {
 		case http.StatusBadRequest:
-			return reviewsapi.ListRestaurantPhotos400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: p.badRequest()}, nil
+			return oliveapi.ListRestaurantPhotos400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: p.badRequest()}, nil
 		case http.StatusNotFound:
-			return reviewsapi.ListRestaurantPhotos404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.ListRestaurantPhotos404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		}
 		return nil, p.unexpected()
 	}
-	items := make([]reviewsapi.RestaurantPhoto, len(rows))
+	items := make([]oliveapi.RestaurantPhoto, len(rows))
 	for i, r := range rows {
 		items[i] = r.restaurantPhoto()
 	}
-	return reviewsapi.ListRestaurantPhotos200JSONResponse{Items: items, NextCursor: next}, nil
+	return oliveapi.ListRestaurantPhotos200JSONResponse{Items: items, NextCursor: next}, nil
 }
 
 // galleryPage gets one page of the photos of all reviews of a parent. The
@@ -156,9 +156,9 @@ func (s *Server) galleryRows(sub subject, ids []string) ([]galleryRow, error) {
 	return out, nil
 }
 
-func (s *Server) covers(restaurants ...*core.Record) (map[string]reviewsapi.RestaurantPhoto, error) {
+func (s *Server) covers(restaurants ...*core.Record) (map[string]oliveapi.RestaurantPhoto, error) {
 	rows, err := s.coverRows(restaurantSubject, restaurants...)
-	out := make(map[string]reviewsapi.RestaurantPhoto, len(rows))
+	out := make(map[string]oliveapi.RestaurantPhoto, len(rows))
 	for id, r := range rows {
 		out[id] = r.restaurantPhoto()
 	}

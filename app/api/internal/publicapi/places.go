@@ -17,7 +17,7 @@ import (
 	"time"
 	"unicode"
 
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"golang.org/x/sync/singleflight"
 )
 
@@ -55,7 +55,7 @@ type placeSearch struct {
 }
 
 type placeAnswer struct {
-	places  []reviewsapi.Place
+	places  []oliveapi.Place
 	expires time.Time
 }
 
@@ -76,7 +76,7 @@ var errPlaceSearchBusy = errors.New("the geocoder request limit is reached")
 
 // search returns the places for the text. The point is optional. Near users
 // share a cache entry because the point has one decimal.
-func (p *placeSearch) search(ctx context.Context, text string, point *[2]float64) ([]reviewsapi.Place, error) {
+func (p *placeSearch) search(ctx context.Context, text string, point *[2]float64) ([]oliveapi.Place, error) {
 	query := url.Values{"q": {strings.Join(strings.Fields(text), " ")}, "limit": {strconv.Itoa(maxPlaces)}}
 	if point != nil {
 		query.Set("lat", strconv.FormatFloat(math.Round(point[0]*10)/10, 'f', 1, 64))
@@ -106,10 +106,10 @@ func (p *placeSearch) search(ctx context.Context, text string, point *[2]float64
 	if err != nil {
 		return nil, err
 	}
-	return v.([]reviewsapi.Place), nil
+	return v.([]oliveapi.Place), nil
 }
 
-func (p *placeSearch) cached(key string) ([]reviewsapi.Place, bool) {
+func (p *placeSearch) cached(key string) ([]oliveapi.Place, bool) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	answer, ok := p.cache[key]
@@ -121,7 +121,7 @@ func (p *placeSearch) cached(key string) ([]reviewsapi.Place, bool) {
 
 // store removes the expired answers of a full cache. If it is still full,
 // it removes the answer that expires first.
-func (p *placeSearch) store(key string, places []reviewsapi.Place) {
+func (p *placeSearch) store(key string, places []oliveapi.Place) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	now := p.now()
@@ -140,7 +140,7 @@ func (p *placeSearch) store(key string, places []reviewsapi.Place) {
 	p.cache[key] = placeAnswer{places: places, expires: now.Add(placeCacheTTL)}
 }
 
-func (p *placeSearch) fetch(ctx context.Context, query url.Values) ([]reviewsapi.Place, error) {
+func (p *placeSearch) fetch(ctx context.Context, query url.Values) ([]oliveapi.Place, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, p.baseURL+"/api?"+query.Encode(), nil)
 	if err != nil {
 		return nil, err
@@ -158,7 +158,7 @@ func (p *placeSearch) fetch(ctx context.Context, query url.Values) ([]reviewsapi
 	if err := json.NewDecoder(io.LimitReader(res.Body, maxPlaceBody)).Decode(&body); err != nil {
 		return nil, err
 	}
-	places := []reviewsapi.Place{}
+	places := []oliveapi.Place{}
 	seen := map[string]bool{}
 	for _, f := range body.Features {
 		place, ok := f.place()
@@ -212,10 +212,10 @@ type photonFeature struct {
 }
 
 // place returns false for a feature without a point or without text.
-func (f photonFeature) place() (reviewsapi.Place, bool) {
+func (f photonFeature) place() (oliveapi.Place, bool) {
 	c := f.Geometry.Coordinates
 	if len(c) != 2 || math.Abs(c[1]) > 90 || math.Abs(c[0]) > 180 {
-		return reviewsapi.Place{}, false
+		return oliveapi.Place{}, false
 	}
 	p := f.Properties
 	name := cleanPlaceText(p.Name)
@@ -237,9 +237,9 @@ func (f photonFeature) place() (reviewsapi.Place, bool) {
 		address = name
 	}
 	if address == "" {
-		return reviewsapi.Place{}, false
+		return oliveapi.Place{}, false
 	}
-	place := reviewsapi.Place{Location: reviewsapi.Location{Latitude: c[1], Longitude: c[0], Address: address}}
+	place := oliveapi.Place{Location: oliveapi.Location{Latitude: c[1], Longitude: c[0], Address: address}}
 	if name != "" {
 		place.Name = &name
 	}
@@ -353,17 +353,17 @@ func hiddenRune(r rune) bool {
 
 // SearchPlaces gets the places from the geocoder. A request that the
 // geocoder cannot answer does not count for the rate limit of the user.
-func (s *Server) SearchPlaces(ctx context.Context, req reviewsapi.SearchPlacesRequestObject) (reviewsapi.SearchPlacesResponseObject, error) {
+func (s *Server) SearchPlaces(ctx context.Context, req oliveapi.SearchPlacesRequestObject) (oliveapi.SearchPlacesResponseObject, error) {
 	p := req.Params
 	if (p.Latitude == nil) != (p.Longitude == nil) {
-		return reviewsapi.SearchPlaces400ApplicationProblemPlusJSONResponse{
+		return oliveapi.SearchPlaces400ApplicationProblemPlusJSONResponse{
 			BadRequestApplicationProblemPlusJSONResponse: badRequest("The latitude and longitude parameters need each other."),
 		}, nil
 	}
-	unavailable := func(detail string) (reviewsapi.SearchPlacesResponseObject, error) {
+	unavailable := func(detail string) (oliveapi.SearchPlacesResponseObject, error) {
 		stateFrom(ctx).giveBackLimit()
-		return reviewsapi.SearchPlaces503ApplicationProblemPlusJSONResponse{
-			ServiceUnavailableApplicationProblemPlusJSONResponse: reviewsapi.ServiceUnavailableApplicationProblemPlusJSONResponse(
+		return oliveapi.SearchPlaces503ApplicationProblemPlusJSONResponse{
+			ServiceUnavailableApplicationProblemPlusJSONResponse: oliveapi.ServiceUnavailableApplicationProblemPlusJSONResponse(
 				newProblem(http.StatusServiceUnavailable, detail)),
 		}, nil
 	}
@@ -379,5 +379,5 @@ func (s *Server) SearchPlaces(ctx context.Context, req reviewsapi.SearchPlacesRe
 		s.app.Logger().Warn("Place search failed", "error", err)
 		return unavailable("The place search does not answer. Try again later.")
 	}
-	return reviewsapi.SearchPlaces200JSONResponse{Items: places}, nil
+	return oliveapi.SearchPlaces200JSONResponse{Items: places}, nil
 }

@@ -10,14 +10,14 @@ import { TestApi } from './api'
 export async function signIn(page: Page, user: TestUser) {
   const { hostname } = new URL(test.info().project.use.baseURL!)
   await page.context().addCookies([
-    { name: 'reviews_session', value: user.token, domain: hostname, path: '/v1', httpOnly: true, sameSite: 'Strict' },
+    { name: 'olive_session', value: user.token, domain: hostname, path: '/v1', httpOnly: true, sameSite: 'Strict' },
   ])
   const session = JSON.stringify({ expires: user.auth.expires, user: user.auth.user })
   await page.addInitScript(
     ({ value, flag }) => {
       if (!sessionStorage.getItem(flag)) {
         sessionStorage.setItem(flag, '1')
-        localStorage.setItem('reviews-session', value)
+        localStorage.setItem('olive-session', value)
       }
     },
     { value: session, flag: `e2e-signed-in:${user.auth.user.id}` },

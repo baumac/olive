@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PantryItem, PantryItemCategory } from '@reviews/sdk'
+import type { PantryItem, PantryItemCategory } from '@olive/sdk'
 import { CircleAlertIcon } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'

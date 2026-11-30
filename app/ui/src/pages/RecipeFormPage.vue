@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Recipe } from '@reviews/sdk'
+import type { Recipe } from '@olive/sdk'
 import { ArrowDownIcon, ArrowUpIcon, CircleAlertIcon, PlusIcon, XIcon } from 'lucide-vue-next'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'

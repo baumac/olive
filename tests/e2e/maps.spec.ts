@@ -167,7 +167,7 @@ test('the map view keeps its position in the URL', async ({ page, api }) => {
   await api.createRestaurant(owner, { name: 'Can Sole', tags: [tag], location: barceloneta })
   await api.createRestaurant(owner, { name: 'Casa Mayor', tags: [tag], location: madrid })
   await page.addInitScript(() => {
-    localStorage.setItem('reviews-location', JSON.stringify({ latitude: 41.3766, longitude: 2.1893, label: 'Barceloneta', radius: null }))
+    localStorage.setItem('olive-location', JSON.stringify({ latitude: 41.3766, longitude: 2.1893, label: 'Barceloneta', radius: null }))
   })
   const map = page.getByRole('region', { name: 'Map of the restaurants' })
 
@@ -322,7 +322,7 @@ test('a list filter ignores the distance and frames the list on the map', async 
   await api.addToList(user, 'favorites', nou.id)
   // Madrid is far from the restaurants of the list.
   await page.addInitScript(() => {
-    localStorage.setItem('reviews-location', JSON.stringify({ latitude: 40.4168, longitude: -3.7038, label: 'Madrid', radius: 10000 }))
+    localStorage.setItem('olive-location', JSON.stringify({ latitude: 40.4168, longitude: -3.7038, label: 'Madrid', radius: 10000 }))
   })
 
   await page.goto(`/reviewers/${user.auth.user.id}`)

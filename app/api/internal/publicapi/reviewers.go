@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"errors"
 
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/oapi-codegen/nullable"
 	"github.com/pocketbase/dbx"
 	"github.com/pocketbase/pocketbase/core"
@@ -14,20 +14,20 @@ import (
 const reviewerNotFound = "The user does not exist."
 
 // GetReviewer returns only the public fields of a user.
-func (s *Server) GetReviewer(ctx context.Context, req reviewsapi.GetReviewerRequestObject) (reviewsapi.GetReviewerResponseObject, error) {
+func (s *Server) GetReviewer(ctx context.Context, req oliveapi.GetReviewerRequestObject) (oliveapi.GetReviewerResponseObject, error) {
 	user, err := s.findReviewer(stateFrom(ctx).user, req.ReviewerId)
 	if err != nil {
 		return nil, err
 	}
 	if user == nil {
-		return reviewsapi.GetReviewer404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(reviewerNotFound)}, nil
+		return oliveapi.GetReviewer404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(reviewerNotFound)}, nil
 	}
 	stats, err := s.findReviewerStats(user.Id)
 	if err != nil {
 		return nil, err
 	}
 	creator := toCreator(user)
-	return reviewsapi.GetReviewer200JSONResponse{
+	return oliveapi.GetReviewer200JSONResponse{
 		Id: creator.Id, Name: creator.Name,
 		RestaurantReviewCount: stats.Reviews, RestaurantAverageOverall: average(stats.Overall), RestaurantCount: stats.Restaurants,
 		RecipeReviewCount: stats.RecipeReviews, RecipeAverageOverall: average(stats.RecipeOverall), RecipeCount: stats.Recipes,
@@ -49,9 +49,9 @@ type reviewerStats struct {
 	Lists             int             `db:"lists"`
 }
 
-func average(v sql.NullFloat64) nullable.Nullable[reviewsapi.AverageScore] {
+func average(v sql.NullFloat64) nullable.Nullable[oliveapi.AverageScore] {
 	if !v.Valid {
-		return nullable.NewNullNullable[reviewsapi.AverageScore]()
+		return nullable.NewNullNullable[oliveapi.AverageScore]()
 	}
 	return nullable.NewNullableWithValue(v.Float64)
 }
@@ -81,9 +81,9 @@ func (s *Server) reviewerStatsQuery(userID string) *dbx.Query {
 
 // ListReviewerRestaurantReviews returns 404 when the user does not exist. It does not
 // return an empty list.
-func (s *Server) ListReviewerRestaurantReviews(ctx context.Context, req reviewsapi.ListReviewerRestaurantReviewsRequestObject) (reviewsapi.ListReviewerRestaurantReviewsResponseObject, error) {
+func (s *Server) ListReviewerRestaurantReviews(ctx context.Context, req oliveapi.ListReviewerRestaurantReviewsRequestObject) (oliveapi.ListReviewerRestaurantReviewsResponseObject, error) {
 	p := req.Params
-	all := reviewsapi.ListAllRestaurantReviewsParams{
+	all := oliveapi.ListAllRestaurantReviewsParams{
 		Limit: p.Limit, Cursor: p.Cursor, Sort: p.Sort, Search: p.Search, CreatorEq: &req.ReviewerId,
 		RestaurantEq: p.RestaurantEq, RestaurantIn: p.RestaurantIn,
 		Space: p.Space, Service: p.Service, Food: p.Food, Price: p.Price,
@@ -106,11 +106,11 @@ func (s *Server) ListReviewerRestaurantReviews(ctx context.Context, req reviewsa
 	case err != nil:
 		return nil, err
 	case page.bad != "":
-		return reviewsapi.ListReviewerRestaurantReviews400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: badRequest(page.bad)}, nil
+		return oliveapi.ListReviewerRestaurantReviews400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: badRequest(page.bad)}, nil
 	case page.notFound:
-		return reviewsapi.ListReviewerRestaurantReviews404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(reviewerNotFound)}, nil
+		return oliveapi.ListReviewerRestaurantReviews404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(reviewerNotFound)}, nil
 	}
-	return reviewsapi.ListReviewerRestaurantReviews200JSONResponse(page.list), nil
+	return oliveapi.ListReviewerRestaurantReviews200JSONResponse(page.list), nil
 }
 
 // findReviewer returns a nil record and no error when the user does not

@@ -7,7 +7,7 @@ import (
 	"slices"
 	"sync"
 
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/getkin/kin-openapi/openapi3"
 	validation "github.com/pocketbase/ozzo-validation/v4"
 	"github.com/pocketbase/pocketbase/apis"
@@ -125,7 +125,7 @@ var restaurantGuard = fieldGuard{
 	set: func(r *core.Record, name string, value json.RawMessage) error {
 		switch name {
 		case "location":
-			var l reviewsapi.Location
+			var l oliveapi.Location
 			if err := json.Unmarshal(value, &l); err != nil {
 				return err
 			}

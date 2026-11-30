@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Recipe } from '@reviews/sdk'
+import type { Recipe } from '@olive/sdk'
 import { ClockIcon, ExternalLinkIcon, UsersIcon } from 'lucide-vue-next'
 import { formatCount, formatMinutes } from '@/lib/format'
 

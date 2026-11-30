@@ -1,13 +1,13 @@
 openapi: 3.1.0
 info:
-  title: Reviews Public API
+  title: Olive Public API
   version: 1.0.0
   description: |
     The Public API lets users sign up, sign in, and review restaurants, recipes, and pantry items.
 
     Sign up and sign in do not require authentication.
     Sign up sends an email with a confirmation link. `confirmEmail` and sign in return an auth token.
-    Browsers can keep the token in the `reviews_session` cookie instead. See the `cookie` parameter.
+    Browsers can keep the token in the `olive_session` cookie instead. See the `cookie` parameter.
     Read operations do not require authentication. The version lists of restaurants, recipes, and pantry items are the exception.
     Create, update, and delete operations of restaurants, recipes, pantry items, and reviews require an auth token.
     The place search also requires an auth token.
@@ -68,7 +68,7 @@ paths:
         The API sends only a small number of emails to one address in one hour. The response does not show it.
         The new user is not approved. A superuser approves the user in the PocketBase dashboard.
         Until then, the user can sign in, sign out, read, and change or delete the account.
-        The API ignores the `Authorization` header and the `reviews_session` cookie on this operation.
+        The API ignores the `Authorization` header and the `olive_session` cookie on this operation.
       tags: [users]
       security:
         - {}
@@ -108,7 +108,7 @@ paths:
         A wrong `password` causes `422`. The token stays valid.
         Too many wrong passwords for one user cause `429` with the `code` `wrong_password_limit`.
         This count is not the count of sign in. Only a request with a valid token adds to it.
-        The API ignores the `Authorization` header and the `reviews_session` cookie on this operation.
+        The API ignores the `Authorization` header and the `olive_session` cookie on this operation.
       tags: [users]
       security:
         - {}
@@ -153,7 +153,7 @@ paths:
         Sends an email with a password reset link to the email address of a user.
         The response is the same for all email addresses.
         The API sends only a small number of emails to one address in one hour. The response does not show it.
-        The API ignores the `Authorization` header and the `reviews_session` cookie on this operation.
+        The API ignores the `Authorization` header and the `olive_session` cookie on this operation.
       tags: [users]
       security:
         - {}
@@ -190,7 +190,7 @@ paths:
         A token works one time and for 30 minutes.
         All auth tokens of the user become invalid. The user then signs in with the new password.
         The reset also confirms the email address of the user.
-        The API ignores the `Authorization` header and the `reviews_session` cookie on this operation.
+        The API ignores the `Authorization` header and the `olive_session` cookie on this operation.
       tags: [users]
       security:
         - {}
@@ -339,7 +339,7 @@ paths:
         The reviews, the photos, and the lists of the user are deleted also.
         The restaurants of the user stay. They then have no creator.
         A wrong `password` causes `422`. It counts for the wrong password limit of sign in.
-        A request with the `reviews_session` cookie also deletes the cookie.
+        A request with the `olive_session` cookie also deletes the cookie.
       tags: [users]
       security:
         - bearerAuth: []
@@ -378,7 +378,7 @@ paths:
         name: sign-in
       summary: Sign in a user with email and password
       description: |
-        The API ignores the `Authorization` header and the `reviews_session` cookie on this operation.
+        The API ignores the `Authorization` header and the `olive_session` cookie on this operation.
         Too many wrong passwords for one email address cause `429 Too Many Requests` for this address.
         A correct password then also gets `429` until the time of `Retry-After`.
         The limit counts an email address without a user in the same way. The `429` does not show if a user has the address.
@@ -427,7 +427,7 @@ paths:
       description: |
         Makes all auth tokens of the user of the current token invalid.
         This includes the current token and the tokens of other devices.
-        A request with the `reviews_session` cookie also deletes the cookie.
+        A request with the `olive_session` cookie also deletes the cookie.
         The operation has no rate limit. A user can always sign out.
       tags: [users]
       security:
@@ -453,7 +453,7 @@ paths:
         Returns a new auth token for the user of the current token.
         The current token must be valid and not expired.
         To check a stored token without a new token, use `getCurrentUser`.
-        A request with the `reviews_session` cookie gets a new cookie, also without `cookie=true`.
+        A request with the `olive_session` cookie gets a new cookie, also without `cookie=true`.
         A bearer token and `cookie=true` move the token into the cookie.
         The operation has no rate limit. It changes no data.
       tags: [users]
@@ -3291,7 +3291,7 @@ components:
     cookieAuth:
       type: apiKey
       in: cookie
-      name: reviews_session
+      name: olive_session
       description: |
         The auth token in the cookie that `confirmEmail`, `signIn`, `refreshToken`, or `changePassword` set with `cookie=true`.
         The API ignores the cookie when the request has an `Authorization` header.
@@ -3300,17 +3300,17 @@ components:
   headers:
     SetSessionCookie:
       description: |
-        Sets the `reviews_session` cookie with the auth token.
+        Sets the `olive_session` cookie with the auth token.
         The response has it only for a request with `cookie=true` or with the cookie.
         The cookie has `Path=/v1`, `HttpOnly`, and `SameSite=Strict`. A request that the browser sent over `https` adds `Secure`.
       schema:
         type: string
-      example: reviews_session=eyJhbGciOi...; Path=/v1; Max-Age=604800; HttpOnly; Secure; SameSite=Strict
+      example: olive_session=eyJhbGciOi...; Path=/v1; Max-Age=604800; HttpOnly; Secure; SameSite=Strict
     DeleteSessionCookie:
-      description: Deletes the `reviews_session` cookie. The response has it only for a request with the cookie.
+      description: Deletes the `olive_session` cookie. The response has it only for a request with the cookie.
       schema:
         type: string
-      example: reviews_session=; Path=/v1; Max-Age=0; HttpOnly; Secure; SameSite=Strict
+      example: olive_session=; Path=/v1; Max-Age=0; HttpOnly; Secure; SameSite=Strict
     Location:
       description: The URL of the created resource.
       schema:
@@ -3345,7 +3345,7 @@ components:
       name: cookie
       in: query
       description: |
-        `true` puts the auth token in the `reviews_session` cookie. The response body then has no `token`.
+        `true` puts the auth token in the `olive_session` cookie. The response body then has no `token`.
         The API ignores this parameter on a cross-origin `POST` or `PUT` request from a browser.
       schema:
         type: boolean
@@ -4096,7 +4096,7 @@ components:
     Unauthorized:
       description: |
         The bearer token is missing on a request that requires it, or the bearer token is invalid or expired.
-        A `reviews_session` cookie with an invalid or expired token gets this response also. The response deletes the cookie.
+        A `olive_session` cookie with an invalid or expired token gets this response also. The response deletes the cookie.
         `refreshToken`, the operations of `/users/me`, and create, update, and delete operations require a bearer token.
       headers:
         WWW-Authenticate:
@@ -6842,7 +6842,7 @@ components:
             The auth token.
             Send it in the `Authorization` header as a bearer token.
             Clients must not parse it.
-            A response that sets the `reviews_session` cookie has no `token`.
+            A response that sets the `olive_session` cookie has no `token`.
           type: string
           examples: [eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6InU1bjFjOHIzdDZ5MGIyZSJ9.c2lnbmF0dXJl]
         expires:

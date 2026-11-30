@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PantryItem, RecipeSummary, Restaurant, TagSummary } from '@reviews/sdk'
+import type { PantryItem, RecipeSummary, Restaurant, TagSummary } from '@olive/sdk'
 import { SlidersHorizontalIcon, TagIcon } from 'lucide-vue-next'
 import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'

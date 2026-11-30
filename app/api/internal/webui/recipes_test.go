@@ -17,7 +17,7 @@ func TestRecipeMeta(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer app.Cleanup()
-	app.Settings().Meta.AppURL = "https://reviews.example.com/"
+	app.Settings().Meta.AppURL = "https://olive.example.com/"
 	baseURL := publicBaseURL(app.Settings().Meta.AppURL)
 
 	user := save(t, app, "users", map[string]any{"email": "ana@example.com", "password": "correct-horse", "name": "Ana", "approved": true})
@@ -39,11 +39,11 @@ func TestRecipeMeta(t *testing.T) {
 		if !ok {
 			t.Fatal("no index")
 		}
-		if meta := p.parentMeta(recipeKind, recipe, baseURL); meta.URL != "https://reviews.example.com"+recipePath || meta.Description != "Eggs in a sauce." {
+		if meta := p.parentMeta(recipeKind, recipe, baseURL); meta.URL != "https://olive.example.com"+recipePath || meta.Description != "Eggs in a sauce." {
 			t.Errorf("recipe meta %+v", meta)
 		}
 		meta := p.reviewMeta(recipeKind, recipe, review, photo, baseURL)
-		if meta.URL != "https://reviews.example.com"+reviewPath || meta.Image != "https://reviews.example.com/v1"+reviewPath+"/photos/"+photo.Id+"/full" {
+		if meta.URL != "https://olive.example.com"+reviewPath || meta.Image != "https://olive.example.com/v1"+reviewPath+"/photos/"+photo.Id+"/full" {
 			t.Errorf("review meta %+v", meta)
 		}
 	})

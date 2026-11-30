@@ -33,7 +33,7 @@ Search engine optimization then only has costs.
 Expected outcome:
 - one binary serves the Public UI, the Public API, the PocketBase API, and the PocketBase dashboard
 - the UI and the Public API have one origin. The API needs no CORS settings.
-- the Public API implements `reviewsapi.StrictServerInterface` of decision 00001
+- the Public API implements `oliveapi.StrictServerInterface` of decision 00001
 - the server applies the migrations when it starts
 - `migrations/1794096000_init.go` makes all collections and tables. It has all changes from before the first deploy.
 - a data folder from the migrations before it has the collections already. The init migration then stops the start with an error. Delete the folder.
@@ -177,7 +177,7 @@ It has the title, the description, and the link preview tags of the site.
 
 - a pantry item without a description has `Tastings of NAME on Olive.`. A tasting without feedback has `A tasting of NAME on Olive.`. See decision 00012.
 - a count text names only the kinds with items, such as "1 restaurant, 1 recipe, and 2 pantry items"
-- a week page uses the weeks of `REVIEWS_TIME_ZONE`. Its description is such as "14 entries from 6 people: 6 visits, 5 cooks, and 3 tastings.". The current week starts with "So far,". A week without entries has "A quiet week on Olive.".
+- a week page uses the weeks of `OLIVE_TIME_ZONE`. Its description is such as "14 entries from 6 people: 6 visits, 5 cooks, and 3 tastings.". The current week starts with "So far,". A week without entries has "A quiet week on Olive.".
 - another day of a week gets the page meta of its week. `og:url` has the Monday.
 
 - `og:image` of a review with photos is the `full` file of its first photo, with its size and alt text. Other pages have the image of the site.
@@ -218,7 +218,7 @@ Google can still show a URL without a title when a public page links to it. Few 
 
 ## Mounting the Public API
 
-- an `OnServe` hook adds the route `/v1/{path...}`. The route calls the handler that `reviewsapi.HandlerWithOptions` makes on its own `http.ServeMux`.
+- an `OnServe` hook adds the route `/v1/{path...}`. The route calls the handler that `oliveapi.HandlerWithOptions` makes on its own `http.ServeMux`.
 - the route puts the client IP of `RequestEvent.RealIP` in the request context. `RealIP` uses the trusted proxy settings of PocketBase. See decision 00010.
 - the default PocketBase middlewares, such as the panic recovery, also apply to `/v1`
 - a known path with a different method gets `405` with an `Allow` header
@@ -316,7 +316,7 @@ The `prepare` middleware runs before the generated strict handler. The spec give
 - `vite.config.ts` sets `outDir` to `../api/internal/webui/dist` and `emptyOutDir: true`. `make build-ui` makes `dist/.gitkeep` again after `vite build`.
 - the UI route returns `405` for methods other than `GET` and `HEAD`. A route `GET /{path...}` would conflict with `/v1/{path...}` in `http.ServeMux`.
 - the UI route hides the files whose names start with a dot, such as `.gitkeep`
-- the root `package.json` is an npm workspace. The UI depends on `@reviews/sdk` with `"*"`, and npm links the local SDK. `make build-ui` builds the SDK first.
+- the root `package.json` is an npm workspace. The UI depends on `@olive/sdk` with `"*"`, and npm links the local SDK. `make build-ui` builds the SDK first.
 
 ## Cache headers
 
@@ -393,7 +393,7 @@ Tests:
 
 - `pagemeta_test.go` checks the tags, the escaping, the photo, the `404` cases, and the paths that keep the default tags
 - `tests/e2e/link-previews.spec.ts` checks the tags of the built app, the photo file, the titles, and the not found screen
-- the end-to-end app has the Application URL `https://reviews.example.com`. `tests/app.ts` sets it through `PATCH /api/settings`.
+- the end-to-end app has the Application URL `https://olive.example.com`. `tests/app.ts` sets it through `PATCH /api/settings`.
 
 # Alternatives
 [alternatives]: #alternatives

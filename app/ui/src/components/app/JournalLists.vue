@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PantryItem, RecipeSummary, Restaurant, SavedList } from '@reviews/sdk'
+import type { PantryItem, RecipeSummary, Restaurant, SavedList } from '@olive/sdk'
 import { ChevronRightIcon } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'

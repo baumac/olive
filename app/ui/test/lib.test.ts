@@ -1,4 +1,4 @@
-import type { Problem } from '@reviews/sdk'
+import type { Problem } from '@olive/sdk'
 import { describe, expect, it, vi } from 'vitest'
 import spec from '../../../specs/api/public-openapi.yaml?raw'
 import tagNames from '../../../specs/api/tag-names.json'

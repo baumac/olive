@@ -22,7 +22,7 @@ export async function startApp(port: number, env: Record<string, string> = {}, a
   if (!existsSync(binary)) {
     throw new Error(`${binary} does not exist. Run make build-app.`)
   }
-  const dir = mkdtempSync(join(tmpdir(), 'reviews-e2e-'))
+  const dir = mkdtempSync(join(tmpdir(), 'olive-e2e-'))
   let superuser: Superuser
   try {
     superuser = makeSuperuser(dir)
@@ -34,7 +34,7 @@ export async function startApp(port: number, env: Record<string, string> = {}, a
   const child: ChildProcess = spawn(binary, ['serve', '--dir', dir, '--http', `127.0.0.1:${port}`], {
     // Only an app with the fake server of photon.ts has the place search and
     // the maps.
-    env: { ...process.env, REVIEWS_PLACES_URL: 'off', REVIEWS_MAP_TILE_URL: 'off', ...env },
+    env: { ...process.env, OLIVE_PLACES_URL: 'off', OLIVE_MAP_TILE_URL: 'off', ...env },
     stdio: ['ignore', 'ignore', 'pipe'],
   })
   let stderr = ''

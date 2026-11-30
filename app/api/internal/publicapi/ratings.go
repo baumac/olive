@@ -4,7 +4,7 @@ import (
 	"math"
 	"slices"
 
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/pocketbase/dbx"
 	"github.com/pocketbase/pocketbase/core"
 )
@@ -76,8 +76,8 @@ func (s *Server) ratingsQuery(sub subject, ids []any) *dbx.Query {
 		Build()
 }
 
-func (r restaurantRating) toAPI() reviewsapi.RestaurantRating {
-	return reviewsapi.RestaurantRating{
+func (r restaurantRating) toAPI() oliveapi.RestaurantRating {
+	return oliveapi.RestaurantRating{
 		Overall: r.Overall, Space: r.Space, Service: r.Service,
 		Food: r.Food, Price: r.Price,
 	}
@@ -100,14 +100,14 @@ func (sub subject) overallSort(desc bool) []sortKey {
 
 // overallDetail returns the detail of a 400 for a NaN value. The spec
 // validation can be off. The fingerprint cannot marshal NaN.
-func overallDetail(r *reviewsapi.AverageRange) string {
+func overallDetail(r *oliveapi.AverageRange) string {
 	if slices.ContainsFunc(averageComparisons(r), func(c comparison) bool { return math.IsNaN(c.value.(float64)) }) {
 		return "The overall filter values must be numbers."
 	}
 	return ""
 }
 
-func averageComparisons(r *reviewsapi.AverageRange) []comparison {
+func averageComparisons(r *oliveapi.AverageRange) []comparison {
 	if r == nil {
 		return nil
 	}

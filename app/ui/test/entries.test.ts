@@ -1,4 +1,4 @@
-import { type RecipeReview, ResponseError, type RestaurantReview } from '@reviews/sdk'
+import { type RecipeReview, ResponseError, type RestaurantReview } from '@olive/sdk'
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'

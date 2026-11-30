@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Recipe } from '@reviews/sdk'
+import type { Recipe } from '@olive/sdk'
 import { HistoryIcon, PencilIcon, PlusIcon } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'

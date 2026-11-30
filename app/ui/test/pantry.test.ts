@@ -1,4 +1,4 @@
-import type { PantryItem, PantryItemReview, PantryItemVersion, TagSummary } from '@reviews/sdk'
+import type { PantryItem, PantryItemReview, PantryItemVersion, TagSummary } from '@olive/sdk'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'

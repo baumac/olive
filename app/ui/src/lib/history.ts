@@ -1,4 +1,4 @@
-import type { Creator } from '@reviews/sdk'
+import type { Creator } from '@olive/sdk'
 import { formatMinutes } from './format'
 import { categoryLabel } from './pantry'
 import { priceLevels } from './restaurantDetails'

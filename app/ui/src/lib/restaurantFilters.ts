@@ -1,5 +1,5 @@
 import type { FilterDef, FilterValue, Option } from '@/components/ui/filter-bar'
-import type { PriceLevelRange } from '@reviews/sdk'
+import type { PriceLevelRange } from '@olive/sdk'
 import { priceLevelLabel } from '@/lib/restaurantDetails'
 import { tagSuggester } from '@/lib/tags'
 

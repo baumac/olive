@@ -1,5 +1,5 @@
 import type { FilterDef, Option } from '@/components/ui/filter-bar'
-import { FetchError, ResponseError } from '@reviews/sdk'
+import { FetchError, ResponseError } from '@olive/sdk'
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'

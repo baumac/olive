@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Restaurant } from '@reviews/sdk'
+import type { Restaurant } from '@olive/sdk'
 import { MapPinIcon } from 'lucide-vue-next'
 import { computed } from 'vue'
 import type { MapPoint } from '@/components/ui/map'

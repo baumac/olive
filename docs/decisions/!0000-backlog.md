@@ -16,7 +16,7 @@ Each sub-bullet point contains notes about the incomplete decision.
 
 ## For the Future
 - Replace the public Photon server of Komoot and the tile server of OpenStreetMap with self-hosted options
-  - `REVIEWS_PLACES_URL` and `REVIEWS_MAP_TILE_URL` already change the servers. The move needs no code change, only the servers on the home server.
+  - `OLIVE_PLACES_URL` and `OLIVE_MAP_TILE_URL` already change the servers. The move needs no code change, only the servers on the home server.
   - The tile server of OpenStreetMap has no guarantee and can block heavy use. See decision 00008.
 - in the UI add ability to auto-fill a new restaurant from a Google Maps link
   - The Terms of Service of Google forbid scraping Google Maps. The app must not read the address, phone, website, or opening hours from Google.

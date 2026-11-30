@@ -80,7 +80,7 @@ A browser tab with the UI from before a deploy can fail until a reload.
 - the version lists and the place search need a token
 - create, update, and delete operations need a token and an approved user. Decision 00003 has the approval.
 - a request with an invalid token gets `401`, also on a read operation. The API does not treat it as an anonymous request.
-- the UI sends the token in the `reviews_session` cookie. Other clients send a bearer token. Decision 00003 has both.
+- the UI sends the token in the `olive_session` cookie. Other clients send a bearer token. Decision 00003 has both.
 
 ## Formats
 
@@ -223,7 +223,7 @@ make check-generate   # Fail if the generated code does not match the spec
 make test-sdk         # Run the tests of both SDKs
 ```
 
-The TypeScript SDK is the npm package `@reviews/sdk` in `specs/api/sdk/client/typescript`.
+The TypeScript SDK is the npm package `@olive/sdk` in `specs/api/sdk/client/typescript`.
 It has one API class for each tag. Each method has the name of the `operationId` and takes one request object.
 
 ```ts
@@ -238,7 +238,7 @@ const page = await restaurants.listRestaurantReviews({
 A response with a status that is not `2xx` throws a `ResponseError`. The UI reads the problem from `error.response`.
 Each method has a `Raw` form that gives the response headers.
 
-The Go SDK is the module `github.com/baumac/olive/specs/api/sdk/server/go`. Its package `reviewsapi` has the Go types and the strict server interface.
+The Go SDK is the module `github.com/baumac/olive/specs/api/sdk/server/go`. Its package `oliveapi` has the Go types and the strict server interface.
 The strict server interface has one method for each operation. Each method gets a typed request and returns a typed response.
 The compiler fails when the app does not implement an operation. It also fails when a handler returns a status or a body that the operation does not define.
 
@@ -263,8 +263,8 @@ specs/api/sdk/
     go/
       go.mod                  # hand-written. A separate module.
       oapi-codegen.yaml       # hand-written generator settings
-      reviewsapi_test.go      # hand-written tests
-      reviewsapi.gen.go       # generated
+      oliveapi_test.go      # hand-written tests
+      oliveapi.gen.go       # generated
 ```
 
 - the generated files are committed. The app and the UI build without the generators.
@@ -319,7 +319,7 @@ Workarounds:
 
 ## Validation at runtime
 
-`reviewsapi.GetSwagger()` gives the embedded spec as a kin-openapi document. `openapi.go` of `app/api/internal/publicapi` loads it one time.
+`oliveapi.GetSwagger()` gives the embedded spec as a kin-openapi document. `openapi.go` of `app/api/internal/publicapi` loads it one time.
 The `prepare` middleware uses it for each request:
 
 1. it finds the spec operation of the ServeMux pattern. The pattern also gives the path parameters, so the app has no second router.
@@ -350,8 +350,8 @@ Some rules stay in Go, because the spec cannot describe them:
 - a password of more than 72 bytes. PocketBase refuses it with `422`.
 
 Switches:
-- `REVIEWS_VALIDATE_RESPONSES=false` turns off the response validation. The responses then go to the client without the buffer. Use it if a spec mistake gives `500` for valid responses.
-- `REVIEWS_VALIDATE_REQUESTS=false` turns off the validation of the parameters and the body values. The checks that the strict handler needs stay: the query names, the content type, the size, the JSON object, the unknown properties, and the integer literals.
+- `OLIVE_VALIDATE_RESPONSES=false` turns off the response validation. The responses then go to the client without the buffer. Use it if a spec mistake gives `500` for valid responses.
+- `OLIVE_VALIDATE_REQUESTS=false` turns off the validation of the parameters and the body values. The checks that the strict handler needs stay: the query names, the content type, the size, the JSON object, the unknown properties, and the integer literals.
 - without the request validation, invalid values can be saved. A response with such a value then gets `500`. Turn off the request validation only with the response validation. The server logs a warning at start.
 - the handlers keep the guards that stop a panic without the request validation. `limit` stays from 1 to 100. An `overall` filter of `NaN` gets `400`.
 - an unset variable keeps the default, which is on. The value is a Go boolean: `true`, `false`, `1`, `0`, `t`, `f`, and their upper-case forms. Another value, such as `off` or `yes`, stops the server at start.

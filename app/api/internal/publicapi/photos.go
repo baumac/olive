@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"time"
 
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/oapi-codegen/nullable"
 	"github.com/pocketbase/dbx"
 	"github.com/pocketbase/pocketbase/core"
@@ -28,7 +28,7 @@ const (
 
 // AddRestaurantReviewPhoto lets only the creator of the review add a photo. A review
 // has at most 5 photos.
-func (s *Server) AddRestaurantReviewPhoto(ctx context.Context, req reviewsapi.AddRestaurantReviewPhotoRequestObject) (reviewsapi.AddRestaurantReviewPhotoResponseObject, error) {
+func (s *Server) AddRestaurantReviewPhoto(ctx context.Context, req oliveapi.AddRestaurantReviewPhotoRequestObject) (oliveapi.AddRestaurantReviewPhotoResponseObject, error) {
 	saved, p, err := s.addPhoto(ctx, restaurantSubject, req.RestaurantId, req.ReviewId, req.ContentType, req.Body)
 	if err != nil {
 		return nil, err
@@ -36,28 +36,28 @@ func (s *Server) AddRestaurantReviewPhoto(ctx context.Context, req reviewsapi.Ad
 	if p != nil {
 		switch p.status() {
 		case http.StatusBadRequest:
-			return reviewsapi.AddRestaurantReviewPhoto400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: p.badRequest()}, nil
+			return oliveapi.AddRestaurantReviewPhoto400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: p.badRequest()}, nil
 		case http.StatusForbidden:
-			return reviewsapi.AddRestaurantReviewPhoto403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
+			return oliveapi.AddRestaurantReviewPhoto403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
 		case http.StatusNotFound:
-			return reviewsapi.AddRestaurantReviewPhoto404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.AddRestaurantReviewPhoto404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		case http.StatusConflict:
-			return reviewsapi.AddRestaurantReviewPhoto409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: p.conflict()}, nil
+			return oliveapi.AddRestaurantReviewPhoto409ApplicationProblemPlusJSONResponse{ConflictApplicationProblemPlusJSONResponse: p.conflict()}, nil
 		case http.StatusRequestEntityTooLarge:
-			return reviewsapi.AddRestaurantReviewPhoto413ApplicationProblemPlusJSONResponse{ContentTooLargeApplicationProblemPlusJSONResponse: p.contentTooLarge()}, nil
+			return oliveapi.AddRestaurantReviewPhoto413ApplicationProblemPlusJSONResponse{ContentTooLargeApplicationProblemPlusJSONResponse: p.contentTooLarge()}, nil
 		case http.StatusUnsupportedMediaType:
-			return reviewsapi.AddRestaurantReviewPhoto415ApplicationProblemPlusJSONResponse{UnsupportedMediaTypeApplicationProblemPlusJSONResponse: p.unsupportedMediaType()}, nil
+			return oliveapi.AddRestaurantReviewPhoto415ApplicationProblemPlusJSONResponse{UnsupportedMediaTypeApplicationProblemPlusJSONResponse: p.unsupportedMediaType()}, nil
 		case http.StatusUnprocessableEntity:
-			return reviewsapi.AddRestaurantReviewPhoto422ApplicationProblemPlusJSONResponse{InvalidImageApplicationProblemPlusJSONResponse: p.invalidImage()}, nil
+			return oliveapi.AddRestaurantReviewPhoto422ApplicationProblemPlusJSONResponse{InvalidImageApplicationProblemPlusJSONResponse: p.invalidImage()}, nil
 		case http.StatusTooManyRequests:
-			return reviewsapi.AddRestaurantReviewPhoto429ApplicationProblemPlusJSONResponse{TooManyRequestsApplicationProblemPlusJSONResponse: p.tooManyRequests()}, nil
+			return oliveapi.AddRestaurantReviewPhoto429ApplicationProblemPlusJSONResponse{TooManyRequestsApplicationProblemPlusJSONResponse: p.tooManyRequests()}, nil
 		}
 		return nil, p.unexpected()
 	}
 	location := restaurantSubject.photoPath(req.RestaurantId, req.ReviewId, saved.Id)
-	return reviewsapi.AddRestaurantReviewPhoto201JSONResponse{
+	return oliveapi.AddRestaurantReviewPhoto201JSONResponse{
 		Body:    toPhoto(restaurantSubject, saved, req.RestaurantId),
-		Headers: reviewsapi.AddRestaurantReviewPhoto201ResponseHeaders{Location: &location},
+		Headers: oliveapi.AddRestaurantReviewPhoto201ResponseHeaders{Location: &location},
 	}, nil
 }
 
@@ -87,7 +87,7 @@ func (s *Server) addPhoto(ctx context.Context, sub subject, parentID, reviewID, 
 			return nil, err
 		}
 		if n >= maxPhotosPerReview {
-			return conflictProblem(reviewsapi.ProblemCodePhotoLimit, "A review can have at most 5 photos."), nil
+			return conflictProblem(oliveapi.ProblemCodePhotoLimit, "A review can have at most 5 photos."), nil
 		}
 		return nil, nil
 	}
@@ -172,7 +172,7 @@ func (s *Server) readPhoto(ctx context.Context, body io.Reader, mediaType string
 }
 
 // UpdateRestaurantReviewPhoto changes only the alt text. The image never changes.
-func (s *Server) UpdateRestaurantReviewPhoto(ctx context.Context, req reviewsapi.UpdateRestaurantReviewPhotoRequestObject) (reviewsapi.UpdateRestaurantReviewPhotoResponseObject, error) {
+func (s *Server) UpdateRestaurantReviewPhoto(ctx context.Context, req oliveapi.UpdateRestaurantReviewPhotoRequestObject) (oliveapi.UpdateRestaurantReviewPhotoResponseObject, error) {
 	saved, p, err := s.updatePhoto(restaurantSubject, req.RestaurantId, req.ReviewId, req.PhotoId, stateFrom(ctx).user, req.Body)
 	if err != nil {
 		return nil, err
@@ -180,17 +180,17 @@ func (s *Server) UpdateRestaurantReviewPhoto(ctx context.Context, req reviewsapi
 	if p != nil {
 		switch p.status() {
 		case http.StatusNotFound:
-			return reviewsapi.UpdateRestaurantReviewPhoto404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.UpdateRestaurantReviewPhoto404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		case http.StatusForbidden:
-			return reviewsapi.UpdateRestaurantReviewPhoto403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
+			return oliveapi.UpdateRestaurantReviewPhoto403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
 		}
 		return nil, p.unexpected()
 	}
-	return reviewsapi.UpdateRestaurantReviewPhoto200JSONResponse(toPhoto(restaurantSubject, saved, req.RestaurantId)), nil
+	return oliveapi.UpdateRestaurantReviewPhoto200JSONResponse(toPhoto(restaurantSubject, saved, req.RestaurantId)), nil
 }
 
 // updatePhoto changes the alt text. The problem is a 403 or a 404.
-func (s *Server) updatePhoto(sub subject, parentID, reviewID, photoID string, user *core.Record, body *reviewsapi.PhotoPatch) (saved *core.Record, p *problem, err error) {
+func (s *Server) updatePhoto(sub subject, parentID, reviewID, photoID string, user *core.Record, body *oliveapi.PhotoPatch) (saved *core.Record, p *problem, err error) {
 	err = s.app.RunInTransaction(func(tx core.App) error {
 		review, photo, detail, err := s.findPhoto(tx, sub, parentID, reviewID, photoID)
 		if err != nil {
@@ -216,7 +216,7 @@ func (s *Server) updatePhoto(sub subject, parentID, reviewID, photoID string, us
 }
 
 // DeleteRestaurantReviewPhoto lets only the creator of the review delete a photo.
-func (s *Server) DeleteRestaurantReviewPhoto(ctx context.Context, req reviewsapi.DeleteRestaurantReviewPhotoRequestObject) (reviewsapi.DeleteRestaurantReviewPhotoResponseObject, error) {
+func (s *Server) DeleteRestaurantReviewPhoto(ctx context.Context, req oliveapi.DeleteRestaurantReviewPhotoRequestObject) (oliveapi.DeleteRestaurantReviewPhotoResponseObject, error) {
 	p, err := s.deletePhoto(restaurantSubject, req.RestaurantId, req.ReviewId, req.PhotoId, stateFrom(ctx).user)
 	if err != nil {
 		return nil, err
@@ -224,13 +224,13 @@ func (s *Server) DeleteRestaurantReviewPhoto(ctx context.Context, req reviewsapi
 	if p != nil {
 		switch p.status() {
 		case http.StatusNotFound:
-			return reviewsapi.DeleteRestaurantReviewPhoto404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.DeleteRestaurantReviewPhoto404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		case http.StatusForbidden:
-			return reviewsapi.DeleteRestaurantReviewPhoto403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
+			return oliveapi.DeleteRestaurantReviewPhoto403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
 		}
 		return nil, p.unexpected()
 	}
-	return reviewsapi.DeleteRestaurantReviewPhoto204Response{}, nil
+	return oliveapi.DeleteRestaurantReviewPhoto204Response{}, nil
 }
 
 // deletePhoto deletes the record. PocketBase deletes its files after the
@@ -255,20 +255,20 @@ func (s *Server) deletePhoto(sub subject, parentID, reviewID, photoID string, us
 }
 
 // GetRestaurantReviewPhotoFile sends the stored JPEG of the variant.
-func (s *Server) GetRestaurantReviewPhotoFile(ctx context.Context, req reviewsapi.GetRestaurantReviewPhotoFileRequestObject) (reviewsapi.GetRestaurantReviewPhotoFileResponseObject, error) {
+func (s *Server) GetRestaurantReviewPhotoFile(ctx context.Context, req oliveapi.GetRestaurantReviewPhotoFileRequestObject) (oliveapi.GetRestaurantReviewPhotoFileResponseObject, error) {
 	file, detail, err := s.photoFile(ctx, restaurantSubject, req.RestaurantId, req.ReviewId, req.PhotoId, req.Variant)
 	if err != nil {
 		return nil, err
 	}
 	if detail != "" {
-		return reviewsapi.GetRestaurantReviewPhotoFile404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(detail)}, nil
+		return oliveapi.GetRestaurantReviewPhotoFile404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(detail)}, nil
 	}
 	return file, nil
 }
 
 // photoFile gets the stored JPEG. The files are protected. /api/files does
 // not send them to clients. The detail is for a 404.
-func (s *Server) photoFile(ctx context.Context, sub subject, parentID, reviewID, photoID string, variant reviewsapi.PhotoVariant) (photoFileResponse, string, error) {
+func (s *Server) photoFile(ctx context.Context, sub subject, parentID, reviewID, photoID string, variant oliveapi.PhotoVariant) (photoFileResponse, string, error) {
 	_, photo, detail, err := s.findPhoto(s.app, sub, parentID, reviewID, photoID)
 	if err != nil || detail != "" {
 		return photoFileResponse{}, detail, err
@@ -355,8 +355,8 @@ func (s *Server) findPhoto(app core.App, sub subject, parentID, reviewID, photoI
 }
 
 // reviewPhotos gets the photos of all reviews in one query, like creators.
-func (s *Server) reviewPhotos(sub subject, reviews ...*core.Record) (map[string][]reviewsapi.Photo, error) {
-	out := map[string][]reviewsapi.Photo{}
+func (s *Server) reviewPhotos(sub subject, reviews ...*core.Record) (map[string][]oliveapi.Photo, error) {
+	out := map[string][]oliveapi.Photo{}
 	if len(reviews) == 0 {
 		return out, nil
 	}
@@ -378,7 +378,7 @@ func (s *Server) reviewPhotos(sub subject, reviews ...*core.Record) (map[string]
 	return out, nil
 }
 
-func toPhoto(sub subject, r *core.Record, parentID string) reviewsapi.Photo {
+func toPhoto(sub subject, r *core.Record, parentID string) oliveapi.Photo {
 	return photoOf(sub, photoRow{
 		ID: r.Id, Review: r.GetString("review"), Alt: r.GetString("alt"),
 		Width: r.GetInt("width"), Height: r.GetInt("height"), Created: r.GetDateTime("created"),
@@ -395,15 +395,15 @@ type photoRow struct {
 	Created types.DateTime `db:"created"`
 }
 
-func photoOf(sub subject, p photoRow, parentID string) reviewsapi.Photo {
-	return reviewsapi.Photo{
+func photoOf(sub subject, p photoRow, parentID string) oliveapi.Photo {
+	return oliveapi.Photo{
 		Id:     p.ID,
 		Alt:    nullableText(p.Alt),
 		Width:  p.Width,
 		Height: p.Height,
-		Urls: reviewsapi.PhotoUrls{
-			Full:  sub.photoFilePath(parentID, p.Review, p.ID, reviewsapi.Full),
-			Thumb: sub.photoFilePath(parentID, p.Review, p.ID, reviewsapi.Thumb),
+		Urls: oliveapi.PhotoUrls{
+			Full:  sub.photoFilePath(parentID, p.Review, p.ID, oliveapi.Full),
+			Thumb: sub.photoFilePath(parentID, p.Review, p.ID, oliveapi.Thumb),
 		},
 		Created: apiTimestamp(p.Created),
 	}
@@ -417,11 +417,11 @@ func nullableText(v string) nullable.Nullable[string] {
 }
 
 // PhotoFilePath returns the path of the GetRestaurantReviewPhotoFile operation.
-func PhotoFilePath(restaurantID, reviewID, photoID string, variant reviewsapi.PhotoVariant) string {
+func PhotoFilePath(restaurantID, reviewID, photoID string, variant oliveapi.PhotoVariant) string {
 	return restaurantSubject.photoFilePath(restaurantID, reviewID, photoID, variant)
 }
 
-func (sub subject) photoFilePath(parentID, reviewID, photoID string, variant reviewsapi.PhotoVariant) string {
+func (sub subject) photoFilePath(parentID, reviewID, photoID string, variant oliveapi.PhotoVariant) string {
 	return sub.photoPath(parentID, reviewID, photoID) + "/" + string(variant)
 }
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Restaurant } from '@reviews/sdk'
+import type { Restaurant } from '@olive/sdk'
 import { BanknoteIcon, ClockIcon, GlobeIcon, PhoneIcon } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { priceLevelLabel, telLink, websiteHost } from '@/lib/restaurantDetails'

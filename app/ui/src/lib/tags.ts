@@ -1,4 +1,4 @@
-import type { TagSummary } from '@reviews/sdk'
+import type { TagSummary } from '@olive/sdk'
 import type { TagSuggestion } from '@/components/ui/tag-input'
 import { tagsApi } from '@/lib/api'
 

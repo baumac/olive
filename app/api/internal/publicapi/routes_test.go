@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 )
 
 type patternRecorder struct {
@@ -27,8 +27,8 @@ func TestEveryOperationIsInTheSpec(t *testing.T) {
 		t.Fatal(err)
 	}
 	rec := &patternRecorder{ServeMux: http.NewServeMux()}
-	reviewsapi.HandlerWithOptions(reviewsapi.NewStrictHandler(&Server{}, nil),
-		reviewsapi.StdHTTPServerOptions{BaseURL: basePath, BaseRouter: rec})
+	oliveapi.HandlerWithOptions(oliveapi.NewStrictHandler(&Server{}, nil),
+		oliveapi.StdHTTPServerOptions{BaseURL: basePath, BaseRouter: rec})
 	if len(rec.patterns) != len(spec.operations) {
 		t.Errorf("%d generated operations, %d spec operations", len(rec.patterns), len(spec.operations))
 	}
