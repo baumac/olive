@@ -155,6 +155,7 @@ The zone of the site must be in the Cloudflare account. The tunnel needs no open
 1. In the Cloudflare dashboard, open Networks > Tunnels and make a tunnel of the type Cloudflared.
 2. Select Docker as the environment. Copy the token from the `docker run` command. The token is a secret.
 3. Add a public hostname: the host name of the site, the type `HTTP`, and the URL `app:8090`.
+4. Set the route path regex to `^(?:|[^/].*|/|/[^_].*|/_|/_[^/].*)$`so that all endpoints except the Pocketbase Dashboard at `/_/` are served through the tunnel
 
 Set these options of the zone:
 
