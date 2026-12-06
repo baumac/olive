@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Creator } from '@reviews/sdk'
+import type { Creator } from '@olive/sdk'
 
 defineProps<{ creator: Creator }>()
 </script>

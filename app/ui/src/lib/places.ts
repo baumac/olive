@@ -1,4 +1,4 @@
-import type { Location } from '@reviews/sdk'
+import type { Location } from '@olive/sdk'
 
 // The place search prefers places near this point. It is the center of
 // Barcelona.

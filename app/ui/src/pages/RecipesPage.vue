@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { RecipeSummary } from '@reviews/sdk'
+import type { RecipeSummary } from '@olive/sdk'
 import { ChefHatIcon, PlusIcon } from 'lucide-vue-next'
 import { computed, watch } from 'vue'
 import PagedList from '@/components/app/PagedList.vue'

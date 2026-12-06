@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 	validation "github.com/pocketbase/ozzo-validation/v4"
 	"github.com/pocketbase/pocketbase/core"
@@ -18,7 +18,7 @@ import (
 
 // SignUp gives the same response for a new and a used email address. An
 // email tells the person the difference. See decision 00003.
-func (s *Server) SignUp(_ context.Context, req reviewsapi.SignUpRequestObject) (reviewsapi.SignUpResponseObject, error) {
+func (s *Server) SignUp(_ context.Context, req oliveapi.SignUpRequestObject) (oliveapi.SignUpResponseObject, error) {
 	b := req.Body
 	users, err := s.app.FindCachedCollectionByNameOrId("users")
 	if err != nil {
@@ -34,7 +34,7 @@ func (s *Server) SignUp(_ context.Context, req reviewsapi.SignUpRequestObject) (
 	// The user changes only together with a new link. A person who does not
 	// own the address then cannot make the last link invalid without end.
 	if existing != nil && !confirmed && s.post.atLimit(kindConfirmation, existing.Email()) {
-		return reviewsapi.SignUp202Response{}, nil
+		return oliveapi.SignUp202Response{}, nil
 	}
 	// A second sign up replaces a user without confirmation. A person who
 	// does not own the address then cannot set its password.
@@ -52,10 +52,10 @@ func (s *Server) SignUp(_ context.Context, req reviewsapi.SignUpRequestObject) (
 			delete(invalid, core.FieldNameEmail)
 		}
 		if len(invalid) > 0 {
-			return reviewsapi.SignUp422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: unprocessable(fromPocketBase(invalid))}, nil
+			return oliveapi.SignUp422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: unprocessable(fromPocketBase(invalid))}, nil
 		}
 		s.post.sendAccountExists(existing)
-		return reviewsapi.SignUp202Response{}, nil
+		return oliveapi.SignUp202Response{}, nil
 	}
 	if err := s.app.Save(user); err != nil {
 		invalid := validationErrors(err)
@@ -64,32 +64,32 @@ func (s *Server) SignUp(_ context.Context, req reviewsapi.SignUpRequestObject) (
 		}
 		// Two sign ups at the same time can both find no user.
 		if isNotUnique(invalid, core.FieldNameEmail) {
-			return reviewsapi.SignUp202Response{}, nil
+			return oliveapi.SignUp202Response{}, nil
 		}
-		return reviewsapi.SignUp422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: unprocessable(fromPocketBase(invalid))}, nil
+		return oliveapi.SignUp422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: unprocessable(fromPocketBase(invalid))}, nil
 	}
 	if err := s.post.sendConfirmation(user); err != nil {
 		return nil, err
 	}
-	return reviewsapi.SignUp202Response{}, nil
+	return oliveapi.SignUp202Response{}, nil
 }
 
 // ConfirmEmail checks the password and signs the user of a confirmation
 // token in. A sign up of another person can set that password. See decision
 // 00003.
-func (s *Server) ConfirmEmail(ctx context.Context, req reviewsapi.ConfirmEmailRequestObject) (reviewsapi.ConfirmEmailResponseObject, error) {
+func (s *Server) ConfirmEmail(ctx context.Context, req oliveapi.ConfirmEmailRequestObject) (oliveapi.ConfirmEmailResponseObject, error) {
 	user := s.userOfEmailToken(req.Body.Token, core.TokenTypeVerification)
 	if user == nil {
-		return reviewsapi.ConfirmEmail422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: invalidEmailToken()}, nil
+		return oliveapi.ConfirmEmail422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: invalidEmailToken()}, nil
 	}
 	// Only a request with a valid token adds to this key. A person without
 	// the link then cannot block the confirmation.
 	wait, wrong := s.checkPassword("confirm:"+user.Id, user, req.Body.Password, "password")
 	if wait > 0 {
-		return reviewsapi.ConfirmEmail429ApplicationProblemPlusJSONResponse{TooManyRequestsApplicationProblemPlusJSONResponse: tooManyPasswords(wait)}, nil
+		return oliveapi.ConfirmEmail429ApplicationProblemPlusJSONResponse{TooManyRequestsApplicationProblemPlusJSONResponse: tooManyPasswords(wait)}, nil
 	}
 	if wrong != nil {
-		return reviewsapi.ConfirmEmail422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: *wrong}, nil
+		return oliveapi.ConfirmEmail422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: *wrong}, nil
 	}
 	// A new token key makes the token of the link invalid.
 	user.RefreshTokenKey()
@@ -100,7 +100,7 @@ func (s *Server) ConfirmEmail(ctx context.Context, req reviewsapi.ConfirmEmailRe
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.ConfirmEmail200JSONResponse{Body: auth, Headers: reviewsapi.ConfirmEmail200ResponseHeaders{SetCookie: cookie}}, nil
+	return oliveapi.ConfirmEmail200JSONResponse{Body: auth, Headers: oliveapi.ConfirmEmail200ResponseHeaders{SetCookie: cookie}}, nil
 }
 
 // confirm saves user as confirmed. The superusers get an email about a new
@@ -134,17 +134,17 @@ func (s *Server) userOfEmailToken(token, tokenType string) *core.Record {
 	return user
 }
 
-func invalidEmailToken() reviewsapi.UnprocessableContentApplicationProblemPlusJSONResponse {
+func invalidEmailToken() oliveapi.UnprocessableContentApplicationProblemPlusJSONResponse {
 	var errs fieldErrors
 	errs.add("token", "is not valid or is expired")
 	return unprocessable(errs)
 }
 
 // RequestPasswordReset gives the same response for all email addresses.
-func (s *Server) RequestPasswordReset(_ context.Context, req reviewsapi.RequestPasswordResetRequestObject) (reviewsapi.RequestPasswordResetResponseObject, error) {
+func (s *Server) RequestPasswordReset(_ context.Context, req oliveapi.RequestPasswordResetRequestObject) (oliveapi.RequestPasswordResetResponseObject, error) {
 	user, err := s.app.FindAuthRecordByEmail("users", string(req.Body.Email))
 	if errors.Is(err, sql.ErrNoRows) {
-		return reviewsapi.RequestPasswordReset202Response{}, nil
+		return oliveapi.RequestPasswordReset202Response{}, nil
 	}
 	if err != nil {
 		return nil, err
@@ -152,15 +152,15 @@ func (s *Server) RequestPasswordReset(_ context.Context, req reviewsapi.RequestP
 	if err := s.post.sendPasswordReset(user); err != nil {
 		return nil, err
 	}
-	return reviewsapi.RequestPasswordReset202Response{}, nil
+	return oliveapi.RequestPasswordReset202Response{}, nil
 }
 
 // ResetPassword also confirms the email address. The token came from an
 // email to this address.
-func (s *Server) ResetPassword(_ context.Context, req reviewsapi.ResetPasswordRequestObject) (reviewsapi.ResetPasswordResponseObject, error) {
+func (s *Server) ResetPassword(_ context.Context, req oliveapi.ResetPasswordRequestObject) (oliveapi.ResetPasswordResponseObject, error) {
 	user := s.userOfEmailToken(req.Body.Token, core.TokenTypePasswordReset)
 	if user == nil {
-		return reviewsapi.ResetPassword422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: invalidEmailToken()}, nil
+		return oliveapi.ResetPassword422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: invalidEmailToken()}, nil
 	}
 	// SetPassword changes the token key. The reset token and all auth
 	// tokens of the user then stop being valid.
@@ -170,20 +170,20 @@ func (s *Server) ResetPassword(_ context.Context, req reviewsapi.ResetPasswordRe
 		if invalid == nil {
 			return nil, err
 		}
-		return reviewsapi.ResetPassword422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: unprocessable(fromPocketBase(invalid))}, nil
+		return oliveapi.ResetPassword422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: unprocessable(fromPocketBase(invalid))}, nil
 	}
 	// The wrong passwords from before the reset do not block the new one.
 	s.signInFailures.forget(passwordLimitKey(user.Email()))
-	return reviewsapi.ResetPassword204Response{}, nil
+	return oliveapi.ResetPassword204Response{}, nil
 }
 
 // GetCurrentUser returns the user of the token.
-func (s *Server) GetCurrentUser(ctx context.Context, _ reviewsapi.GetCurrentUserRequestObject) (reviewsapi.GetCurrentUserResponseObject, error) {
-	return reviewsapi.GetCurrentUser200JSONResponse(apiUser(stateFrom(ctx).user)), nil
+func (s *Server) GetCurrentUser(ctx context.Context, _ oliveapi.GetCurrentUserRequestObject) (oliveapi.GetCurrentUserResponseObject, error) {
+	return oliveapi.GetCurrentUser200JSONResponse(apiUser(stateFrom(ctx).user)), nil
 }
 
 // UpdateUser changes the name of the user of the token.
-func (s *Server) UpdateUser(ctx context.Context, req reviewsapi.UpdateUserRequestObject) (reviewsapi.UpdateUserResponseObject, error) {
+func (s *Server) UpdateUser(ctx context.Context, req oliveapi.UpdateUserRequestObject) (oliveapi.UpdateUserResponseObject, error) {
 	user := stateFrom(ctx).user
 	if req.Body.Name != nil {
 		user.Set("name", *req.Body.Name)
@@ -192,22 +192,22 @@ func (s *Server) UpdateUser(ctx context.Context, req reviewsapi.UpdateUserReques
 			if invalid == nil {
 				return nil, err
 			}
-			return reviewsapi.UpdateUser422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: unprocessable(fromPocketBase(invalid))}, nil
+			return oliveapi.UpdateUser422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: unprocessable(fromPocketBase(invalid))}, nil
 		}
 	}
-	return reviewsapi.UpdateUser200JSONResponse(apiUser(user)), nil
+	return oliveapi.UpdateUser200JSONResponse(apiUser(user)), nil
 }
 
 // ChangePassword makes all tokens of the user invalid and returns a new one.
-func (s *Server) ChangePassword(ctx context.Context, req reviewsapi.ChangePasswordRequestObject) (reviewsapi.ChangePasswordResponseObject, error) {
+func (s *Server) ChangePassword(ctx context.Context, req oliveapi.ChangePasswordRequestObject) (oliveapi.ChangePasswordResponseObject, error) {
 	st := stateFrom(ctx)
 	user := st.user
 	wait, wrong := s.checkPassword(passwordLimitKey(user.Email()), user, req.Body.CurrentPassword, "current_password")
 	if wait > 0 {
-		return reviewsapi.ChangePassword429ApplicationProblemPlusJSONResponse{TooManyRequestsApplicationProblemPlusJSONResponse: tooManyPasswords(wait)}, nil
+		return oliveapi.ChangePassword429ApplicationProblemPlusJSONResponse{TooManyRequestsApplicationProblemPlusJSONResponse: tooManyPasswords(wait)}, nil
 	}
 	if wrong != nil {
-		return reviewsapi.ChangePassword422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: *wrong}, nil
+		return oliveapi.ChangePassword422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: *wrong}, nil
 	}
 	user.SetPassword(req.Body.Password)
 	if err := s.app.Save(user); err != nil {
@@ -215,30 +215,30 @@ func (s *Server) ChangePassword(ctx context.Context, req reviewsapi.ChangePasswo
 		if invalid == nil {
 			return nil, err
 		}
-		return reviewsapi.ChangePassword422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: unprocessable(fromPocketBase(invalid))}, nil
+		return oliveapi.ChangePassword422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: unprocessable(fromPocketBase(invalid))}, nil
 	}
 	auth, cookie, err := s.issueToken(st, user, req.Params.Cookie)
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.ChangePassword200JSONResponse{Body: auth, Headers: reviewsapi.ChangePassword200ResponseHeaders{SetCookie: cookie}}, nil
+	return oliveapi.ChangePassword200JSONResponse{Body: auth, Headers: oliveapi.ChangePassword200ResponseHeaders{SetCookie: cookie}}, nil
 }
 
 // DeleteUser deletes the user of the token. The relations of the
 // collections delete the reviews, the photos, and the lists of the user.
-func (s *Server) DeleteUser(ctx context.Context, req reviewsapi.DeleteUserRequestObject) (reviewsapi.DeleteUserResponseObject, error) {
+func (s *Server) DeleteUser(ctx context.Context, req oliveapi.DeleteUserRequestObject) (oliveapi.DeleteUserResponseObject, error) {
 	st := stateFrom(ctx)
 	wait, wrong := s.checkPassword(passwordLimitKey(st.user.Email()), st.user, req.Body.Password, "password")
 	if wait > 0 {
-		return reviewsapi.DeleteUser429ApplicationProblemPlusJSONResponse{TooManyRequestsApplicationProblemPlusJSONResponse: tooManyPasswords(wait)}, nil
+		return oliveapi.DeleteUser429ApplicationProblemPlusJSONResponse{TooManyRequestsApplicationProblemPlusJSONResponse: tooManyPasswords(wait)}, nil
 	}
 	if wrong != nil {
-		return reviewsapi.DeleteUser422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: *wrong}, nil
+		return oliveapi.DeleteUser422ApplicationProblemPlusJSONResponse{UnprocessableContentApplicationProblemPlusJSONResponse: *wrong}, nil
 	}
 	if err := s.app.Delete(st.user); err != nil {
 		return nil, err
 	}
-	var res reviewsapi.DeleteUser204Response
+	var res oliveapi.DeleteUser204Response
 	if st.fromCookie {
 		deleted := s.deleteSessionCookie(st.request)
 		res.Headers.SetCookie = &deleted
@@ -255,7 +255,7 @@ func passwordLimitKey(email string) string {
 // checkPassword counts a wrong password for key. A stolen token then cannot
 // try many passwords. It returns the wait time of a key at the limit, or the
 // 422 of a wrong password for property.
-func (s *Server) checkPassword(key string, user *core.Record, password, property string) (time.Duration, *reviewsapi.UnprocessableContentApplicationProblemPlusJSONResponse) {
+func (s *Server) checkPassword(key string, user *core.Record, password, property string) (time.Duration, *oliveapi.UnprocessableContentApplicationProblemPlusJSONResponse) {
 	wait, window := s.signInFailures.allow(key)
 	if wait > 0 {
 		return wait, nil
@@ -270,9 +270,9 @@ func (s *Server) checkPassword(key string, user *core.Record, password, property
 	return 0, nil
 }
 
-func tooManyPasswords(wait time.Duration) reviewsapi.TooManyRequestsApplicationProblemPlusJSONResponse {
+func tooManyPasswords(wait time.Duration) oliveapi.TooManyRequestsApplicationProblemPlusJSONResponse {
 	res := tooManyRequests(wait, "Too many wrong passwords. Try again later.")
-	code := reviewsapi.ProblemCodeWrongPasswordLimit
+	code := oliveapi.ProblemCodeWrongPasswordLimit
 	res.Body.Code = &code
 	return res
 }
@@ -280,11 +280,11 @@ func tooManyPasswords(wait time.Duration) reviewsapi.TooManyRequestsApplicationP
 // SignIn gives the same responses for an unknown email and for a wrong
 // password. It checks a password hash and counts the wrong password for both.
 // An email at the wrong password limit gets 429 before the user lookup.
-func (s *Server) SignIn(ctx context.Context, req reviewsapi.SignInRequestObject) (reviewsapi.SignInResponseObject, error) {
+func (s *Server) SignIn(ctx context.Context, req oliveapi.SignInRequestObject) (oliveapi.SignInResponseObject, error) {
 	key := passwordLimitKey(string(req.Body.Email))
 	wait, window := s.signInFailures.allow(key)
 	if wait > 0 {
-		return reviewsapi.SignIn429ApplicationProblemPlusJSONResponse{TooManyRequestsApplicationProblemPlusJSONResponse: tooManyPasswords(wait)}, nil
+		return oliveapi.SignIn429ApplicationProblemPlusJSONResponse{TooManyRequestsApplicationProblemPlusJSONResponse: tooManyPasswords(wait)}, nil
 	}
 	user, err := s.app.FindAuthRecordByEmail("users", string(req.Body.Email))
 	if errors.Is(err, sql.ErrNoRows) {
@@ -305,21 +305,21 @@ func (s *Server) SignIn(ctx context.Context, req reviewsapi.SignInRequestObject)
 			return nil, err
 		}
 		p := newProblem(http.StatusForbidden, "The email address is not confirmed. Use the link in the confirmation email.")
-		code := reviewsapi.ProblemCodeEmailNotConfirmed
+		code := oliveapi.ProblemCodeEmailNotConfirmed
 		p.Code = &code
-		return reviewsapi.SignIn403ApplicationProblemPlusJSONResponse{EmailNotConfirmedApplicationProblemPlusJSONResponse: reviewsapi.EmailNotConfirmedApplicationProblemPlusJSONResponse(p)}, nil
+		return oliveapi.SignIn403ApplicationProblemPlusJSONResponse{EmailNotConfirmedApplicationProblemPlusJSONResponse: oliveapi.EmailNotConfirmedApplicationProblemPlusJSONResponse(p)}, nil
 	}
 
 	auth, cookie, err := s.issueToken(stateFrom(ctx), user, req.Params.Cookie)
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.SignIn200JSONResponse{Body: auth, Headers: reviewsapi.SignIn200ResponseHeaders{SetCookie: cookie}}, nil
+	return oliveapi.SignIn200JSONResponse{Body: auth, Headers: oliveapi.SignIn200ResponseHeaders{SetCookie: cookie}}, nil
 }
 
 // SignOut changes the token key of the user. PocketBase signs each auth
 // token with this key. All tokens of the user then stop being valid.
-func (s *Server) SignOut(ctx context.Context, _ reviewsapi.SignOutRequestObject) (reviewsapi.SignOutResponseObject, error) {
+func (s *Server) SignOut(ctx context.Context, _ oliveapi.SignOutRequestObject) (oliveapi.SignOutResponseObject, error) {
 	st := stateFrom(ctx)
 	user := st.user
 	user.RefreshTokenKey()
@@ -327,7 +327,7 @@ func (s *Server) SignOut(ctx context.Context, _ reviewsapi.SignOutRequestObject)
 	if err := s.app.SaveNoValidate(user); err != nil {
 		return nil, err
 	}
-	var res reviewsapi.SignOut204Response
+	var res oliveapi.SignOut204Response
 	if st.fromCookie {
 		deleted := s.deleteSessionCookie(st.request)
 		res.Headers.SetCookie = &deleted
@@ -336,19 +336,19 @@ func (s *Server) SignOut(ctx context.Context, _ reviewsapi.SignOutRequestObject)
 }
 
 // RefreshToken returns a new token for the user of the bearer token.
-func (s *Server) RefreshToken(ctx context.Context, req reviewsapi.RefreshTokenRequestObject) (reviewsapi.RefreshTokenResponseObject, error) {
+func (s *Server) RefreshToken(ctx context.Context, req oliveapi.RefreshTokenRequestObject) (oliveapi.RefreshTokenResponseObject, error) {
 	st := stateFrom(ctx)
 	// A superuser can make a token that cannot be refreshed, for example to
 	// act as a user.
 	claims, err := security.ParseUnverifiedJWT(st.token)
 	if err != nil || claims[core.TokenClaimRefreshable] != true {
-		headers := reviewsapi.UnauthorizedResponseHeaders{WWWAuthenticate: `Bearer error="invalid_token"`}
+		headers := oliveapi.UnauthorizedResponseHeaders{WWWAuthenticate: `Bearer error="invalid_token"`}
 		if st.fromCookie {
 			deleted := s.deleteSessionCookie(st.request)
 			headers.SetCookie = &deleted
 		}
-		return reviewsapi.RefreshToken401ApplicationProblemPlusJSONResponse{
-			UnauthorizedApplicationProblemPlusJSONResponse: reviewsapi.UnauthorizedApplicationProblemPlusJSONResponse{
+		return oliveapi.RefreshToken401ApplicationProblemPlusJSONResponse{
+			UnauthorizedApplicationProblemPlusJSONResponse: oliveapi.UnauthorizedApplicationProblemPlusJSONResponse{
 				Body:    newProblem(http.StatusUnauthorized, "The bearer token cannot be refreshed."),
 				Headers: headers,
 			},
@@ -359,21 +359,21 @@ func (s *Server) RefreshToken(ctx context.Context, req reviewsapi.RefreshTokenRe
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.RefreshToken200JSONResponse{Body: auth, Headers: reviewsapi.RefreshToken200ResponseHeaders{SetCookie: cookie}}, nil
+	return oliveapi.RefreshToken200JSONResponse{Body: auth, Headers: oliveapi.RefreshToken200ResponseHeaders{SetCookie: cookie}}, nil
 }
 
-func invalidCredentials() reviewsapi.SignIn401ApplicationProblemPlusJSONResponse {
-	return reviewsapi.SignIn401ApplicationProblemPlusJSONResponse{
-		InvalidCredentialsApplicationProblemPlusJSONResponse: reviewsapi.InvalidCredentialsApplicationProblemPlusJSONResponse{
+func invalidCredentials() oliveapi.SignIn401ApplicationProblemPlusJSONResponse {
+	return oliveapi.SignIn401ApplicationProblemPlusJSONResponse{
+		InvalidCredentialsApplicationProblemPlusJSONResponse: oliveapi.InvalidCredentialsApplicationProblemPlusJSONResponse{
 			Body:    newProblem(http.StatusUnauthorized, "The email or password is not correct."),
-			Headers: reviewsapi.InvalidCredentialsResponseHeaders{WWWAuthenticate: "Bearer"},
+			Headers: oliveapi.InvalidCredentialsResponseHeaders{WWWAuthenticate: "Bearer"},
 		},
 	}
 }
 
 // issueToken makes a token for user. With the cookie, the token is in the
 // returned Set-Cookie value and not in the body.
-func (s *Server) issueToken(st *state, user *core.Record, cookieParam *bool) (reviewsapi.AuthToken, *string, error) {
+func (s *Server) issueToken(st *state, user *core.Record, cookieParam *bool) (oliveapi.AuthToken, *string, error) {
 	auth, expires, err := newAuthToken(user)
 	if err != nil || !wantsCookie(st, cookieParam) {
 		return auth, nil, err
@@ -383,28 +383,28 @@ func (s *Server) issueToken(st *state, user *core.Record, cookieParam *bool) (re
 	return auth, &cookie, nil
 }
 
-func newAuthToken(user *core.Record) (reviewsapi.AuthToken, time.Time, error) {
+func newAuthToken(user *core.Record) (oliveapi.AuthToken, time.Time, error) {
 	token, err := user.NewAuthToken()
 	if err != nil {
-		return reviewsapi.AuthToken{}, time.Time{}, err
+		return oliveapi.AuthToken{}, time.Time{}, err
 	}
 	claims, err := security.ParseUnverifiedJWT(token)
 	if err != nil {
-		return reviewsapi.AuthToken{}, time.Time{}, err
+		return oliveapi.AuthToken{}, time.Time{}, err
 	}
 	exp, err := claims.GetExpirationTime()
 	if err != nil || exp == nil {
-		return reviewsapi.AuthToken{}, time.Time{}, errors.New("the auth token has no exp claim")
+		return oliveapi.AuthToken{}, time.Time{}, errors.New("the auth token has no exp claim")
 	}
-	return reviewsapi.AuthToken{
+	return oliveapi.AuthToken{
 		Token:   &token,
 		Expires: exp.UTC().Format(timestampLayout),
 		User:    apiUser(user),
 	}, exp.Time, nil
 }
 
-func apiUser(user *core.Record) reviewsapi.User {
-	return reviewsapi.User{
+func apiUser(user *core.Record) oliveapi.User {
+	return oliveapi.User{
 		Id:       user.Id,
 		Email:    openapi_types.Email(user.Email()),
 		Name:     user.GetString("name"),

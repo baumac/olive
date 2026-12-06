@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 )
 
 func TestPantryItemQueriesUseIndexes(t *testing.T) {
@@ -21,7 +21,7 @@ func TestPantryItemQueriesUseIndexes(t *testing.T) {
 		{"pantry items -overall", "pantry_items", "-overall", pantryItemSorts, func(w *where) { w.joinOverall(pantryItemSubject) }, "idx_pantry_item_overall_desc"},
 		{"pantry items by name", "pantry_items", "name", pantryItemSorts, nil, "idx_pantry_items_name"},
 		{"pantry items of a category", "pantry_items", "-created", pantryItemSorts,
-			func(w *where) { w.categoryFilters(new(reviewsapi.Wine), nil) }, "idx_pantry_items_category_created (category=?)"},
+			func(w *where) { w.categoryFilters(new(oliveapi.Wine), nil) }, "idx_pantry_items_category_created (category=?)"},
 		{"pantry items of a creator", "pantry_items", "-created", pantryItemSorts,
 			func(w *where) { w.idFilters("pantry_items", "creator", new("u5n1c8r3t6y0b2e"), nil) }, "idx_pantry_items_creator_created"},
 		{"pantry items with a tag", "pantry_items", "-created", pantryItemSorts,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { User } from '@reviews/sdk'
+import type { User } from '@olive/sdk'
 import { BookOpenIcon, LogOutIcon, UserIcon } from 'lucide-vue-next'
 import { initials } from '@/lib/format'
 import { InitialsAvatar } from '@/components/ui/avatar'

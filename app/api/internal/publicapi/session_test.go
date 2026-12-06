@@ -12,7 +12,7 @@ const anaCredentials = `{"email":"ana@example.com","password":"correct-horse-bat
 func sessionCookieOf(t *testing.T, res response) *http.Cookie {
 	t.Helper()
 	for _, c := range (&http.Response{Header: res.header}).Cookies() {
-		if c.Name == "reviews_session" {
+		if c.Name == "olive_session" {
 			return c
 		}
 	}
@@ -37,7 +37,7 @@ func cookieToken(t *testing.T, res response) string {
 }
 
 func withCookie(token string, header map[string]string) map[string]string {
-	h := map[string]string{"Cookie": "reviews_session=" + token, "Sec-Fetch-Site": "same-origin"}
+	h := map[string]string{"Cookie": "olive_session=" + token, "Sec-Fetch-Site": "same-origin"}
 	for k, v := range header {
 		h[k] = v
 	}
@@ -169,7 +169,7 @@ func TestSessionCookieSecure(t *testing.T) {
 		secure        bool
 	}{
 		{"https://example.com", "", true},
-		{"https://reviews.example.com", "", false},
+		{"https://olive.example.com", "", false},
 		{"http://example.com", "", false},
 		{"", "", false},
 		{"https://example.com", "http", false},

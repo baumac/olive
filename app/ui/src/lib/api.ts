@@ -1,4 +1,4 @@
-import type { Middleware, Problem } from '@reviews/sdk'
+import type { Middleware, Problem } from '@olive/sdk'
 import {
   Configuration,
   FetchError,
@@ -11,7 +11,7 @@ import {
   ReviewersApi,
   TagsApi,
   UsersApi,
-} from '@reviews/sdk'
+} from '@olive/sdk'
 import { clearSession, markNotApproved, signedIn } from './session'
 
 type SessionEndedHandler = () => void

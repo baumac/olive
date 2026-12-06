@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PantryItemRating, RecipeRating, RestaurantRating } from '@reviews/sdk'
+import type { PantryItemRating, RecipeRating, RestaurantRating } from '@olive/sdk'
 import { computed } from 'vue'
 import { RatingDisplay } from '@/components/ui/rating-display'
 import { type AnyReview, type ReviewKind, kinds, scoreOf } from '@/lib/reviewKinds'

@@ -17,8 +17,8 @@ import type {
   RestaurantReview,
   RestaurantReviewCreate,
   SavedList,
-} from '@reviews/sdk'
-import { Configuration, ListsApi, PantryApi, RecipesApi, ResponseError, RestaurantsApi, UsersApi } from '@reviews/sdk'
+} from '@olive/sdk'
+import { Configuration, ListsApi, PantryApi, RecipesApi, ResponseError, RestaurantsApi, UsersApi } from '@olive/sdk'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -57,7 +57,7 @@ export interface TestUser {
 // TestApi makes test data through the Public API. Each test makes its own
 // users. Tests then can run in parallel.
 // superuserTokenEnv has the superuser token of the app of global-setup.ts.
-export const superuserTokenEnv = 'REVIEWS_E2E_SUPERUSER_TOKEN'
+export const superuserTokenEnv = 'OLIVE_E2E_SUPERUSER_TOKEN'
 
 export class TestApi {
   constructor(

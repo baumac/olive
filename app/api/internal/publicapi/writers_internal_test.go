@@ -8,7 +8,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/pocketbase/pocketbase/core"
 )
 
@@ -137,7 +137,7 @@ func TestClientIPWithoutPocketBase(t *testing.T) {
 func TestParamErrorDetail(t *testing.T) {
 	t.Parallel()
 	for err, want := range map[error]string{
-		&reviewsapi.TooManyValuesForParamError{ParamName: "limit"}: "The query parameter limit can occur only one time.",
+		&oliveapi.TooManyValuesForParamError{ParamName: "limit"}: "The query parameter limit can occur only one time.",
 		errors.New("other"): "The request has a parameter that is not valid.",
 	} {
 		if got := paramErrorDetail(err); got != want {

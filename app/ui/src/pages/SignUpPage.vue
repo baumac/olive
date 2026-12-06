@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { SignUpError } from '@/components/ui/sign-up-form'
-import type { UserCreate } from '@reviews/sdk'
+import type { UserCreate } from '@olive/sdk'
 import { MailIcon } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'

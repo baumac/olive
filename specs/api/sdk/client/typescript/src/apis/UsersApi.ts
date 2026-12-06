@@ -1,8 +1,8 @@
 /* tslint:disable */
 /* eslint-disable */
 /**
- * Reviews Public API
- * The Public API lets users sign up, sign in, and review restaurants, recipes, and pantry items.  Sign up and sign in do not require authentication. Sign up sends an email with a confirmation link. `confirmEmail` and sign in return an auth token. Browsers can keep the token in the `reviews_session` cookie instead. See the `cookie` parameter. Read operations do not require authentication. The version lists of restaurants, recipes, and pantry items are the exception. Create, update, and delete operations of restaurants, recipes, pantry items, and reviews require an auth token. The place search also requires an auth token. A request with an invalid token gets `401 Unauthorized`, also on read operations.  Timestamps are RFC 3339 in UTC with millisecond precision, for example `2024-11-04T01:26:55.002Z`.  Request bodies with unknown or read-only properties get `400 Bad Request`. Property values that break a schema rule get `422 Unprocessable Content`. Each `403 Forbidden` and each `409 Conflict` has a `code` that tells the reason.  The `/v1` of the path is the name of the API. It does not change with the version of this document. The first number of the version changes when a change can break a client.  - Version 1.0.0 is the first release. 
+ * Olive Public API
+ * The Public API lets users sign up, sign in, and review restaurants, recipes, and pantry items.  Sign up and sign in do not require authentication. Sign up sends an email with a confirmation link. `confirmEmail` and sign in return an auth token. Browsers can keep the token in the `olive_session` cookie instead. See the `cookie` parameter. Read operations do not require authentication. The version lists of restaurants, recipes, and pantry items are the exception. Create, update, and delete operations of restaurants, recipes, pantry items, and reviews require an auth token. The place search also requires an auth token. A request with an invalid token gets `401 Unauthorized`, also on read operations.  Timestamps are RFC 3339 in UTC with millisecond precision, for example `2024-11-04T01:26:55.002Z`.  Request bodies with unknown or read-only properties get `400 Bad Request`. Property values that break a schema rule get `422 Unprocessable Content`. Each `403 Forbidden` and each `409 Conflict` has a `code` that tells the reason.  The `/v1` of the path is the name of the API. It does not change with the version of this document. The first number of the version changes when a change can break a client.  - Version 1.0.0 is the first release. 
  *
  * The version of the OpenAPI document: 1.0.0
  * 
@@ -75,7 +75,7 @@ export interface ChangePasswordRequest {
      */
     passwordChange: PasswordChange;
     /**
-     * `true` puts the auth token in the `reviews_session` cookie. The response body then has no `token`.
+     * `true` puts the auth token in the `olive_session` cookie. The response body then has no `token`.
      * The API ignores this parameter on a cross-origin `POST` or `PUT` request from a browser.
      * 
      */
@@ -88,7 +88,7 @@ export interface ConfirmEmailRequest {
      */
     emailConfirmation: EmailConfirmation;
     /**
-     * `true` puts the auth token in the `reviews_session` cookie. The response body then has no `token`.
+     * `true` puts the auth token in the `olive_session` cookie. The response body then has no `token`.
      * The API ignores this parameter on a cross-origin `POST` or `PUT` request from a browser.
      * 
      */
@@ -104,7 +104,7 @@ export interface DeleteUserRequest {
 
 export interface RefreshTokenRequest {
     /**
-     * `true` puts the auth token in the `reviews_session` cookie. The response body then has no `token`.
+     * `true` puts the auth token in the `olive_session` cookie. The response body then has no `token`.
      * The API ignores this parameter on a cross-origin `POST` or `PUT` request from a browser.
      * 
      */
@@ -131,7 +131,7 @@ export interface SignInRequest {
      */
     credentials: Credentials;
     /**
-     * `true` puts the auth token in the `reviews_session` cookie. The response body then has no `token`.
+     * `true` puts the auth token in the `olive_session` cookie. The response body then has no `token`.
      * The API ignores this parameter on a cross-origin `POST` or `PUT` request from a browser.
      * 
      */
@@ -162,7 +162,7 @@ export interface UsersApiInterface {
     /**
      * Creates request options for changePassword without sending the request
      * @param {PasswordChange} passwordChange The current password and the new password.
-     * @param {boolean} [cookie] &#x60;true&#x60; puts the auth token in the &#x60;reviews_session&#x60; cookie. The response body then has no &#x60;token&#x60;. The API ignores this parameter on a cross-origin &#x60;POST&#x60; or &#x60;PUT&#x60; request from a browser. 
+     * @param {boolean} [cookie] &#x60;true&#x60; puts the auth token in the &#x60;olive_session&#x60; cookie. The response body then has no &#x60;token&#x60;. The API ignores this parameter on a cross-origin &#x60;POST&#x60; or &#x60;PUT&#x60; request from a browser. 
      * @throws {RequiredError}
      * @memberof UsersApiInterface
      */
@@ -172,7 +172,7 @@ export interface UsersApiInterface {
      * Changes the password of the user of the auth token. All auth tokens of the user become invalid, also on other devices. The response has a new auth token. A wrong `current_password` causes `422`. It counts for the wrong password limit of sign in. 
      * @summary Change the password of the user
      * @param {PasswordChange} passwordChange The current password and the new password.
-     * @param {boolean} [cookie] &#x60;true&#x60; puts the auth token in the &#x60;reviews_session&#x60; cookie. The response body then has no &#x60;token&#x60;. The API ignores this parameter on a cross-origin &#x60;POST&#x60; or &#x60;PUT&#x60; request from a browser. 
+     * @param {boolean} [cookie] &#x60;true&#x60; puts the auth token in the &#x60;olive_session&#x60; cookie. The response body then has no &#x60;token&#x60;. The API ignores this parameter on a cross-origin &#x60;POST&#x60; or &#x60;PUT&#x60; request from a browser. 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof UsersApiInterface
@@ -188,17 +188,17 @@ export interface UsersApiInterface {
     /**
      * Creates request options for confirmEmail without sending the request
      * @param {EmailConfirmation} emailConfirmation The token of the confirmation link and the password of the user.
-     * @param {boolean} [cookie] &#x60;true&#x60; puts the auth token in the &#x60;reviews_session&#x60; cookie. The response body then has no &#x60;token&#x60;. The API ignores this parameter on a cross-origin &#x60;POST&#x60; or &#x60;PUT&#x60; request from a browser. 
+     * @param {boolean} [cookie] &#x60;true&#x60; puts the auth token in the &#x60;olive_session&#x60; cookie. The response body then has no &#x60;token&#x60;. The API ignores this parameter on a cross-origin &#x60;POST&#x60; or &#x60;PUT&#x60; request from a browser. 
      * @throws {RequiredError}
      * @memberof UsersApiInterface
      */
     confirmEmailRequestOpts(requestParameters: ConfirmEmailRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Confirms the email address with the token of the confirmation link and signs the user in. A token works one time and for one day. The request also needs the `password` of the user. A link alone does not confirm a user. A person who does not own the address then cannot set the password of a confirmed user. A wrong `password` causes `422`. The token stays valid. Too many wrong passwords for one user cause `429` with the `code` `wrong_password_limit`. This count is not the count of sign in. Only a request with a valid token adds to it. The API ignores the `Authorization` header and the `reviews_session` cookie on this operation. 
+     * Confirms the email address with the token of the confirmation link and signs the user in. A token works one time and for one day. The request also needs the `password` of the user. A link alone does not confirm a user. A person who does not own the address then cannot set the password of a confirmed user. A wrong `password` causes `422`. The token stays valid. Too many wrong passwords for one user cause `429` with the `code` `wrong_password_limit`. This count is not the count of sign in. Only a request with a valid token adds to it. The API ignores the `Authorization` header and the `olive_session` cookie on this operation. 
      * @summary Confirm the email address of a user
      * @param {EmailConfirmation} emailConfirmation The token of the confirmation link and the password of the user.
-     * @param {boolean} [cookie] &#x60;true&#x60; puts the auth token in the &#x60;reviews_session&#x60; cookie. The response body then has no &#x60;token&#x60;. The API ignores this parameter on a cross-origin &#x60;POST&#x60; or &#x60;PUT&#x60; request from a browser. 
+     * @param {boolean} [cookie] &#x60;true&#x60; puts the auth token in the &#x60;olive_session&#x60; cookie. The response body then has no &#x60;token&#x60;. The API ignores this parameter on a cross-origin &#x60;POST&#x60; or &#x60;PUT&#x60; request from a browser. 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof UsersApiInterface
@@ -206,7 +206,7 @@ export interface UsersApiInterface {
     confirmEmailRaw(requestParameters: ConfirmEmailRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AuthToken>>;
 
     /**
-     * Confirms the email address with the token of the confirmation link and signs the user in. A token works one time and for one day. The request also needs the `password` of the user. A link alone does not confirm a user. A person who does not own the address then cannot set the password of a confirmed user. A wrong `password` causes `422`. The token stays valid. Too many wrong passwords for one user cause `429` with the `code` `wrong_password_limit`. This count is not the count of sign in. Only a request with a valid token adds to it. The API ignores the `Authorization` header and the `reviews_session` cookie on this operation. 
+     * Confirms the email address with the token of the confirmation link and signs the user in. A token works one time and for one day. The request also needs the `password` of the user. A link alone does not confirm a user. A person who does not own the address then cannot set the password of a confirmed user. A wrong `password` causes `422`. The token stays valid. Too many wrong passwords for one user cause `429` with the `code` `wrong_password_limit`. This count is not the count of sign in. Only a request with a valid token adds to it. The API ignores the `Authorization` header and the `olive_session` cookie on this operation. 
      * Confirm the email address of a user
      */
     confirmEmail(requestParameters: ConfirmEmailRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AuthToken>;
@@ -220,7 +220,7 @@ export interface UsersApiInterface {
     deleteUserRequestOpts(requestParameters: DeleteUserRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Deletes the user of the auth token. The delete cannot be undone. The reviews, the photos, and the lists of the user are deleted also. The restaurants of the user stay. They then have no creator. A wrong `password` causes `422`. It counts for the wrong password limit of sign in. A request with the `reviews_session` cookie also deletes the cookie. 
+     * Deletes the user of the auth token. The delete cannot be undone. The reviews, the photos, and the lists of the user are deleted also. The restaurants of the user stay. They then have no creator. A wrong `password` causes `422`. It counts for the wrong password limit of sign in. A request with the `olive_session` cookie also deletes the cookie. 
      * @summary Delete the user
      * @param {UserDelete} userDelete The password of the user.
      * @param {*} [options] Override http request option.
@@ -230,7 +230,7 @@ export interface UsersApiInterface {
     deleteUserRaw(requestParameters: DeleteUserRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
-     * Deletes the user of the auth token. The delete cannot be undone. The reviews, the photos, and the lists of the user are deleted also. The restaurants of the user stay. They then have no creator. A wrong `password` causes `422`. It counts for the wrong password limit of sign in. A request with the `reviews_session` cookie also deletes the cookie. 
+     * Deletes the user of the auth token. The delete cannot be undone. The reviews, the photos, and the lists of the user are deleted also. The restaurants of the user stay. They then have no creator. A wrong `password` causes `422`. It counts for the wrong password limit of sign in. A request with the `olive_session` cookie also deletes the cookie. 
      * Delete the user
      */
     deleteUser(requestParameters: DeleteUserRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -259,16 +259,16 @@ export interface UsersApiInterface {
 
     /**
      * Creates request options for refreshToken without sending the request
-     * @param {boolean} [cookie] &#x60;true&#x60; puts the auth token in the &#x60;reviews_session&#x60; cookie. The response body then has no &#x60;token&#x60;. The API ignores this parameter on a cross-origin &#x60;POST&#x60; or &#x60;PUT&#x60; request from a browser. 
+     * @param {boolean} [cookie] &#x60;true&#x60; puts the auth token in the &#x60;olive_session&#x60; cookie. The response body then has no &#x60;token&#x60;. The API ignores this parameter on a cross-origin &#x60;POST&#x60; or &#x60;PUT&#x60; request from a browser. 
      * @throws {RequiredError}
      * @memberof UsersApiInterface
      */
     refreshTokenRequestOpts(requestParameters: RefreshTokenRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Returns a new auth token for the user of the current token. The current token must be valid and not expired. To check a stored token without a new token, use `getCurrentUser`. A request with the `reviews_session` cookie gets a new cookie, also without `cookie=true`. A bearer token and `cookie=true` move the token into the cookie. The operation has no rate limit. It changes no data. 
+     * Returns a new auth token for the user of the current token. The current token must be valid and not expired. To check a stored token without a new token, use `getCurrentUser`. A request with the `olive_session` cookie gets a new cookie, also without `cookie=true`. A bearer token and `cookie=true` move the token into the cookie. The operation has no rate limit. It changes no data. 
      * @summary Refresh the auth token of a user
-     * @param {boolean} [cookie] &#x60;true&#x60; puts the auth token in the &#x60;reviews_session&#x60; cookie. The response body then has no &#x60;token&#x60;. The API ignores this parameter on a cross-origin &#x60;POST&#x60; or &#x60;PUT&#x60; request from a browser. 
+     * @param {boolean} [cookie] &#x60;true&#x60; puts the auth token in the &#x60;olive_session&#x60; cookie. The response body then has no &#x60;token&#x60;. The API ignores this parameter on a cross-origin &#x60;POST&#x60; or &#x60;PUT&#x60; request from a browser. 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof UsersApiInterface
@@ -276,7 +276,7 @@ export interface UsersApiInterface {
     refreshTokenRaw(requestParameters: RefreshTokenRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AuthToken>>;
 
     /**
-     * Returns a new auth token for the user of the current token. The current token must be valid and not expired. To check a stored token without a new token, use `getCurrentUser`. A request with the `reviews_session` cookie gets a new cookie, also without `cookie=true`. A bearer token and `cookie=true` move the token into the cookie. The operation has no rate limit. It changes no data. 
+     * Returns a new auth token for the user of the current token. The current token must be valid and not expired. To check a stored token without a new token, use `getCurrentUser`. A request with the `olive_session` cookie gets a new cookie, also without `cookie=true`. A bearer token and `cookie=true` move the token into the cookie. The operation has no rate limit. It changes no data. 
      * Refresh the auth token of a user
      */
     refreshToken(requestParameters: RefreshTokenRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AuthToken>;
@@ -290,7 +290,7 @@ export interface UsersApiInterface {
     requestPasswordResetRequestOpts(requestParameters: RequestPasswordResetRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Sends an email with a password reset link to the email address of a user. The response is the same for all email addresses. The API sends only a small number of emails to one address in one hour. The response does not show it. The API ignores the `Authorization` header and the `reviews_session` cookie on this operation. 
+     * Sends an email with a password reset link to the email address of a user. The response is the same for all email addresses. The API sends only a small number of emails to one address in one hour. The response does not show it. The API ignores the `Authorization` header and the `olive_session` cookie on this operation. 
      * @summary Send a password reset link
      * @param {PasswordResetRequest} passwordResetRequest The email address of the user.
      * @param {*} [options] Override http request option.
@@ -300,7 +300,7 @@ export interface UsersApiInterface {
     requestPasswordResetRaw(requestParameters: RequestPasswordResetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
-     * Sends an email with a password reset link to the email address of a user. The response is the same for all email addresses. The API sends only a small number of emails to one address in one hour. The response does not show it. The API ignores the `Authorization` header and the `reviews_session` cookie on this operation. 
+     * Sends an email with a password reset link to the email address of a user. The response is the same for all email addresses. The API sends only a small number of emails to one address in one hour. The response does not show it. The API ignores the `Authorization` header and the `olive_session` cookie on this operation. 
      * Send a password reset link
      */
     requestPasswordReset(requestParameters: RequestPasswordResetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -314,7 +314,7 @@ export interface UsersApiInterface {
     resetPasswordRequestOpts(requestParameters: ResetPasswordRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Sets the password of the user of the token of a password reset link. A token works one time and for 30 minutes. All auth tokens of the user become invalid. The user then signs in with the new password. The reset also confirms the email address of the user. The API ignores the `Authorization` header and the `reviews_session` cookie on this operation. 
+     * Sets the password of the user of the token of a password reset link. A token works one time and for 30 minutes. All auth tokens of the user become invalid. The user then signs in with the new password. The reset also confirms the email address of the user. The API ignores the `Authorization` header and the `olive_session` cookie on this operation. 
      * @summary Set a new password with a reset token
      * @param {PasswordReset} passwordReset The token of the reset link and the new password.
      * @param {*} [options] Override http request option.
@@ -324,7 +324,7 @@ export interface UsersApiInterface {
     resetPasswordRaw(requestParameters: ResetPasswordRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
-     * Sets the password of the user of the token of a password reset link. A token works one time and for 30 minutes. All auth tokens of the user become invalid. The user then signs in with the new password. The reset also confirms the email address of the user. The API ignores the `Authorization` header and the `reviews_session` cookie on this operation. 
+     * Sets the password of the user of the token of a password reset link. A token works one time and for 30 minutes. All auth tokens of the user become invalid. The user then signs in with the new password. The reset also confirms the email address of the user. The API ignores the `Authorization` header and the `olive_session` cookie on this operation. 
      * Set a new password with a reset token
      */
     resetPassword(requestParameters: ResetPasswordRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -332,17 +332,17 @@ export interface UsersApiInterface {
     /**
      * Creates request options for signIn without sending the request
      * @param {Credentials} credentials The email and password of the user.
-     * @param {boolean} [cookie] &#x60;true&#x60; puts the auth token in the &#x60;reviews_session&#x60; cookie. The response body then has no &#x60;token&#x60;. The API ignores this parameter on a cross-origin &#x60;POST&#x60; or &#x60;PUT&#x60; request from a browser. 
+     * @param {boolean} [cookie] &#x60;true&#x60; puts the auth token in the &#x60;olive_session&#x60; cookie. The response body then has no &#x60;token&#x60;. The API ignores this parameter on a cross-origin &#x60;POST&#x60; or &#x60;PUT&#x60; request from a browser. 
      * @throws {RequiredError}
      * @memberof UsersApiInterface
      */
     signInRequestOpts(requestParameters: SignInRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * The API ignores the `Authorization` header and the `reviews_session` cookie on this operation. Too many wrong passwords for one email address cause `429 Too Many Requests` for this address. A correct password then also gets `429` until the time of `Retry-After`. The limit counts an email address without a user in the same way. The `429` does not show if a user has the address. A user who did not confirm the email address gets `403` for the correct password. The API then sends a new confirmation link. 
+     * The API ignores the `Authorization` header and the `olive_session` cookie on this operation. Too many wrong passwords for one email address cause `429 Too Many Requests` for this address. A correct password then also gets `429` until the time of `Retry-After`. The limit counts an email address without a user in the same way. The `429` does not show if a user has the address. A user who did not confirm the email address gets `403` for the correct password. The API then sends a new confirmation link. 
      * @summary Sign in a user with email and password
      * @param {Credentials} credentials The email and password of the user.
-     * @param {boolean} [cookie] &#x60;true&#x60; puts the auth token in the &#x60;reviews_session&#x60; cookie. The response body then has no &#x60;token&#x60;. The API ignores this parameter on a cross-origin &#x60;POST&#x60; or &#x60;PUT&#x60; request from a browser. 
+     * @param {boolean} [cookie] &#x60;true&#x60; puts the auth token in the &#x60;olive_session&#x60; cookie. The response body then has no &#x60;token&#x60;. The API ignores this parameter on a cross-origin &#x60;POST&#x60; or &#x60;PUT&#x60; request from a browser. 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof UsersApiInterface
@@ -350,7 +350,7 @@ export interface UsersApiInterface {
     signInRaw(requestParameters: SignInRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AuthToken>>;
 
     /**
-     * The API ignores the `Authorization` header and the `reviews_session` cookie on this operation. Too many wrong passwords for one email address cause `429 Too Many Requests` for this address. A correct password then also gets `429` until the time of `Retry-After`. The limit counts an email address without a user in the same way. The `429` does not show if a user has the address. A user who did not confirm the email address gets `403` for the correct password. The API then sends a new confirmation link. 
+     * The API ignores the `Authorization` header and the `olive_session` cookie on this operation. Too many wrong passwords for one email address cause `429 Too Many Requests` for this address. A correct password then also gets `429` until the time of `Retry-After`. The limit counts an email address without a user in the same way. The `429` does not show if a user has the address. A user who did not confirm the email address gets `403` for the correct password. The API then sends a new confirmation link. 
      * Sign in a user with email and password
      */
     signIn(requestParameters: SignInRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AuthToken>;
@@ -363,7 +363,7 @@ export interface UsersApiInterface {
     signOutRequestOpts(): Promise<runtime.RequestOpts>;
 
     /**
-     * Makes all auth tokens of the user of the current token invalid. This includes the current token and the tokens of other devices. A request with the `reviews_session` cookie also deletes the cookie. The operation has no rate limit. A user can always sign out. 
+     * Makes all auth tokens of the user of the current token invalid. This includes the current token and the tokens of other devices. A request with the `olive_session` cookie also deletes the cookie. The operation has no rate limit. A user can always sign out. 
      * @summary Sign out a user on all devices
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -372,7 +372,7 @@ export interface UsersApiInterface {
     signOutRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
-     * Makes all auth tokens of the user of the current token invalid. This includes the current token and the tokens of other devices. A request with the `reviews_session` cookie also deletes the cookie. The operation has no rate limit. A user can always sign out. 
+     * Makes all auth tokens of the user of the current token invalid. This includes the current token and the tokens of other devices. A request with the `olive_session` cookie also deletes the cookie. The operation has no rate limit. A user can always sign out. 
      * Sign out a user on all devices
      */
     signOut(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -386,7 +386,7 @@ export interface UsersApiInterface {
     signUpRequestOpts(requestParameters: SignUpRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * Creates a user and sends an email with a confirmation link to the email address. `confirmEmail` then signs the user in with the token of the link and this `password`. The user cannot sign in before that. The response is the same for a new email address and for an email address that a user has. An email address of a confirmed user gets an email that tells about the account. The user does not change. An email address of a user without confirmation gets a new link. The user then has the new `name` and `password`. At the email limit of the address, this user does not change. The API sends only a small number of emails to one address in one hour. The response does not show it. The new user is not approved. A superuser approves the user in the PocketBase dashboard. Until then, the user can sign in, sign out, read, and change or delete the account. The API ignores the `Authorization` header and the `reviews_session` cookie on this operation. 
+     * Creates a user and sends an email with a confirmation link to the email address. `confirmEmail` then signs the user in with the token of the link and this `password`. The user cannot sign in before that. The response is the same for a new email address and for an email address that a user has. An email address of a confirmed user gets an email that tells about the account. The user does not change. An email address of a user without confirmation gets a new link. The user then has the new `name` and `password`. At the email limit of the address, this user does not change. The API sends only a small number of emails to one address in one hour. The response does not show it. The new user is not approved. A superuser approves the user in the PocketBase dashboard. Until then, the user can sign in, sign out, read, and change or delete the account. The API ignores the `Authorization` header and the `olive_session` cookie on this operation. 
      * @summary Sign up a user
      * @param {UserCreate} userCreate The new user.
      * @param {*} [options] Override http request option.
@@ -396,7 +396,7 @@ export interface UsersApiInterface {
     signUpRaw(requestParameters: SignUpRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
 
     /**
-     * Creates a user and sends an email with a confirmation link to the email address. `confirmEmail` then signs the user in with the token of the link and this `password`. The user cannot sign in before that. The response is the same for a new email address and for an email address that a user has. An email address of a confirmed user gets an email that tells about the account. The user does not change. An email address of a user without confirmation gets a new link. The user then has the new `name` and `password`. At the email limit of the address, this user does not change. The API sends only a small number of emails to one address in one hour. The response does not show it. The new user is not approved. A superuser approves the user in the PocketBase dashboard. Until then, the user can sign in, sign out, read, and change or delete the account. The API ignores the `Authorization` header and the `reviews_session` cookie on this operation. 
+     * Creates a user and sends an email with a confirmation link to the email address. `confirmEmail` then signs the user in with the token of the link and this `password`. The user cannot sign in before that. The response is the same for a new email address and for an email address that a user has. An email address of a confirmed user gets an email that tells about the account. The user does not change. An email address of a user without confirmation gets a new link. The user then has the new `name` and `password`. At the email limit of the address, this user does not change. The API sends only a small number of emails to one address in one hour. The response does not show it. The new user is not approved. A superuser approves the user in the PocketBase dashboard. Until then, the user can sign in, sign out, read, and change or delete the account. The API ignores the `Authorization` header and the `olive_session` cookie on this operation. 
      * Sign up a user
      */
     signUp(requestParameters: SignUpRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -527,7 +527,7 @@ export class UsersApi extends runtime.BaseAPI implements UsersApiInterface {
     }
 
     /**
-     * Confirms the email address with the token of the confirmation link and signs the user in. A token works one time and for one day. The request also needs the `password` of the user. A link alone does not confirm a user. A person who does not own the address then cannot set the password of a confirmed user. A wrong `password` causes `422`. The token stays valid. Too many wrong passwords for one user cause `429` with the `code` `wrong_password_limit`. This count is not the count of sign in. Only a request with a valid token adds to it. The API ignores the `Authorization` header and the `reviews_session` cookie on this operation. 
+     * Confirms the email address with the token of the confirmation link and signs the user in. A token works one time and for one day. The request also needs the `password` of the user. A link alone does not confirm a user. A person who does not own the address then cannot set the password of a confirmed user. A wrong `password` causes `422`. The token stays valid. Too many wrong passwords for one user cause `429` with the `code` `wrong_password_limit`. This count is not the count of sign in. Only a request with a valid token adds to it. The API ignores the `Authorization` header and the `olive_session` cookie on this operation. 
      * Confirm the email address of a user
      */
     async confirmEmailRaw(requestParameters: ConfirmEmailRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AuthToken>> {
@@ -538,7 +538,7 @@ export class UsersApi extends runtime.BaseAPI implements UsersApiInterface {
     }
 
     /**
-     * Confirms the email address with the token of the confirmation link and signs the user in. A token works one time and for one day. The request also needs the `password` of the user. A link alone does not confirm a user. A person who does not own the address then cannot set the password of a confirmed user. A wrong `password` causes `422`. The token stays valid. Too many wrong passwords for one user cause `429` with the `code` `wrong_password_limit`. This count is not the count of sign in. Only a request with a valid token adds to it. The API ignores the `Authorization` header and the `reviews_session` cookie on this operation. 
+     * Confirms the email address with the token of the confirmation link and signs the user in. A token works one time and for one day. The request also needs the `password` of the user. A link alone does not confirm a user. A person who does not own the address then cannot set the password of a confirmed user. A wrong `password` causes `422`. The token stays valid. Too many wrong passwords for one user cause `429` with the `code` `wrong_password_limit`. This count is not the count of sign in. Only a request with a valid token adds to it. The API ignores the `Authorization` header and the `olive_session` cookie on this operation. 
      * Confirm the email address of a user
      */
     async confirmEmail(requestParameters: ConfirmEmailRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AuthToken> {
@@ -584,7 +584,7 @@ export class UsersApi extends runtime.BaseAPI implements UsersApiInterface {
     }
 
     /**
-     * Deletes the user of the auth token. The delete cannot be undone. The reviews, the photos, and the lists of the user are deleted also. The restaurants of the user stay. They then have no creator. A wrong `password` causes `422`. It counts for the wrong password limit of sign in. A request with the `reviews_session` cookie also deletes the cookie. 
+     * Deletes the user of the auth token. The delete cannot be undone. The reviews, the photos, and the lists of the user are deleted also. The restaurants of the user stay. They then have no creator. A wrong `password` causes `422`. It counts for the wrong password limit of sign in. A request with the `olive_session` cookie also deletes the cookie. 
      * Delete the user
      */
     async deleteUserRaw(requestParameters: DeleteUserRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -595,7 +595,7 @@ export class UsersApi extends runtime.BaseAPI implements UsersApiInterface {
     }
 
     /**
-     * Deletes the user of the auth token. The delete cannot be undone. The reviews, the photos, and the lists of the user are deleted also. The restaurants of the user stay. They then have no creator. A wrong `password` causes `422`. It counts for the wrong password limit of sign in. A request with the `reviews_session` cookie also deletes the cookie. 
+     * Deletes the user of the auth token. The delete cannot be undone. The reviews, the photos, and the lists of the user are deleted also. The restaurants of the user stay. They then have no creator. A wrong `password` causes `422`. It counts for the wrong password limit of sign in. A request with the `olive_session` cookie also deletes the cookie. 
      * Delete the user
      */
     async deleteUser(requestParameters: DeleteUserRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
@@ -681,7 +681,7 @@ export class UsersApi extends runtime.BaseAPI implements UsersApiInterface {
     }
 
     /**
-     * Returns a new auth token for the user of the current token. The current token must be valid and not expired. To check a stored token without a new token, use `getCurrentUser`. A request with the `reviews_session` cookie gets a new cookie, also without `cookie=true`. A bearer token and `cookie=true` move the token into the cookie. The operation has no rate limit. It changes no data. 
+     * Returns a new auth token for the user of the current token. The current token must be valid and not expired. To check a stored token without a new token, use `getCurrentUser`. A request with the `olive_session` cookie gets a new cookie, also without `cookie=true`. A bearer token and `cookie=true` move the token into the cookie. The operation has no rate limit. It changes no data. 
      * Refresh the auth token of a user
      */
     async refreshTokenRaw(requestParameters: RefreshTokenRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AuthToken>> {
@@ -692,7 +692,7 @@ export class UsersApi extends runtime.BaseAPI implements UsersApiInterface {
     }
 
     /**
-     * Returns a new auth token for the user of the current token. The current token must be valid and not expired. To check a stored token without a new token, use `getCurrentUser`. A request with the `reviews_session` cookie gets a new cookie, also without `cookie=true`. A bearer token and `cookie=true` move the token into the cookie. The operation has no rate limit. It changes no data. 
+     * Returns a new auth token for the user of the current token. The current token must be valid and not expired. To check a stored token without a new token, use `getCurrentUser`. A request with the `olive_session` cookie gets a new cookie, also without `cookie=true`. A bearer token and `cookie=true` move the token into the cookie. The operation has no rate limit. It changes no data. 
      * Refresh the auth token of a user
      */
     async refreshToken(requestParameters: RefreshTokenRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AuthToken> {
@@ -730,7 +730,7 @@ export class UsersApi extends runtime.BaseAPI implements UsersApiInterface {
     }
 
     /**
-     * Sends an email with a password reset link to the email address of a user. The response is the same for all email addresses. The API sends only a small number of emails to one address in one hour. The response does not show it. The API ignores the `Authorization` header and the `reviews_session` cookie on this operation. 
+     * Sends an email with a password reset link to the email address of a user. The response is the same for all email addresses. The API sends only a small number of emails to one address in one hour. The response does not show it. The API ignores the `Authorization` header and the `olive_session` cookie on this operation. 
      * Send a password reset link
      */
     async requestPasswordResetRaw(requestParameters: RequestPasswordResetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -741,7 +741,7 @@ export class UsersApi extends runtime.BaseAPI implements UsersApiInterface {
     }
 
     /**
-     * Sends an email with a password reset link to the email address of a user. The response is the same for all email addresses. The API sends only a small number of emails to one address in one hour. The response does not show it. The API ignores the `Authorization` header and the `reviews_session` cookie on this operation. 
+     * Sends an email with a password reset link to the email address of a user. The response is the same for all email addresses. The API sends only a small number of emails to one address in one hour. The response does not show it. The API ignores the `Authorization` header and the `olive_session` cookie on this operation. 
      * Send a password reset link
      */
     async requestPasswordReset(requestParameters: RequestPasswordResetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
@@ -778,7 +778,7 @@ export class UsersApi extends runtime.BaseAPI implements UsersApiInterface {
     }
 
     /**
-     * Sets the password of the user of the token of a password reset link. A token works one time and for 30 minutes. All auth tokens of the user become invalid. The user then signs in with the new password. The reset also confirms the email address of the user. The API ignores the `Authorization` header and the `reviews_session` cookie on this operation. 
+     * Sets the password of the user of the token of a password reset link. A token works one time and for 30 minutes. All auth tokens of the user become invalid. The user then signs in with the new password. The reset also confirms the email address of the user. The API ignores the `Authorization` header and the `olive_session` cookie on this operation. 
      * Set a new password with a reset token
      */
     async resetPasswordRaw(requestParameters: ResetPasswordRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -789,7 +789,7 @@ export class UsersApi extends runtime.BaseAPI implements UsersApiInterface {
     }
 
     /**
-     * Sets the password of the user of the token of a password reset link. A token works one time and for 30 minutes. All auth tokens of the user become invalid. The user then signs in with the new password. The reset also confirms the email address of the user. The API ignores the `Authorization` header and the `reviews_session` cookie on this operation. 
+     * Sets the password of the user of the token of a password reset link. A token works one time and for 30 minutes. All auth tokens of the user become invalid. The user then signs in with the new password. The reset also confirms the email address of the user. The API ignores the `Authorization` header and the `olive_session` cookie on this operation. 
      * Set a new password with a reset token
      */
     async resetPassword(requestParameters: ResetPasswordRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
@@ -830,7 +830,7 @@ export class UsersApi extends runtime.BaseAPI implements UsersApiInterface {
     }
 
     /**
-     * The API ignores the `Authorization` header and the `reviews_session` cookie on this operation. Too many wrong passwords for one email address cause `429 Too Many Requests` for this address. A correct password then also gets `429` until the time of `Retry-After`. The limit counts an email address without a user in the same way. The `429` does not show if a user has the address. A user who did not confirm the email address gets `403` for the correct password. The API then sends a new confirmation link. 
+     * The API ignores the `Authorization` header and the `olive_session` cookie on this operation. Too many wrong passwords for one email address cause `429 Too Many Requests` for this address. A correct password then also gets `429` until the time of `Retry-After`. The limit counts an email address without a user in the same way. The `429` does not show if a user has the address. A user who did not confirm the email address gets `403` for the correct password. The API then sends a new confirmation link. 
      * Sign in a user with email and password
      */
     async signInRaw(requestParameters: SignInRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AuthToken>> {
@@ -841,7 +841,7 @@ export class UsersApi extends runtime.BaseAPI implements UsersApiInterface {
     }
 
     /**
-     * The API ignores the `Authorization` header and the `reviews_session` cookie on this operation. Too many wrong passwords for one email address cause `429 Too Many Requests` for this address. A correct password then also gets `429` until the time of `Retry-After`. The limit counts an email address without a user in the same way. The `429` does not show if a user has the address. A user who did not confirm the email address gets `403` for the correct password. The API then sends a new confirmation link. 
+     * The API ignores the `Authorization` header and the `olive_session` cookie on this operation. Too many wrong passwords for one email address cause `429 Too Many Requests` for this address. A correct password then also gets `429` until the time of `Retry-After`. The limit counts an email address without a user in the same way. The `429` does not show if a user has the address. A user who did not confirm the email address gets `403` for the correct password. The API then sends a new confirmation link. 
      * Sign in a user with email and password
      */
     async signIn(requestParameters: SignInRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AuthToken> {
@@ -877,7 +877,7 @@ export class UsersApi extends runtime.BaseAPI implements UsersApiInterface {
     }
 
     /**
-     * Makes all auth tokens of the user of the current token invalid. This includes the current token and the tokens of other devices. A request with the `reviews_session` cookie also deletes the cookie. The operation has no rate limit. A user can always sign out. 
+     * Makes all auth tokens of the user of the current token invalid. This includes the current token and the tokens of other devices. A request with the `olive_session` cookie also deletes the cookie. The operation has no rate limit. A user can always sign out. 
      * Sign out a user on all devices
      */
     async signOutRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -888,7 +888,7 @@ export class UsersApi extends runtime.BaseAPI implements UsersApiInterface {
     }
 
     /**
-     * Makes all auth tokens of the user of the current token invalid. This includes the current token and the tokens of other devices. A request with the `reviews_session` cookie also deletes the cookie. The operation has no rate limit. A user can always sign out. 
+     * Makes all auth tokens of the user of the current token invalid. This includes the current token and the tokens of other devices. A request with the `olive_session` cookie also deletes the cookie. The operation has no rate limit. A user can always sign out. 
      * Sign out a user on all devices
      */
     async signOut(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
@@ -925,7 +925,7 @@ export class UsersApi extends runtime.BaseAPI implements UsersApiInterface {
     }
 
     /**
-     * Creates a user and sends an email with a confirmation link to the email address. `confirmEmail` then signs the user in with the token of the link and this `password`. The user cannot sign in before that. The response is the same for a new email address and for an email address that a user has. An email address of a confirmed user gets an email that tells about the account. The user does not change. An email address of a user without confirmation gets a new link. The user then has the new `name` and `password`. At the email limit of the address, this user does not change. The API sends only a small number of emails to one address in one hour. The response does not show it. The new user is not approved. A superuser approves the user in the PocketBase dashboard. Until then, the user can sign in, sign out, read, and change or delete the account. The API ignores the `Authorization` header and the `reviews_session` cookie on this operation. 
+     * Creates a user and sends an email with a confirmation link to the email address. `confirmEmail` then signs the user in with the token of the link and this `password`. The user cannot sign in before that. The response is the same for a new email address and for an email address that a user has. An email address of a confirmed user gets an email that tells about the account. The user does not change. An email address of a user without confirmation gets a new link. The user then has the new `name` and `password`. At the email limit of the address, this user does not change. The API sends only a small number of emails to one address in one hour. The response does not show it. The new user is not approved. A superuser approves the user in the PocketBase dashboard. Until then, the user can sign in, sign out, read, and change or delete the account. The API ignores the `Authorization` header and the `olive_session` cookie on this operation. 
      * Sign up a user
      */
     async signUpRaw(requestParameters: SignUpRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -936,7 +936,7 @@ export class UsersApi extends runtime.BaseAPI implements UsersApiInterface {
     }
 
     /**
-     * Creates a user and sends an email with a confirmation link to the email address. `confirmEmail` then signs the user in with the token of the link and this `password`. The user cannot sign in before that. The response is the same for a new email address and for an email address that a user has. An email address of a confirmed user gets an email that tells about the account. The user does not change. An email address of a user without confirmation gets a new link. The user then has the new `name` and `password`. At the email limit of the address, this user does not change. The API sends only a small number of emails to one address in one hour. The response does not show it. The new user is not approved. A superuser approves the user in the PocketBase dashboard. Until then, the user can sign in, sign out, read, and change or delete the account. The API ignores the `Authorization` header and the `reviews_session` cookie on this operation. 
+     * Creates a user and sends an email with a confirmation link to the email address. `confirmEmail` then signs the user in with the token of the link and this `password`. The user cannot sign in before that. The response is the same for a new email address and for an email address that a user has. An email address of a confirmed user gets an email that tells about the account. The user does not change. An email address of a user without confirmation gets a new link. The user then has the new `name` and `password`. At the email limit of the address, this user does not change. The API sends only a small number of emails to one address in one hour. The response does not show it. The new user is not approved. A superuser approves the user in the PocketBase dashboard. Until then, the user can sign in, sign out, read, and change or delete the account. The API ignores the `Authorization` header and the `olive_session` cookie on this operation. 
      * Sign up a user
      */
     async signUp(requestParameters: SignUpRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {

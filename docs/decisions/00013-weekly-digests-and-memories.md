@@ -174,7 +174,7 @@ The home and the digest page show the parts of a digest in the same way.
 - the UI reads the zone and the current week when a route loads. It reads them again when the tab becomes visible.
 - a new current week then reloads the data of the page. A tab open across Monday 00:00 moves to the new week.
 - a device that moves to another zone gets the new weeks at the same moments
-- `REVIEWS_TIME_ZONE` sets the zone of the link previews only. It is an IANA name. The default is `CET`.
+- `OLIVE_TIME_ZONE` sets the zone of the link previews only. It is an IANA name. The default is `CET`.
 - an unknown name stops the app at start with an error, like the other environment variables
 - the app embeds the zones of `time/tzdata`. It then starts on a host without zone files. Go reads the zone files of the host first.
 - the Docker image also has the `tzdata` package
@@ -196,7 +196,7 @@ The Public API gets one change. The nine review lists with the `created` filter 
 
 ## Requests
 
-The UI calls the Public API only through `@reviews/sdk`, as before.
+The UI calls the Public API only through `@olive/sdk`, as before.
 `loadAll` gets each page of a list with `limit=100`.
 `listAll*Reviews` names `listAllRestaurantReviews`, `listAllRecipeReviews`, and `listAllPantryItemReviews`.
 
@@ -228,7 +228,7 @@ The UI calls the Public API only through `@reviews/sdk`, as before.
 - the start of a week is the first instant on or after Monday 00:00 in the zone. The UI finds it from the offset of the zone at that time.
 - in a few zones the clocks jump at midnight. Monday 00:00 then does not exist, and the week starts at the first instant after the jump.
 - in a few zones the clocks go back over midnight. Monday 00:00 then happens two times, and the week starts at the first one. Asia/Jerusalem had this on 24 September 2001.
-- `webui` uses the same rule for `REVIEWS_TIME_ZONE`
+- `webui` uses the same rule for `OLIVE_TIME_ZONE`
 - the `created` filters get the start and the end as RFC 3339 timestamps
 - today is the date of now in the zone
 
@@ -288,7 +288,7 @@ The memories:
 ## Link previews
 
 - `webui` writes the page meta of `/weeks/{date}`. See decision 00002.
-- it uses `REVIEWS_TIME_ZONE` for the start and the end of the week. A crawler has no browser zone.
+- it uses `OLIVE_TIME_ZONE` for the start and the end of the week. A crawler has no browser zone.
 - a reader in another zone can see counts that differ from the preview. Only entries near Monday 00:00 move.
 - one query counts the reviews of each kind and the people. It has no copy of the rules.
 - it joins the creator IDs of the three kinds with `UNION` and counts each ID one time. A person with entries of two kinds is one person, as in the UI.
@@ -343,13 +343,13 @@ When this decision is implemented, these decisions change with it:
 | 00005 | the `date` filter of the review lists |
 | 00009 | the concept "Table", the home, the two sections "The table", and `?kind=` on the home. The table sections point here. |
 
-`AGENTS.md` gets `REVIEWS_TIME_ZONE`, the `date` filter, and the pages.
+`AGENTS.md` gets `OLIVE_TIME_ZONE`, the `date` filter, and the pages.
 The design system README gets the new words and components.
 The backlog item "redesign or rename table concept" is done.
 
 ## Work order
 
-1. the `date` filter, the generated SDKs, `REVIEWS_TIME_ZONE`, and the page meta. One pull request.
+1. the `date` filter, the generated SDKs, `OLIVE_TIME_ZONE`, and the page meta. One pull request.
 2. the home, the digest page, the archive, and the design system. A second pull request.
 
 Deploy the two pull requests together.
@@ -369,7 +369,7 @@ Each pull request has its Go, unit, and end-to-end tests.
 - they check the page meta of a finished week, of the current week, and of a quiet week
 - they check the `404` of a week after the current week, of `2026-02-30`, and of a date before 1900
 - they check that a person with entries of two kinds counts one time
-- they check an unknown name in `REVIEWS_TIME_ZONE`
+- they check an unknown name in `OLIVE_TIME_ZONE`
 - the unit tests of `lib/weeks.ts` check the rules with fixed data and a fixed time of now
 - they check the ties of the lead and the top scores
 - they check the memories of 29 February and of the turn of the year
@@ -395,7 +395,7 @@ Each pull request has its Go, unit, and end-to-end tests.
 | The photo of the lead in the link preview | Not selected. `webui` would need a copy of the lead rule. |
 | One time zone for the site in `/digest-config.json` | Not selected. The group lives in one zone. Its browsers already agree. The file was one more request that can fail. |
 | A setting for the time zone in the UI | Not selected. The group lives in one zone. The weeks of a traveller differ only near Monday 00:00. |
-| A link preview in the zone of the reader | Not selected. A crawler has no zone. The preview uses `REVIEWS_TIME_ZONE`. |
+| A link preview in the zone of the reader | Not selected. A crawler has no zone. The preview uses `OLIVE_TIME_ZONE`. |
 | Weeks in UTC | Not selected. An entry of Monday at 00:30 CET would be in the week before. |
 | The live digest of the current week as the home | Not selected. Its lead would change all week. The home shows the last finished digest. |
 | Saved digests from a weekly job | Not selected. Each edit and each delete of a review would need to change them. |

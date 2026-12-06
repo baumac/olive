@@ -1,4 +1,4 @@
-import type { Photo } from '@reviews/sdk'
+import type { Photo } from '@olive/sdk'
 import { compareEntries } from './entries'
 import { formatCount, parseTimestamp } from './format'
 import { type AnyReview, type ParentSummary, type ReviewKind, kindOf, kinds, parentIdOf, parentNameOf, reviewKinds } from './reviewKinds'

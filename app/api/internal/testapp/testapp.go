@@ -29,7 +29,7 @@ var (
 func Dir(t testing.TB) string {
 	t.Helper()
 	return migrated.get(t, func() (string, error) {
-		empty, err := os.MkdirTemp("", "reviews_template_*")
+		empty, err := os.MkdirTemp("", "olive_template_*")
 		if err != nil {
 			return "", err
 		}

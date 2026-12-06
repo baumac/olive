@@ -1,4 +1,4 @@
-import type { Restaurant } from '@reviews/sdk'
+import type { Restaurant } from '@olive/sdk'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import LocationMenu from '@/components/app/LocationMenu.vue'
@@ -54,12 +54,12 @@ describe('preferred location', () => {
 
   it('ignores a stored value that is not a location', () => {
     for (const bad of ['{', '"text"', '{"latitude":91,"longitude":2,"label":"A"}', '{"latitude":1,"longitude":"2","label":"A"}', '{"latitude":1,"longitude":2}']) {
-      localStorage.setItem('reviews-location', bad)
+      localStorage.setItem('olive-location', bad)
       loadPreferredLocation()
       expect(preferredLocation.value).toBeNull()
     }
     // A radius that the API does not allow becomes any distance.
-    localStorage.setItem('reviews-location', '{"latitude":1,"longitude":2,"label":"A","radius":999999}')
+    localStorage.setItem('olive-location', '{"latitude":1,"longitude":2,"label":"A","radius":999999}')
     loadPreferredLocation()
     expect(preferredLocation.value).toEqual({ latitude: 1, longitude: 2, label: 'A', radius: null })
   })

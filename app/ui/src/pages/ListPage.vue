@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PantryItem, RecipeSummary, Restaurant, SavedList } from '@reviews/sdk'
+import type { PantryItem, RecipeSummary, Restaurant, SavedList } from '@olive/sdk'
 import { HeartIcon, ListIcon, MapIcon, PencilIcon, SlidersHorizontalIcon } from 'lucide-vue-next'
 import { formatDate, formatFullDate, formatMinutes } from '@/lib/format'
 import { tagList } from '@/lib/reviews'

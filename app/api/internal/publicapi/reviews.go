@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"slices"
 
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/oapi-codegen/nullable"
 	"github.com/pocketbase/pocketbase/core"
 )
@@ -62,9 +62,9 @@ func makeReviewSorts(sub subject) map[string]sortField {
 
 // ListRestaurantReviews returns 404 when the restaurant does not exist. It does not
 // return an empty list.
-func (s *Server) ListRestaurantReviews(_ context.Context, req reviewsapi.ListRestaurantReviewsRequestObject) (reviewsapi.ListRestaurantReviewsResponseObject, error) {
+func (s *Server) ListRestaurantReviews(_ context.Context, req oliveapi.ListRestaurantReviewsRequestObject) (oliveapi.ListRestaurantReviewsResponseObject, error) {
 	p := req.Params
-	all := reviewsapi.ListAllRestaurantReviewsParams{
+	all := oliveapi.ListAllRestaurantReviewsParams{
 		Limit: p.Limit, Cursor: p.Cursor, Sort: p.Sort, Search: p.Search, RestaurantEq: &req.RestaurantId,
 		Space: p.Space, Service: p.Service, Food: p.Food, Price: p.Price,
 		Overall: p.Overall, Date: p.Date, Created: p.Created, Updated: p.Updated, CreatorEq: p.CreatorEq, CreatorIn: p.CreatorIn,
@@ -87,28 +87,28 @@ func (s *Server) ListRestaurantReviews(_ context.Context, req reviewsapi.ListRes
 	case err != nil:
 		return nil, err
 	case page.bad != "":
-		return reviewsapi.ListRestaurantReviews400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: badRequest(page.bad)}, nil
+		return oliveapi.ListRestaurantReviews400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: badRequest(page.bad)}, nil
 	case page.notFound:
-		return reviewsapi.ListRestaurantReviews404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(restaurantNotFound)}, nil
+		return oliveapi.ListRestaurantReviews404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(restaurantNotFound)}, nil
 	}
-	return reviewsapi.ListRestaurantReviews200JSONResponse(page.list), nil
+	return oliveapi.ListRestaurantReviews200JSONResponse(page.list), nil
 }
 
 // ListAllRestaurantReviews lists the reviews of all restaurants. An unknown
 // restaurant in restaurant[eq] gives an empty list, not 404.
-func (s *Server) ListAllRestaurantReviews(_ context.Context, req reviewsapi.ListAllRestaurantReviewsRequestObject) (reviewsapi.ListAllRestaurantReviewsResponseObject, error) {
+func (s *Server) ListAllRestaurantReviews(_ context.Context, req oliveapi.ListAllRestaurantReviewsRequestObject) (oliveapi.ListAllRestaurantReviewsResponseObject, error) {
 	page, err := s.reviewPage(req.Params, nil, nil)
 	if err != nil {
 		return nil, err
 	}
 	if page.bad != "" {
-		return reviewsapi.ListAllRestaurantReviews400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: badRequest(page.bad)}, nil
+		return oliveapi.ListAllRestaurantReviews400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: badRequest(page.bad)}, nil
 	}
-	return reviewsapi.ListAllRestaurantReviews200JSONResponse(page.list), nil
+	return oliveapi.ListAllRestaurantReviews200JSONResponse(page.list), nil
 }
 
 type reviewPageResult struct {
-	list     reviewsapi.RestaurantReviewList
+	list     oliveapi.RestaurantReviewList
 	bad      string
 	notFound bool
 }
@@ -116,7 +116,7 @@ type reviewPageResult struct {
 // reviewPage gets a page of restaurant reviews. A nil fingerprintOf uses the
 // parameters of listAllRestaurantReviews.
 func (s *Server) reviewPage(
-	p reviewsapi.ListAllRestaurantReviewsParams,
+	p oliveapi.ListAllRestaurantReviewsParams,
 	fingerprintOf func(sort string) []any,
 	restaurant func() (*core.Record, error),
 ) (reviewPageResult, error) {
@@ -130,7 +130,7 @@ func (s *Server) reviewPage(
 	page, err := s.reviewsOf(restaurantSubject, reviewQuery{
 		limit: p.Limit, cursor: p.Cursor, sort: p.Sort, search: p.Search,
 		parentEq: p.RestaurantEq, parentIn: p.RestaurantIn,
-		scores: map[string]*reviewsapi.ScoreRange{
+		scores: map[string]*oliveapi.ScoreRange{
 			"space": p.Space, "service": p.Service, "food": p.Food, "price": p.Price,
 		},
 		overall: p.Overall, date: p.Date, created: p.Created, updated: p.Updated, creatorEq: p.CreatorEq, creatorIn: p.CreatorIn,
@@ -138,13 +138,13 @@ func (s *Server) reviewPage(
 	if err != nil || page.bad != "" || page.notFound {
 		return reviewPageResult{bad: page.bad, notFound: page.notFound}, err
 	}
-	items := make([]reviewsapi.RestaurantReview, len(page.records))
+	items := make([]oliveapi.RestaurantReview, len(page.records))
 	for i, r := range page.records {
 		if items[i], err = toReview(r, page.users[r.GetString("creator")], page.names[r.GetString("restaurant")], page.photos[r.Id]); err != nil {
 			return reviewPageResult{}, err
 		}
 	}
-	return reviewPageResult{list: reviewsapi.RestaurantReviewList{Items: items, NextCursor: page.next}}, nil
+	return reviewPageResult{list: oliveapi.RestaurantReviewList{Items: items, NextCursor: page.next}}, nil
 }
 
 // reviewQuery has the parameters of a review list. Each subject has its own
@@ -155,10 +155,10 @@ type reviewQuery struct {
 	search           *string
 	parentEq         *string
 	parentIn         *[]string
-	scores           map[string]*reviewsapi.ScoreRange
-	overall          *reviewsapi.AverageRange
-	date             *reviewsapi.DateRange
-	created, updated *reviewsapi.TimestampRange
+	scores           map[string]*oliveapi.ScoreRange
+	overall          *oliveapi.AverageRange
+	date             *oliveapi.DateRange
+	created, updated *oliveapi.TimestampRange
 	creatorEq        *string
 	creatorIn        *[]string
 }
@@ -169,7 +169,7 @@ type reviewRecords struct {
 	records  []*core.Record
 	users    map[string]*core.Record
 	names    map[string]string
-	photos   map[string][]reviewsapi.Photo
+	photos   map[string][]oliveapi.Photo
 	next     nullable.Nullable[string]
 	bad      string
 	notFound bool
@@ -280,7 +280,7 @@ func (s *Server) parentNames(sub subject, known map[string]string, reviews ...*c
 
 // CreateRestaurantReview makes a review of one visit. A user can write many
 // reviews of one restaurant. See decision 00005.
-func (s *Server) CreateRestaurantReview(ctx context.Context, req reviewsapi.CreateRestaurantReviewRequestObject) (reviewsapi.CreateRestaurantReviewResponseObject, error) {
+func (s *Server) CreateRestaurantReview(ctx context.Context, req oliveapi.CreateRestaurantReviewRequestObject) (oliveapi.CreateRestaurantReviewResponseObject, error) {
 	user := stateFrom(ctx).user
 	saved, restaurant, p, err := s.createReview(restaurantSubject, req.RestaurantId, user, createInput(req.Body))
 	if err != nil {
@@ -288,7 +288,7 @@ func (s *Server) CreateRestaurantReview(ctx context.Context, req reviewsapi.Crea
 	}
 	if p != nil {
 		if p.status() == http.StatusNotFound {
-			return reviewsapi.CreateRestaurantReview404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.CreateRestaurantReview404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		}
 		return nil, p.unexpected()
 	}
@@ -297,9 +297,9 @@ func (s *Server) CreateRestaurantReview(ctx context.Context, req reviewsapi.Crea
 		return nil, err
 	}
 	location := restaurantSubject.reviewPath(req.RestaurantId, saved.Id)
-	return reviewsapi.CreateRestaurantReview201JSONResponse{
+	return oliveapi.CreateRestaurantReview201JSONResponse{
 		Body:    out,
-		Headers: reviewsapi.CreateRestaurantReview201ResponseHeaders{Location: &location},
+		Headers: oliveapi.CreateRestaurantReview201ResponseHeaders{Location: &location},
 	}, nil
 }
 
@@ -336,13 +336,13 @@ func (s *Server) createReview(sub subject, parentID string, user *core.Record, i
 }
 
 // GetRestaurantReview returns 404 for a review of a different restaurant.
-func (s *Server) GetRestaurantReview(_ context.Context, req reviewsapi.GetRestaurantReviewRequestObject) (reviewsapi.GetRestaurantReviewResponseObject, error) {
+func (s *Server) GetRestaurantReview(_ context.Context, req oliveapi.GetRestaurantReviewRequestObject) (oliveapi.GetRestaurantReviewResponseObject, error) {
 	restaurant, r, detail, err := s.findReview(s.app, restaurantSubject, req.RestaurantId, req.ReviewId)
 	if err != nil {
 		return nil, err
 	}
 	if detail != "" {
-		return reviewsapi.GetRestaurantReview404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(detail)}, nil
+		return oliveapi.GetRestaurantReview404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: notFound(detail)}, nil
 	}
 	users, err := s.creators(r)
 	if err != nil {
@@ -356,11 +356,11 @@ func (s *Server) GetRestaurantReview(_ context.Context, req reviewsapi.GetRestau
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.GetRestaurantReview200JSONResponse(out), nil
+	return oliveapi.GetRestaurantReview200JSONResponse(out), nil
 }
 
 // UpdateRestaurantReview lets only the creator change a review.
-func (s *Server) UpdateRestaurantReview(ctx context.Context, req reviewsapi.UpdateRestaurantReviewRequestObject) (reviewsapi.UpdateRestaurantReviewResponseObject, error) {
+func (s *Server) UpdateRestaurantReview(ctx context.Context, req oliveapi.UpdateRestaurantReviewRequestObject) (oliveapi.UpdateRestaurantReviewResponseObject, error) {
 	user := stateFrom(ctx).user
 	saved, restaurant, p, err := s.updateReview(restaurantSubject, req.RestaurantId, req.ReviewId, user, patchInput(req.Body))
 	if err != nil {
@@ -369,9 +369,9 @@ func (s *Server) UpdateRestaurantReview(ctx context.Context, req reviewsapi.Upda
 	if p != nil {
 		switch p.status() {
 		case http.StatusNotFound:
-			return reviewsapi.UpdateRestaurantReview404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.UpdateRestaurantReview404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		case http.StatusForbidden:
-			return reviewsapi.UpdateRestaurantReview403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
+			return oliveapi.UpdateRestaurantReview403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
 		}
 		return nil, p.unexpected()
 	}
@@ -383,7 +383,7 @@ func (s *Server) UpdateRestaurantReview(ctx context.Context, req reviewsapi.Upda
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.UpdateRestaurantReview200JSONResponse(out), nil
+	return oliveapi.UpdateRestaurantReview200JSONResponse(out), nil
 }
 
 // updateReview lets only the creator change a review. The problem is a 403
@@ -413,7 +413,7 @@ func (s *Server) updateReview(sub subject, parentID, reviewID string, user *core
 }
 
 // DeleteRestaurantReview lets only the creator delete a review.
-func (s *Server) DeleteRestaurantReview(ctx context.Context, req reviewsapi.DeleteRestaurantReviewRequestObject) (reviewsapi.DeleteRestaurantReviewResponseObject, error) {
+func (s *Server) DeleteRestaurantReview(ctx context.Context, req oliveapi.DeleteRestaurantReviewRequestObject) (oliveapi.DeleteRestaurantReviewResponseObject, error) {
 	p, err := s.deleteReview(restaurantSubject, req.RestaurantId, req.ReviewId, stateFrom(ctx).user)
 	if err != nil {
 		return nil, err
@@ -421,13 +421,13 @@ func (s *Server) DeleteRestaurantReview(ctx context.Context, req reviewsapi.Dele
 	if p != nil {
 		switch p.status() {
 		case http.StatusNotFound:
-			return reviewsapi.DeleteRestaurantReview404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.DeleteRestaurantReview404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		case http.StatusForbidden:
-			return reviewsapi.DeleteRestaurantReview403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
+			return oliveapi.DeleteRestaurantReview403ApplicationProblemPlusJSONResponse{ForbiddenApplicationProblemPlusJSONResponse: p.forbidden()}, nil
 		}
 		return nil, p.unexpected()
 	}
-	return reviewsapi.DeleteRestaurantReview204Response{}, nil
+	return oliveapi.DeleteRestaurantReview204Response{}, nil
 }
 
 // deleteReview lets only the creator delete a review. The problem is a 403
@@ -482,14 +482,14 @@ func (sub subject) reviewPath(parentID, reviewID string) string {
 	return sub.path(parentID) + "/reviews/" + reviewID
 }
 
-func createInput(body *reviewsapi.RestaurantReviewCreate) reviewInput {
+func createInput(body *oliveapi.RestaurantReviewCreate) reviewInput {
 	return reviewInput{
 		scores: map[string]int{"space": body.Space, "service": body.Service, "food": body.Food, "price": body.Price},
 		date:   &body.Date, title: &body.Title, feedback: optional(body.Feedback),
 	}
 }
 
-func patchInput(body *reviewsapi.RestaurantReviewPatch) reviewInput {
+func patchInput(body *oliveapi.RestaurantReviewPatch) reviewInput {
 	in := reviewInput{scores: map[string]int{}, date: body.Date, title: body.Title, feedback: body.Feedback}
 	setScore(in.scores, "space", body.Space)
 	setScore(in.scores, "service", body.Service)
@@ -529,19 +529,19 @@ func (in reviewInput) apply(r *core.Record) bool {
 
 // toReview gives an empty photos array for nil photos. The spec requires
 // the array.
-func toReview(r *core.Record, creator *core.Record, restaurantName string, photos []reviewsapi.Photo) (reviewsapi.RestaurantReview, error) {
+func toReview(r *core.Record, creator *core.Record, restaurantName string, photos []oliveapi.Photo) (oliveapi.RestaurantReview, error) {
 	if creator == nil {
-		return reviewsapi.RestaurantReview{}, fmt.Errorf("review %s has no creator", r.Id)
+		return oliveapi.RestaurantReview{}, fmt.Errorf("review %s has no creator", r.Id)
 	}
 	if restaurantName == "" {
-		return reviewsapi.RestaurantReview{}, fmt.Errorf("review %s has no restaurant", r.Id)
+		return oliveapi.RestaurantReview{}, fmt.Errorf("review %s has no restaurant", r.Id)
 	}
 	if photos == nil {
-		photos = []reviewsapi.Photo{}
+		photos = []oliveapi.Photo{}
 	}
 	space, service, food, price := r.GetInt("space"), r.GetInt("service"), r.GetInt("food"), r.GetInt("price")
 	// TestOverallColumnEqualsResponse keeps the overall column equal to this.
-	return reviewsapi.RestaurantReview{
+	return oliveapi.RestaurantReview{
 		Id: r.Id, Restaurant: r.GetString("restaurant"), RestaurantName: restaurantName,
 		Date: r.GetString("date"), Overall: float64(space+service+food+price) / 4,
 		Space: space, Service: service, Food: food, Price: price,
@@ -552,14 +552,14 @@ func toReview(r *core.Record, creator *core.Record, restaurantName string, photo
 
 // dateComparisons compares the text of the dates. The form YYYY-MM-DD sorts
 // like the dates.
-func dateComparisons(r *reviewsapi.DateRange) []comparison {
+func dateComparisons(r *oliveapi.DateRange) []comparison {
 	if r == nil {
 		return nil
 	}
 	return comparisons(r.Lt, r.Lte, r.Eq, r.Gte, r.Gt)
 }
 
-func scoreComparisons(r *reviewsapi.ScoreRange) []comparison {
+func scoreComparisons(r *oliveapi.ScoreRange) []comparison {
 	if r == nil {
 		return nil
 	}

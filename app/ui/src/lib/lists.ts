@@ -1,4 +1,4 @@
-import type { SavedList } from '@reviews/sdk'
+import type { SavedList } from '@olive/sdk'
 import { apiFailure, failureText, fieldErrors, listsApi } from './api'
 import { formatCount } from './format'
 

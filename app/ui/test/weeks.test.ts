@@ -1,4 +1,4 @@
-import type { PantryItemReview, Photo, RecipeReview, RestaurantReview } from '@reviews/sdk'
+import type { PantryItemReview, Photo, RecipeReview, RestaurantReview } from '@olive/sdk'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { formatScore } from '@/lib/format'
 import {

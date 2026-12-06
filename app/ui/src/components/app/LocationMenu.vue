@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Place } from '@reviews/sdk'
+import type { Place } from '@olive/sdk'
 import { LocateFixedIcon, MapPinIcon } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import PlaceResults from '@/components/app/PlaceResults.vue'

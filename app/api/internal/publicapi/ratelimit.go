@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 )
 
 // rateLimiter counts requests per key in fixed time windows.
@@ -109,9 +109,9 @@ func clientKey(ip string) string {
 
 // tooManyRequests changes wait to whole seconds for the Retry-After header.
 // The minimum is 1.
-func tooManyRequests(wait time.Duration, detail string) reviewsapi.TooManyRequestsApplicationProblemPlusJSONResponse {
-	return reviewsapi.TooManyRequestsApplicationProblemPlusJSONResponse{
+func tooManyRequests(wait time.Duration, detail string) oliveapi.TooManyRequestsApplicationProblemPlusJSONResponse {
+	return oliveapi.TooManyRequestsApplicationProblemPlusJSONResponse{
 		Body:    newProblem(http.StatusTooManyRequests, detail),
-		Headers: reviewsapi.TooManyRequestsResponseHeaders{RetryAfter: max(1, int(math.Ceil(wait.Seconds())))},
+		Headers: oliveapi.TooManyRequestsResponseHeaders{RetryAfter: max(1, int(math.Ceil(wait.Seconds())))},
 	}
 }

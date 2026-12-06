@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/pocketbase/dbx"
 	"github.com/pocketbase/pocketbase/core"
 )
@@ -75,7 +75,7 @@ func TestPantryItemsMigration(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		doc, err := reviewsapi.GetSwagger()
+		doc, err := oliveapi.GetSwagger()
 		if err != nil {
 			t.Fatal(err)
 		}

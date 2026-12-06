@@ -13,7 +13,7 @@ import (
 	"strings"
 
 	"github.com/baumac/olive/app/api/internal/subjects"
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/oapi-codegen/nullable"
 	"github.com/pocketbase/dbx"
 	"github.com/pocketbase/pocketbase/core"
@@ -211,7 +211,7 @@ func metersPerLongitude(latitude float64) float64 {
 
 // near keeps the restaurants at most the radius from the point. Without a
 // radius, it keeps all restaurants.
-func (w *where) near(n *reviewsapi.NearFilter) {
+func (w *where) near(n *oliveapi.NearFilter) {
 	if n == nil || n.Radius == nil {
 		return
 	}
@@ -225,7 +225,7 @@ func (w *where) near(n *reviewsapi.NearFilter) {
 
 // distanceSort sorts by the squared distance from the point of n. The SQL
 // text has the numbers, not parameters.
-func distanceSort(n *reviewsapi.NearFilter) sortField {
+func distanceSort(n *oliveapi.NearFilter) sortField {
 	sql := func(v float64) string { return strconv.FormatFloat(v, 'g', -1, 64) }
 	expr := squaredDistance(sql(n.Latitude), sql(n.Longitude), sql(metersPerDegree), sql(metersPerLongitude(n.Latitude)))
 	return func(desc bool) []sortKey {
@@ -235,7 +235,7 @@ func distanceSort(n *reviewsapi.NearFilter) sortField {
 
 // within keeps the restaurants in the box. A box with west after east goes
 // across the 180th meridian.
-func (w *where) within(b *reviewsapi.WithinFilter) {
+func (w *where) within(b *oliveapi.WithinFilter) {
 	if b == nil {
 		return
 	}

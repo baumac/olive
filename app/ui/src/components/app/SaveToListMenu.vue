@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SavedList } from '@reviews/sdk'
+import type { SavedList } from '@olive/sdk'
 import { ListPlusIcon } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'

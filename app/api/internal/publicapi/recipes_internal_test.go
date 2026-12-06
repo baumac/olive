@@ -5,13 +5,13 @@ import (
 	"strings"
 	"testing"
 
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/pocketbase/pocketbase/core"
 )
 
 func TestWithDetailsKeepsTheSummary(t *testing.T) {
 	t.Parallel()
-	var sum reviewsapi.RecipeSummary
+	var sum oliveapi.RecipeSummary
 	if err := json.Unmarshal([]byte(`{"id":"c4r8e2p6i0s3t7a","name":"Dal","description":"Red","tags":["lentils"],
 		"source":"https://dal.example","total_time":30,"servings":2,"creator":{"id":"u5n1c8r3t6y0b2e","name":"Ana"},
 		"review_count":1,"rating":{"overall":8,"taste":8,"ease":8,"instructions":8,"value":8},"cover":null,"favorite":true,

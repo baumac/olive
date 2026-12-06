@@ -8,7 +8,7 @@ import (
 	"net/http"
 
 	"github.com/baumac/olive/app/api/internal/history"
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/oapi-codegen/nullable"
 	"github.com/pocketbase/dbx"
 	"github.com/pocketbase/pocketbase/core"
@@ -18,14 +18,14 @@ import (
 // or a PantryItemVersion.
 // Before and After have only the changed properties.
 type versionItem struct {
-	ID      string              `json:"id"`
-	Number  int                 `json:"number"`
-	Action  string              `json:"action"`
-	Source  string              `json:"source"`
-	Editor  *reviewsapi.Creator `json:"editor"`
-	Before  map[string]any      `json:"before"`
-	After   map[string]any      `json:"after"`
-	Created string              `json:"created"`
+	ID      string            `json:"id"`
+	Number  int               `json:"number"`
+	Action  string            `json:"action"`
+	Source  string            `json:"source"`
+	Editor  *oliveapi.Creator `json:"editor"`
+	Before  map[string]any    `json:"before"`
+	After   map[string]any    `json:"after"`
+	Created string            `json:"created"`
 }
 
 // remarshal changes the version items to the item type of the response.
@@ -38,7 +38,7 @@ func remarshal[T any](items []versionItem) ([]T, error) {
 	return out, json.Unmarshal(b, &out)
 }
 
-func (s *Server) ListRestaurantVersions(_ context.Context, req reviewsapi.ListRestaurantVersionsRequestObject) (reviewsapi.ListRestaurantVersionsResponseObject, error) {
+func (s *Server) ListRestaurantVersions(_ context.Context, req oliveapi.ListRestaurantVersionsRequestObject) (oliveapi.ListRestaurantVersionsResponseObject, error) {
 	versions, next, p, err := s.versionPage(restaurantSubject, req.RestaurantId, req.Params.Cursor, req.Params.Limit)
 	if err != nil {
 		return nil, err
@@ -46,20 +46,20 @@ func (s *Server) ListRestaurantVersions(_ context.Context, req reviewsapi.ListRe
 	if p != nil {
 		switch p.status() {
 		case http.StatusBadRequest:
-			return reviewsapi.ListRestaurantVersions400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: p.badRequest()}, nil
+			return oliveapi.ListRestaurantVersions400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: p.badRequest()}, nil
 		case http.StatusNotFound:
-			return reviewsapi.ListRestaurantVersions404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.ListRestaurantVersions404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		}
 		return nil, p.unexpected()
 	}
-	items, err := remarshal[reviewsapi.RestaurantVersion](versions)
+	items, err := remarshal[oliveapi.RestaurantVersion](versions)
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.ListRestaurantVersions200JSONResponse{Items: items, NextCursor: next}, nil
+	return oliveapi.ListRestaurantVersions200JSONResponse{Items: items, NextCursor: next}, nil
 }
 
-func (s *Server) ListRecipeVersions(_ context.Context, req reviewsapi.ListRecipeVersionsRequestObject) (reviewsapi.ListRecipeVersionsResponseObject, error) {
+func (s *Server) ListRecipeVersions(_ context.Context, req oliveapi.ListRecipeVersionsRequestObject) (oliveapi.ListRecipeVersionsResponseObject, error) {
 	versions, next, p, err := s.versionPage(recipeSubject, req.RecipeId, req.Params.Cursor, req.Params.Limit)
 	if err != nil {
 		return nil, err
@@ -67,20 +67,20 @@ func (s *Server) ListRecipeVersions(_ context.Context, req reviewsapi.ListRecipe
 	if p != nil {
 		switch p.status() {
 		case http.StatusBadRequest:
-			return reviewsapi.ListRecipeVersions400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: p.badRequest()}, nil
+			return oliveapi.ListRecipeVersions400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: p.badRequest()}, nil
 		case http.StatusNotFound:
-			return reviewsapi.ListRecipeVersions404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.ListRecipeVersions404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		}
 		return nil, p.unexpected()
 	}
-	items, err := remarshal[reviewsapi.RecipeVersion](versions)
+	items, err := remarshal[oliveapi.RecipeVersion](versions)
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.ListRecipeVersions200JSONResponse{Items: items, NextCursor: next}, nil
+	return oliveapi.ListRecipeVersions200JSONResponse{Items: items, NextCursor: next}, nil
 }
 
-func (s *Server) ListPantryItemVersions(_ context.Context, req reviewsapi.ListPantryItemVersionsRequestObject) (reviewsapi.ListPantryItemVersionsResponseObject, error) {
+func (s *Server) ListPantryItemVersions(_ context.Context, req oliveapi.ListPantryItemVersionsRequestObject) (oliveapi.ListPantryItemVersionsResponseObject, error) {
 	versions, next, p, err := s.versionPage(pantryItemSubject, req.PantryItemId, req.Params.Cursor, req.Params.Limit)
 	if err != nil {
 		return nil, err
@@ -88,17 +88,17 @@ func (s *Server) ListPantryItemVersions(_ context.Context, req reviewsapi.ListPa
 	if p != nil {
 		switch p.status() {
 		case http.StatusBadRequest:
-			return reviewsapi.ListPantryItemVersions400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: p.badRequest()}, nil
+			return oliveapi.ListPantryItemVersions400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: p.badRequest()}, nil
 		case http.StatusNotFound:
-			return reviewsapi.ListPantryItemVersions404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
+			return oliveapi.ListPantryItemVersions404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: p.notFound()}, nil
 		}
 		return nil, p.unexpected()
 	}
-	items, err := remarshal[reviewsapi.PantryItemVersion](versions)
+	items, err := remarshal[oliveapi.PantryItemVersion](versions)
 	if err != nil {
 		return nil, err
 	}
-	return reviewsapi.ListPantryItemVersions200JSONResponse{Items: items, NextCursor: next}, nil
+	return oliveapi.ListPantryItemVersions200JSONResponse{Items: items, NextCursor: next}, nil
 }
 
 // versionPage gets one page of the versions of a parent, the newest first.

@@ -92,7 +92,7 @@ func TestWatchAppURL(t *testing.T) {
 	if err := app.OnServe().Trigger(&core.ServeEvent{App: app}, func(*core.ServeEvent) error { return nil }); err != nil {
 		t.Fatal(err)
 	}
-	for _, appURL := range []string{"http://localhost:8090", "https://reviews.example.com", "http://127.0.0.1:8090"} {
+	for _, appURL := range []string{"http://localhost:8090", "https://olive.example.com", "http://127.0.0.1:8090"} {
 		app.Settings().Meta.AppURL = appURL
 		if err := app.Save(app.Settings()); err != nil {
 			t.Fatal(err)

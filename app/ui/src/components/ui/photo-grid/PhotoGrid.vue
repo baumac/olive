@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Photo } from '@reviews/sdk'
+import type { Photo } from '@olive/sdk'
 import { ImageOffIcon } from 'lucide-vue-next'
 import { ref } from 'vue'
 import { Skeleton } from '@/components/ui/skeleton'

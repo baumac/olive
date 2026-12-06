@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Place } from '@reviews/sdk'
+import type { Place } from '@olive/sdk'
 import type { PlaceSearchState } from '@/composables/usePlaceSearch'
 import { formatCount } from '@/lib/format'
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Photo } from '@reviews/sdk'
+import type { Photo } from '@olive/sdk'
 import { ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { PhotoGrid } from '@/components/ui/photo-grid'

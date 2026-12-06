@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	reviewsapi "github.com/baumac/olive/specs/api/sdk/server/go"
+	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/getkin/kin-openapi/openapi3filter"
 	"github.com/pocketbase/pocketbase/core"
 	"golang.org/x/crypto/bcrypt"
@@ -93,7 +93,7 @@ var rateLimitNames = []string{"sign-in", "photo-upload", "place-search", "create
 // status. A failed write changes no data.
 var failureRefunds = map[string]bool{"create": true, "edit": true}
 
-// Server implements reviewsapi.StrictServerInterface.
+// Server implements oliveapi.StrictServerInterface.
 type Server struct {
 	app      core.App
 	spec     *apiSpec
@@ -113,7 +113,7 @@ type Server struct {
 	dummyHash []byte
 }
 
-var _ reviewsapi.StrictServerInterface = (*Server)(nil)
+var _ oliveapi.StrictServerInterface = (*Server)(nil)
 
 // Register mounts the Public API on the router of app under /v1.
 func Register(app core.App, opts Options) {
@@ -218,14 +218,14 @@ func newServer(app core.App, opts Options, post *postman) (*Server, error) {
 // Handler returns the HTTP handler of the Public API.
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
-	strict := reviewsapi.NewStrictHandlerWithOptions(s, nil, reviewsapi.StrictHTTPServerOptions{
+	strict := oliveapi.NewStrictHandlerWithOptions(s, nil, oliveapi.StrictHTTPServerOptions{
 		// The checks in prepare find all body errors that a client can cause.
 		RequestErrorHandlerFunc: func(w http.ResponseWriter, _ *http.Request, _ error) {
 			writeProblem(w, newProblem(http.StatusBadRequest, "The request body is not valid."))
 		},
 		ResponseErrorHandlerFunc: s.serverError,
 	})
-	reviewsapi.HandlerWithOptions(strict, reviewsapi.StdHTTPServerOptions{
+	oliveapi.HandlerWithOptions(strict, oliveapi.StdHTTPServerOptions{
 		BaseURL:    basePath,
 		BaseRouter: mux,
 		ErrorHandlerFunc: func(w http.ResponseWriter, _ *http.Request, err error) {
@@ -399,7 +399,7 @@ func (s *Server) serveOperation(w http.ResponseWriter, mux *http.ServeMux, op *o
 	}
 	if op.approval && !st.user.GetBool("approved") {
 		p := newProblem(http.StatusForbidden, notApproved)
-		code := reviewsapi.ProblemCodeNotApproved
+		code := oliveapi.ProblemCodeNotApproved
 		p.Code = &code
 		writeProblem(w, p)
 		return
@@ -507,11 +507,11 @@ func clientIP(r *http.Request) string {
 // paramErrorDetail names the parameter of a binder error. The binder text
 // names Go parser details. These are not for people.
 func paramErrorDetail(err error) string {
-	var format *reviewsapi.InvalidParamFormatError
+	var format *oliveapi.InvalidParamFormatError
 	if errors.As(err, &format) {
 		return "The parameter " + format.ParamName + " is not valid."
 	}
-	var many *reviewsapi.TooManyValuesForParamError
+	var many *oliveapi.TooManyValuesForParamError
 	if errors.As(err, &many) {
 		return "The query parameter " + many.ParamName + " can occur only one time."
 	}
