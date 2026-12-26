@@ -13,9 +13,8 @@ import { listsApi, pantryApi, recipesApi, restaurantsApi, reviewersApi } from '@
 import { formatMinutes, formatScore } from '@/lib/format'
 import { listCountText } from '@/lib/lists'
 import { recipeFilterParams } from '@/lib/recipeFilters'
-import { recipeReviewFilterParams, reviewFilterDefsOf } from '@/lib/reviewFilters'
+import { reviewFilterDefsOf, reviewFilterParamsOf } from '@/lib/reviewFilters'
 import { kindOf, parentNameOf, reviewPathOf } from '@/lib/reviewKinds'
-import { overallOf, recipeScoreFields } from '@/lib/reviews'
 import { clearSession, saveSession } from '@/lib/session'
 import { checkIngredients, checkStep, checkWholeNumber, ingredientLines } from '@/lib/validation'
 import ListPage from '@/pages/ListPage.vue'
@@ -36,7 +35,7 @@ const recipe: Recipe = {
   servings: 3,
   creator: { id: 'u5n1c8r3t6y0b2e', name: 'Ana' },
   reviewCount: 1,
-  rating: { overall: 8.3, taste: 9, ease: 8, instructions: 8, value: 8 },
+  rating: { taste: 9, ease: 8, instructions: 8, value: 8 },
   cover: null,
   favorite: false,
   ownReviewCount: 0,
@@ -49,7 +48,6 @@ const review: RecipeReview = {
   recipe: recipe.id,
   recipeName: recipe.name,
   date: '2024-11-06',
-  overall: 8.25,
   taste: 9,
   ease: 8,
   instructions: 8,
@@ -90,15 +88,18 @@ describe('recipe helpers', () => {
   })
 
   it('changes the recipe filters to the parameters of the SDK', () => {
-    expect(recipeFilterParams({ search: 'eggs', tags: ['breakfast'], overall: '8', total_time: '30', list: 'l7d2f9h4j1k8m3p' })).toEqual({
+    expect(recipeFilterParams({ search: 'eggs', tags: ['breakfast'], taste: '9', ease: '7', instructions: '6', value: '5', total_time: '30', list: 'l7d2f9h4j1k8m3p' })).toEqual({
       search: 'eggs',
       tagsHasAny: ['breakfast'],
-      overall: { gte: 8 },
+      taste: { gte: 9 },
+      ease: { gte: 7 },
+      instructions: { gte: 6 },
+      value: { gte: 5 },
       totalTime: { lte: 30 },
       listEq: 'l7d2f9h4j1k8m3p',
     })
-    expect(recipeReviewFilterParams({ taste: '7' })).toMatchObject({ taste: { gte: 7 }, ease: undefined })
-    expect(reviewFilterDefsOf('recipe').map((d) => d.key)).toEqual(['search', 'overall', 'taste', 'ease', 'instructions', 'value'])
+    expect(reviewFilterParamsOf('recipe', { taste: '7' })).toEqual({ search: undefined, taste: { gte: 7 } })
+    expect(reviewFilterDefsOf('recipe').map((d) => d.key)).toEqual(['search', 'taste', 'ease', 'instructions', 'value'])
   })
 
   it('checks the ingredients, the steps, and the numbers', () => {
@@ -111,11 +112,6 @@ describe('recipe helpers', () => {
     expect(checkWholeNumber('', 1, 100)).toBe('')
     expect(checkWholeNumber('1.5', 1, 100)).toBe('Enter a whole number from 1 to 100.')
     expect(checkWholeNumber('101', 1, 100)).toBe('Enter a whole number from 1 to 100.')
-  })
-
-  it('gives the overall of the four recipe scores', () => {
-    expect(overallOf({ taste: 9, ease: 8, instructions: 8, value: 8 }, recipeScoreFields)).toBe(8.3)
-    expect(overallOf({ taste: 9, ease: 8, instructions: 8, value: null }, recipeScoreFields)).toBeNull()
   })
 
   it('knows the kind and the paths of a recipe review', () => {
@@ -168,7 +164,7 @@ describe('ReviewCard of a recipe review', () => {
     expect(w.get('h3 a').attributes('href')).toBe('/recipes/c4r8e2p6i0s3t7a/reviews/v2k6m0p4r8t1w5y')
     expect(w.text()).toContain('Shakshuka')
     expect(w.text()).toContain('Cooked on 6 Nov 2024')
-    expect(w.findAll('[role=img]').map((s) => s.attributes('aria-label'))).toEqual([`Overall: ${formatScore(review.overall)} out of 10`])
+    expect(w.findAll('[role=img]').map((s) => s.attributes('aria-label'))).toEqual([`Taste: ${formatScore(review.taste)} out of 10`])
   })
 })
 
@@ -293,7 +289,7 @@ describe('recipe parts of the list and reviewer pages', () => {
     const remove = vi.spyOn(listsApi, 'removeListRecipe').mockResolvedValue()
     const w = mount(ListPage, { props: { listId: list.id }, global: { plugins: [await routerAt(`/lists/${list.id}`)] }, attachTo: attach() })
     await flushPromises()
-    expect(recipes.mock.calls[0]![0]).toMatchObject({ listEq: list.id, sort: '-overall' })
+    expect(recipes.mock.calls[0]![0]).toMatchObject({ listEq: list.id, sort: '-taste' })
     expect(w.text()).toContain('A list by Ana')
     expect(w.text()).toContain('1 recipe')
     expect(w.get('h3 a').attributes('href')).toBe(`/recipes/${recipe.id}`)
@@ -310,13 +306,13 @@ describe('recipe parts of the list and reviewer pages', () => {
       id: ana.id,
       name: 'Ana',
       restaurantReviewCount: 0,
-      restaurantAverageOverall: null,
+      restaurantAverageFood: null,
       restaurantCount: 0,
       recipeReviewCount: 2,
-      recipeAverageOverall: 7.5,
+      recipeAverageTaste: 8.5,
       recipeCount: 1,
       pantryItemReviewCount: 0,
-      pantryItemAverageOverall: null,
+      pantryItemAverageTaste: null,
       pantryItemCount: 0,
       listCount: 1,
     })
@@ -325,7 +321,7 @@ describe('recipe parts of the list and reviewer pages', () => {
     const added = vi.spyOn(recipesApi, 'listRecipes').mockResolvedValue({ items: [recipe], nextCursor: null })
     const w = mount(ReviewerPage, { props: { reviewerId: ana.id }, global: { plugins: [await routerAt(`/reviewers/${ana.id}?kind=recipes`)] }, attachTo: attach() })
     await flushPromises()
-    expect(w.find('[aria-label="Average recipe score: 7.5 out of 10"]').exists()).toBe(true)
+    expect(w.find('[aria-label="Average recipe taste score: 8.5 out of 10"]').exists()).toBe(true)
     expect(w.text()).toContain('0 visits · 2 cooks · 0 tastings · 1 list')
     expect(w.findAll('h2').map((h) => h.text())).toContain('Recipes added')
     expect(added.mock.calls[0]![0]).toMatchObject({ creatorEq: ana.id, sort: '-created' })

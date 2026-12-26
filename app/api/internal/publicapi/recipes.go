@@ -33,7 +33,7 @@ var recipeSubject = newSubject(subject{
 
 var recipeSorts = map[string]sortField{
 	"name":       textSort("recipes", "name"),
-	"overall":    recipeSubject.overallSort,
+	"taste":      recipeSubject.mainScoreSort,
 	"relevance":  relevanceSort,
 	"total_time": totalTimeSort,
 	"created":    columnSort("recipes", "created"),
@@ -73,7 +73,8 @@ func (s *Server) ListRecipes(ctx context.Context, req oliveapi.ListRecipesReques
 	if detail != "" {
 		return bad(detail)
 	}
-	if detail := overallDetail(p.Overall); detail != "" {
+	averages := averageRanges{"taste": p.Taste, "ease": p.Ease, "instructions": p.Instructions, "value": p.Value}
+	if detail := averages.detail(); detail != "" {
 		return bad(detail)
 	}
 	p.Limit, p.Cursor, p.Sort = nil, nil, &sort
@@ -88,10 +89,7 @@ func (s *Server) ListRecipes(ctx context.Context, req oliveapi.ListRecipesReques
 
 	w := newWhere()
 	search.filter(w)
-	if p.Overall != nil || sortsBy(sort, "overall") {
-		w.joinOverall(recipeSubject)
-	}
-	w.compare(recipeSubject.overallColumn(), averageComparisons(p.Overall))
+	w.averageFilters(recipeSubject, sort, averages)
 	w.compare(totalTimeColumn, totalTimeComparisons(p.TotalTime))
 	w.tagFilters(recipeSubject, p.TagsHas, p.TagsHasAny, p.TagsHasAll)
 	w.idFilters("recipes", "creator", p.CreatorEq, p.CreatorIn)
@@ -384,7 +382,6 @@ func (s *Server) DeleteRecipe(ctx context.Context, req oliveapi.DeleteRecipeRequ
 type recipeRating struct {
 	Recipe       string  `db:"recipe"`
 	Count        int     `db:"count"`
-	Overall      float64 `db:"overall"`
 	Taste        float64 `db:"taste"`
 	Ease         float64 `db:"ease"`
 	Instructions float64 `db:"instructions"`
@@ -392,7 +389,7 @@ type recipeRating struct {
 }
 
 func (r recipeRating) toAPI() oliveapi.RecipeRating {
-	return oliveapi.RecipeRating{Overall: r.Overall, Taste: r.Taste, Ease: r.Ease, Instructions: r.Instructions, Value: r.Value}
+	return oliveapi.RecipeRating{Taste: r.Taste, Ease: r.Ease, Instructions: r.Instructions, Value: r.Value}
 }
 
 // recipeOf gives one recipe with its ingredients and its steps.

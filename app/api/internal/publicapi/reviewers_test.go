@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-func TestReviewOverall(t *testing.T) {
+func TestReviewsByFood(t *testing.T) {
 	t.Parallel()
 	e := newEnv(t, testOptions)
 	ana := e.signUp("ana@example.com", "Ana")
@@ -22,29 +22,25 @@ func TestReviewOverall(t *testing.T) {
 	e.createReview(joe.Token, id, `{"date":"2024-11-06","space":7,"service":9,"food":8,"price":6,"title":"High"}`)
 	e.createReview(sam.Token, id, `{"date":"2024-11-06","space":7,"service":7,"food":7,"price":7,"title":"Mid"}`)
 
-	if low["overall"] != 5.5 {
-		t.Errorf("create: overall %v, want 5.5", low["overall"])
+	if _, ok := low["overall"]; ok {
+		t.Errorf("create: the review has an overall: %v", low)
 	}
 	lowPath := reviews + "/" + low["id"].(string)
-	patched := e.expect(request{method: "PATCH", path: lowPath, body: `{"service":6}`, token: ana.Token}, http.StatusOK).object(t)
-	if patched["overall"] != 5.75 {
-		t.Errorf("patch: overall %v, want 5.75", patched["overall"])
-	}
-	if got := e.expect(request{method: "GET", path: lowPath}, http.StatusOK).object(t)["overall"]; got != 5.75 {
-		t.Errorf("get: overall %v, want 5.75", got)
+	patched := e.expect(request{method: "PATCH", path: lowPath, body: `{"food":5}`, token: ana.Token}, http.StatusOK).object(t)
+	if patched["food"] != 5.0 {
+		t.Errorf("patch: food %v, want 5", patched["food"])
 	}
 
 	restaurant := e.expect(request{method: "GET", path: "/v1/restaurants/" + id}, http.StatusOK).object(t)
-	if got := restaurant["rating"].(map[string]any)["overall"]; got != 6.8 {
-		t.Errorf("rating.overall %v, want 6.8, the average of 5.75, 7.5, and 7", got)
+	if got := restaurant["rating"].(map[string]any)["food"]; got != 6.7 {
+		t.Errorf("rating.food %v, want 6.7, the average of 5, 8, and 7", got)
 	}
 
 	list := func(path string) string {
 		t.Helper()
 		var p struct {
 			Items []struct {
-				Title   string  `json:"title"`
-				Overall float64 `json:"overall"`
+				Title string `json:"title"`
 			} `json:"items"`
 		}
 		e.expect(request{method: "GET", path: path}, http.StatusOK).decode(t, &p)
@@ -56,12 +52,12 @@ func TestReviewOverall(t *testing.T) {
 	}
 	joeReviews := "/v1/reviewers/" + joe.User.ID + "/restaurant-reviews"
 	for query, want := range map[string]struct{ all, joe string }{
-		"sort=overall":                 {"Low,Mid,High", "High"},
-		"sort=-overall":                {"High,Mid,Low", "High"},
-		"overall[eq]=7.5":              {"High", "High"},
-		"overall[eq]=5.75":             {"Low", ""},
-		"overall[gte]=7&sort=-overall": {"High,Mid", "High"},
-		"overall[lt]=7":                {"Low", ""},
+		"sort=food":              {"Low,Mid,High", "High"},
+		"sort=-food,-date":       {"High,Mid,Low", "High"},
+		"food[eq]=8":             {"High", "High"},
+		"food[eq]=5":             {"Low", ""},
+		"food[gte]=7&sort=-food": {"High,Mid", "High"},
+		"food[lt]=7":             {"Low", ""},
 	} {
 		for path, want := range map[string]string{reviews: want.all, "/v1/restaurant-reviews": want.all, joeReviews: want.joe} {
 			if got := list(path + "?" + query); got != want {
@@ -70,13 +66,13 @@ func TestReviewOverall(t *testing.T) {
 		}
 	}
 
-	first := e.expect(request{method: "GET", path: reviews + "?sort=-overall&limit=2"}, http.StatusOK).object(t)
+	first := e.expect(request{method: "GET", path: reviews + "?sort=-food,-date&limit=2"}, http.StatusOK).object(t)
 	cursor := url.QueryEscape(first["next_cursor"].(string))
-	if got := list(reviews + "?sort=-overall&limit=2&cursor=" + cursor); got != "Low" {
-		t.Errorf("second page by overall: %q", got)
+	if got := list(reviews + "?sort=-food,-date&limit=2&cursor=" + cursor); got != "Low" {
+		t.Errorf("second page by food: %q", got)
 	}
 
-	for _, query := range []string{"overall[gte]=0.5", "overall[gte]=x", "overall[gte]=NaN", "sort=-overalls"} {
+	for _, query := range []string{"food[gte]=0.5", "food[gte]=x", "sort=-overall", "overall[gte]=5"} {
 		e.expect(request{method: "GET", path: reviews + "?" + query}, http.StatusBadRequest)
 	}
 	e.expect(request{method: "PATCH", path: lowPath, body: `{"overall":9}`, token: ana.Token}, http.StatusBadRequest)
@@ -100,10 +96,9 @@ func TestReviewers(t *testing.T) {
 
 	t.Run("the profile has only public fields", func(t *testing.T) {
 		got := e.expect(request{method: "GET", path: "/v1/reviewers/" + ana.User.ID}, http.StatusOK).object(t)
-		// The overall values of Ana are 4.25 and 7.5.
-		want := map[string]any{"id": ana.User.ID, "name": "Ana", "restaurant_review_count": 2.0, "restaurant_average_overall": 5.9, "restaurant_count": 1.0,
-			"recipe_review_count": 0.0, "recipe_average_overall": nil, "recipe_count": 0.0,
-			"pantry_item_review_count": 0.0, "pantry_item_average_overall": nil, "pantry_item_count": 0.0, "list_count": 1.0}
+		want := map[string]any{"id": ana.User.ID, "name": "Ana", "restaurant_review_count": 2.0, "restaurant_average_food": 6.0, "restaurant_count": 1.0,
+			"recipe_review_count": 0.0, "recipe_average_taste": nil, "recipe_count": 0.0,
+			"pantry_item_review_count": 0.0, "pantry_item_average_taste": nil, "pantry_item_count": 0.0, "list_count": 1.0}
 		if len(got) != len(want) {
 			t.Errorf("profile %v, want only %v", got, want)
 		}
@@ -113,7 +108,7 @@ func TestReviewers(t *testing.T) {
 			}
 		}
 		empty := e.expect(request{method: "GET", path: "/v1/reviewers/" + sam.User.ID, token: joe.Token}, http.StatusOK).object(t)
-		average, ok := empty["restaurant_average_overall"]
+		average, ok := empty["restaurant_average_food"]
 		if empty["restaurant_review_count"] != 0.0 || !ok || average != nil || empty["restaurant_count"] != 0.0 {
 			t.Errorf("profile without reviews: %v", empty)
 		}
@@ -121,13 +116,13 @@ func TestReviewers(t *testing.T) {
 
 	t.Run("the average is rounded to one decimal", func(t *testing.T) {
 		tom := e.signUp("tom@example.com", "Tom")
-		for name, price := range map[string]int{"Tom A": 8, "Tom B": 7, "Tom C": 7} {
+		for name, food := range map[string]int{"Tom A": 8, "Tom B": 7, "Tom C": 7} {
 			id := e.createRestaurant(tom.Token, fmt.Sprintf(`{"name":%q}`, name))["id"].(string)
-			e.createReview(tom.Token, id, fmt.Sprintf(`{"date":"2024-11-06","space":7,"service":7,"food":7,"price":%d,"title":"T"}`, price))
+			e.createReview(tom.Token, id, fmt.Sprintf(`{"date":"2024-11-06","space":7,"service":7,"food":%d,"price":7,"title":"T"}`, food))
 		}
 		got := e.expect(request{method: "GET", path: "/v1/reviewers/" + tom.User.ID}, http.StatusOK).object(t)
-		if got["restaurant_average_overall"] != 7.1 || got["restaurant_count"] != 3.0 {
-			t.Errorf("profile %v, want an average of 7.1 for 7.25, 7, and 7, and 3 restaurants", got)
+		if got["restaurant_average_food"] != 7.3 || got["restaurant_count"] != 3.0 {
+			t.Errorf("profile %v, want an average of 7.3 for 8, 7, and 7, and 3 restaurants", got)
 		}
 		var page struct {
 			Items []struct {

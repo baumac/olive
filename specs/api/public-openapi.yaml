@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Olive Public API
-  version: 1.0.0
+  version: 2.0.0
   description: |
     The Public API lets users sign up, sign in, and review restaurants, recipes, and pantry items.
 
@@ -23,6 +23,7 @@ info:
     The first number of the version changes when a change can break a client.
 
     - Version 1.0.0 is the first release.
+    - Version 2.0.0 removes `overall` from the reviews, the ratings, the reviewers, the filters, and the sorts. The lists of restaurants, recipes, and pantry items get a filter for each score and a sort by `food` or `taste`.
 
 servers:
   - url: /v1
@@ -540,7 +541,10 @@ paths:
         - $ref: '#/components/parameters/Cursor'
         - $ref: '#/components/parameters/RestaurantSort'
         - $ref: '#/components/parameters/RestaurantSearch'
-        - $ref: '#/components/parameters/OverallFilter'
+        - $ref: '#/components/parameters/AverageFoodFilter'
+        - $ref: '#/components/parameters/AverageServiceFilter'
+        - $ref: '#/components/parameters/AverageSpaceFilter'
+        - $ref: '#/components/parameters/AveragePriceFilter'
         - $ref: '#/components/parameters/PriceLevelFilter'
         - $ref: '#/components/parameters/NearFilter'
         - $ref: '#/components/parameters/WithinFilter'
@@ -736,7 +740,6 @@ paths:
         - $ref: '#/components/parameters/ServiceFilter'
         - $ref: '#/components/parameters/FoodFilter'
         - $ref: '#/components/parameters/PriceFilter'
-        - $ref: '#/components/parameters/ReviewOverallFilter'
         - $ref: '#/components/parameters/DateFilter'
         - $ref: '#/components/parameters/CreatedFilter'
         - $ref: '#/components/parameters/UpdatedFilter'
@@ -765,7 +768,7 @@ paths:
       operationId: listRestaurantPhotos
       summary: List the photos of all reviews of a restaurant
       description: |
-        The photos of the review with the highest overall score come first.
+        The photos of the review with the highest `food` score come first.
         For an equal score, the photos of the newer review come first.
         The photos of one review are in the order of `photos` of the review.
         The first photo is the `cover` of the restaurant.
@@ -852,7 +855,6 @@ paths:
         - $ref: '#/components/parameters/ServiceFilter'
         - $ref: '#/components/parameters/FoodFilter'
         - $ref: '#/components/parameters/PriceFilter'
-        - $ref: '#/components/parameters/ReviewOverallFilter'
         - $ref: '#/components/parameters/DateFilter'
         - $ref: '#/components/parameters/CreatedFilter'
         - $ref: '#/components/parameters/UpdatedFilter'
@@ -963,7 +965,6 @@ paths:
         - $ref: '#/components/parameters/ServiceFilter'
         - $ref: '#/components/parameters/FoodFilter'
         - $ref: '#/components/parameters/PriceFilter'
-        - $ref: '#/components/parameters/ReviewOverallFilter'
         - $ref: '#/components/parameters/DateFilter'
         - $ref: '#/components/parameters/CreatedFilter'
         - $ref: '#/components/parameters/UpdatedFilter'
@@ -1006,7 +1007,6 @@ paths:
         - $ref: '#/components/parameters/EaseFilter'
         - $ref: '#/components/parameters/InstructionsFilter'
         - $ref: '#/components/parameters/ValueFilter'
-        - $ref: '#/components/parameters/ReviewOverallFilter'
         - $ref: '#/components/parameters/DateFilter'
         - $ref: '#/components/parameters/CreatedFilter'
         - $ref: '#/components/parameters/UpdatedFilter'
@@ -1049,7 +1049,6 @@ paths:
         - $ref: '#/components/parameters/AromaFilter'
         - $ref: '#/components/parameters/TextureFilter'
         - $ref: '#/components/parameters/ValueFilter'
-        - $ref: '#/components/parameters/ReviewOverallFilter'
         - $ref: '#/components/parameters/DateFilter'
         - $ref: '#/components/parameters/CreatedFilter'
         - $ref: '#/components/parameters/UpdatedFilter'
@@ -1429,7 +1428,10 @@ paths:
         - $ref: '#/components/parameters/Cursor'
         - $ref: '#/components/parameters/RecipeSort'
         - $ref: '#/components/parameters/RecipeSearch'
-        - $ref: '#/components/parameters/OverallFilter'
+        - $ref: '#/components/parameters/AverageTasteFilter'
+        - $ref: '#/components/parameters/AverageEaseFilter'
+        - $ref: '#/components/parameters/AverageInstructionsFilter'
+        - $ref: '#/components/parameters/AverageValueFilter'
         - $ref: '#/components/parameters/TotalTimeFilter'
         - $ref: '#/components/parameters/TagsHas'
         - $ref: '#/components/parameters/TagsHasAny'
@@ -1624,7 +1626,6 @@ paths:
         - $ref: '#/components/parameters/EaseFilter'
         - $ref: '#/components/parameters/InstructionsFilter'
         - $ref: '#/components/parameters/ValueFilter'
-        - $ref: '#/components/parameters/ReviewOverallFilter'
         - $ref: '#/components/parameters/DateFilter'
         - $ref: '#/components/parameters/CreatedFilter'
         - $ref: '#/components/parameters/UpdatedFilter'
@@ -1653,7 +1654,7 @@ paths:
       operationId: listRecipePhotos
       summary: List the photos of all reviews of a recipe
       description: |
-        The photos of the review with the highest overall score come first.
+        The photos of the review with the highest `taste` score come first.
         For an equal score, the photos of the newer review come first.
         The photos of one review are in the order of `photos` of the review.
         The first photo is the `cover` of the recipe.
@@ -1740,7 +1741,6 @@ paths:
         - $ref: '#/components/parameters/EaseFilter'
         - $ref: '#/components/parameters/InstructionsFilter'
         - $ref: '#/components/parameters/ValueFilter'
-        - $ref: '#/components/parameters/ReviewOverallFilter'
         - $ref: '#/components/parameters/DateFilter'
         - $ref: '#/components/parameters/CreatedFilter'
         - $ref: '#/components/parameters/UpdatedFilter'
@@ -2114,7 +2114,10 @@ paths:
         - $ref: '#/components/parameters/Cursor'
         - $ref: '#/components/parameters/PantryItemSort'
         - $ref: '#/components/parameters/PantryItemSearch'
-        - $ref: '#/components/parameters/OverallFilter'
+        - $ref: '#/components/parameters/AverageTasteFilter'
+        - $ref: '#/components/parameters/AverageAromaFilter'
+        - $ref: '#/components/parameters/AverageTextureFilter'
+        - $ref: '#/components/parameters/AverageValueFilter'
         - $ref: '#/components/parameters/PantryItemCategoryEq'
         - $ref: '#/components/parameters/PantryItemCategoryIn'
         - $ref: '#/components/parameters/TagsHas'
@@ -2305,7 +2308,6 @@ paths:
         - $ref: '#/components/parameters/AromaFilter'
         - $ref: '#/components/parameters/TextureFilter'
         - $ref: '#/components/parameters/ValueFilter'
-        - $ref: '#/components/parameters/ReviewOverallFilter'
         - $ref: '#/components/parameters/DateFilter'
         - $ref: '#/components/parameters/CreatedFilter'
         - $ref: '#/components/parameters/UpdatedFilter'
@@ -2334,7 +2336,7 @@ paths:
       operationId: listPantryItemPhotos
       summary: List the photos of all reviews of a pantry item
       description: |
-        The photos of the review with the highest overall score come first.
+        The photos of the review with the highest `taste` score come first.
         For an equal score, the photos of the newer review come first.
         The photos of one review are in the order of `photos` of the review.
         The first photo is the `cover` of the pantry item.
@@ -2421,7 +2423,6 @@ paths:
         - $ref: '#/components/parameters/AromaFilter'
         - $ref: '#/components/parameters/TextureFilter'
         - $ref: '#/components/parameters/ValueFilter'
-        - $ref: '#/components/parameters/ReviewOverallFilter'
         - $ref: '#/components/parameters/DateFilter'
         - $ref: '#/components/parameters/CreatedFilter'
         - $ref: '#/components/parameters/UpdatedFilter'
@@ -3475,9 +3476,9 @@ components:
         A `-` prefix sorts a property in descending order.
         Each property can occur only one time. A repeated property causes `400 Bad Request`.
         The `name` sort ignores case only for the ASCII letters `A` to `Z`.
-        The `overall` sort uses `rating.overall`. Equal values sort by the number of reviewers.
-        `-overall` puts more reviewers first. `overall` puts fewer reviewers first.
-        Sort properties after `overall` do not change the order.
+        The `food` sort uses `rating.food`. Equal values sort by the number of reviewers.
+        `-food` puts more reviewers first. `food` puts fewer reviewers first.
+        Sort properties after `food` do not change the order.
         It puts restaurants without reviews last in both directions.
         The `relevance` sort puts the best matches of `search` first. It needs `search`.
         With `search`, the default sort is `relevance`.
@@ -3486,7 +3487,7 @@ components:
         The API always adds `id` as the last sort key.
       schema:
         type: string
-        pattern: '^-?(name|overall|relevance|distance|created|updated)(,-?(name|overall|relevance|distance|created|updated))*$'
+        pattern: '^-?(name|food|relevance|distance|created|updated)(,-?(name|food|relevance|distance|created|updated))*$'
         default: '-created'
       example: 'name,-created'
     RestaurantReviewSort:
@@ -3497,14 +3498,13 @@ components:
         A `-` prefix sorts a property in descending order.
         Each property can occur only one time. A repeated property causes `400 Bad Request`.
         The `title` sort ignores case only for the ASCII letters `A` to `Z`.
-        The `overall` sort uses the `overall` value of the review.
         The `date` sort uses the `date` of the visit, then `created`.
         The `relevance` sort puts the best matches of `search` first. It needs `search`.
         With `search`, the default sort is `relevance`.
         The API always adds `id` as the last sort key.
       schema:
         type: string
-        pattern: '^-?(overall|space|service|food|price|relevance|title|date|created|updated)(,-?(overall|space|service|food|price|relevance|title|date|created|updated))*$'
+        pattern: '^-?(space|service|food|price|relevance|title|date|created|updated)(,-?(space|service|food|price|relevance|title|date|created|updated))*$'
         default: '-date'
       example: '-food,title'
 
@@ -3516,9 +3516,9 @@ components:
         A `-` prefix sorts a property in descending order.
         Each property can occur only one time. A repeated property causes `400 Bad Request`.
         The `name` sort ignores case only for the ASCII letters `A` to `Z`.
-        The `overall` sort uses `rating.overall`. Equal values sort by the number of reviewers.
-        `-overall` puts more reviewers first. `overall` puts fewer reviewers first.
-        Sort properties after `overall` do not change the order.
+        The `taste` sort uses `rating.taste`. Equal values sort by the number of reviewers.
+        `-taste` puts more reviewers first. `taste` puts fewer reviewers first.
+        Sort properties after `taste` do not change the order.
         It puts recipes without reviews last in both directions.
         The `relevance` sort puts the best matches of `search` first. It needs `search`.
         With `search`, the default sort is `relevance`.
@@ -3526,7 +3526,7 @@ components:
         The API always adds `id` as the last sort key.
       schema:
         type: string
-        pattern: '^-?(name|overall|relevance|total_time|created|updated)(,-?(name|overall|relevance|total_time|created|updated))*$'
+        pattern: '^-?(name|taste|relevance|total_time|created|updated)(,-?(name|taste|relevance|total_time|created|updated))*$'
         default: '-created'
       example: 'total_time,name'
     RecipeReviewSort:
@@ -3537,14 +3537,13 @@ components:
         A `-` prefix sorts a property in descending order.
         Each property can occur only one time. A repeated property causes `400 Bad Request`.
         The `title` sort ignores case only for the ASCII letters `A` to `Z`.
-        The `overall` sort uses the `overall` value of the review.
         The `date` sort uses the `date` of the cook, then `created`.
         The `relevance` sort puts the best matches of `search` first. It needs `search`.
         With `search`, the default sort is `relevance`.
         The API always adds `id` as the last sort key.
       schema:
         type: string
-        pattern: '^-?(overall|taste|ease|instructions|value|relevance|title|date|created|updated)(,-?(overall|taste|ease|instructions|value|relevance|title|date|created|updated))*$'
+        pattern: '^-?(taste|ease|instructions|value|relevance|title|date|created|updated)(,-?(taste|ease|instructions|value|relevance|title|date|created|updated))*$'
         default: '-date'
       example: '-taste,title'
     PantryItemSort:
@@ -3555,18 +3554,18 @@ components:
         A `-` prefix sorts a property in descending order.
         Each property can occur only one time. A repeated property causes `400 Bad Request`.
         The `name` sort ignores case only for the ASCII letters `A` to `Z`.
-        The `overall` sort uses `rating.overall`. Equal values sort by the number of reviewers.
-        `-overall` puts more reviewers first. `overall` puts fewer reviewers first.
-        Sort properties after `overall` do not change the order.
+        The `taste` sort uses `rating.taste`. Equal values sort by the number of reviewers.
+        `-taste` puts more reviewers first. `taste` puts fewer reviewers first.
+        Sort properties after `taste` do not change the order.
         It puts pantry items without reviews last in both directions.
         The `relevance` sort puts the best matches of `search` first. It needs `search`.
         With `search`, the default sort is `relevance`.
         The API always adds `id` as the last sort key.
       schema:
         type: string
-        pattern: '^-?(name|overall|relevance|created|updated)(,-?(name|overall|relevance|created|updated))*$'
+        pattern: '^-?(name|taste|relevance|created|updated)(,-?(name|taste|relevance|created|updated))*$'
         default: '-created'
-      example: '-overall,name'
+      example: '-taste'
     PantryItemReviewSort:
       name: sort
       in: query
@@ -3575,14 +3574,13 @@ components:
         A `-` prefix sorts a property in descending order.
         Each property can occur only one time. A repeated property causes `400 Bad Request`.
         The `title` sort ignores case only for the ASCII letters `A` to `Z`.
-        The `overall` sort uses the `overall` value of the review.
         The `date` sort uses the `date` of the tasting, then `created`.
         The `relevance` sort puts the best matches of `search` first. It needs `search`.
         With `search`, the default sort is `relevance`.
         The API always adds `id` as the last sort key.
       schema:
         type: string
-        pattern: '^-?(overall|taste|aroma|texture|value|relevance|title|date|created|updated)(,-?(overall|taste|aroma|texture|value|relevance|title|date|created|updated))*$'
+        pattern: '^-?(taste|aroma|texture|value|relevance|title|date|created|updated)(,-?(taste|aroma|texture|value|relevance|title|date|created|updated))*$'
         default: '-date'
       example: '-aroma,title'
 
@@ -3879,13 +3877,130 @@ components:
         $ref: '#/components/schemas/TotalTimeRange'
       example: {lte: 30}
 
-    OverallFilter:
-      name: overall
+    AverageFoodFilter:
+      name: food
       in: query
       description: |
-        Compares `rating.overall`, the rounded value of the response.
-        Each key is an operator, for example `overall[gte]=`.
-        A restaurant, a recipe, or a pantry item without reviews matches no `overall` filter.
+        Compares `rating.food`, the rounded value of the response.
+        Each key is an operator, for example `food[gte]=`.
+        A restaurant without reviews matches no `food` filter.
+      style: deepObject
+      explode: true
+      schema:
+        $ref: '#/components/schemas/AverageRange'
+      example: {gte: 7.5}
+
+    AverageServiceFilter:
+      name: service
+      in: query
+      description: |
+        Compares `rating.service`, the rounded value of the response.
+        Each key is an operator, for example `service[gte]=`.
+        A restaurant without reviews matches no `service` filter.
+      style: deepObject
+      explode: true
+      schema:
+        $ref: '#/components/schemas/AverageRange'
+      example: {gte: 7.5}
+
+    AverageSpaceFilter:
+      name: space
+      in: query
+      description: |
+        Compares `rating.space`, the rounded value of the response.
+        Each key is an operator, for example `space[gte]=`.
+        A restaurant without reviews matches no `space` filter.
+      style: deepObject
+      explode: true
+      schema:
+        $ref: '#/components/schemas/AverageRange'
+      example: {gte: 7.5}
+
+    AveragePriceFilter:
+      name: price
+      in: query
+      description: |
+        Compares `rating.price`, the rounded value of the response.
+        Each key is an operator, for example `price[gte]=`.
+        A restaurant without reviews matches no `price` filter.
+      style: deepObject
+      explode: true
+      schema:
+        $ref: '#/components/schemas/AverageRange'
+      example: {gte: 7.5}
+
+    AverageTasteFilter:
+      name: taste
+      in: query
+      description: |
+        Compares `rating.taste`, the rounded value of the response.
+        Each key is an operator, for example `taste[gte]=`.
+        A recipe or a pantry item without reviews matches no `taste` filter.
+      style: deepObject
+      explode: true
+      schema:
+        $ref: '#/components/schemas/AverageRange'
+      example: {gte: 7.5}
+
+    AverageEaseFilter:
+      name: ease
+      in: query
+      description: |
+        Compares `rating.ease`, the rounded value of the response.
+        Each key is an operator, for example `ease[gte]=`.
+        A recipe without reviews matches no `ease` filter.
+      style: deepObject
+      explode: true
+      schema:
+        $ref: '#/components/schemas/AverageRange'
+      example: {gte: 7.5}
+
+    AverageInstructionsFilter:
+      name: instructions
+      in: query
+      description: |
+        Compares `rating.instructions`, the rounded value of the response.
+        Each key is an operator, for example `instructions[gte]=`.
+        A recipe without reviews matches no `instructions` filter.
+      style: deepObject
+      explode: true
+      schema:
+        $ref: '#/components/schemas/AverageRange'
+      example: {gte: 7.5}
+
+    AverageValueFilter:
+      name: value
+      in: query
+      description: |
+        Compares `rating.value`, the rounded value of the response.
+        Each key is an operator, for example `value[gte]=`.
+        A recipe or a pantry item without reviews matches no `value` filter.
+      style: deepObject
+      explode: true
+      schema:
+        $ref: '#/components/schemas/AverageRange'
+      example: {gte: 7.5}
+
+    AverageAromaFilter:
+      name: aroma
+      in: query
+      description: |
+        Compares `rating.aroma`, the rounded value of the response.
+        Each key is an operator, for example `aroma[gte]=`.
+        A pantry item without reviews matches no `aroma` filter.
+      style: deepObject
+      explode: true
+      schema:
+        $ref: '#/components/schemas/AverageRange'
+      example: {gte: 7.5}
+
+    AverageTextureFilter:
+      name: texture
+      in: query
+      description: |
+        Compares `rating.texture`, the rounded value of the response.
+        Each key is an operator, for example `texture[gte]=`.
+        A pantry item without reviews matches no `texture` filter.
       style: deepObject
       explode: true
       schema:
@@ -3957,16 +4072,6 @@ components:
       schema:
         $ref: '#/components/schemas/Longitude'
       example: 2.1686
-
-    ReviewOverallFilter:
-      name: overall
-      in: query
-      description: Compares the `overall` value of the review. Each key is an operator, for example `overall[gte]=`.
-      style: deepObject
-      explode: true
-      schema:
-        $ref: '#/components/schemas/AverageRange'
-      example: {gte: 7.5}
 
     DateFilter:
       name: date
@@ -4687,7 +4792,6 @@ components:
             name: Ana
           review_count: 1
           rating:
-            overall: 8.3
             taste: 9
             ease: 8
             instructions: 8
@@ -4701,13 +4805,10 @@ components:
       description: |
         The average of each score over the reviewers of a recipe.
         Each reviewer counts one time with the average of the own reviews.
-        `overall` is the average of the four averages.
         The API rounds each value to one decimal.
       type: object
-      required: [overall, taste, ease, instructions, value]
+      required: [taste, ease, instructions, value]
       properties:
-        overall:
-          $ref: '#/components/schemas/AverageScore'
         taste:
           $ref: '#/components/schemas/AverageScore'
         ease:
@@ -5001,7 +5102,6 @@ components:
           review_count: 2
           own_review_count: 1
           rating:
-            overall: 8.1
             taste: 8.5
             aroma: 8
             texture: 7.5
@@ -5014,13 +5114,10 @@ components:
       description: |
         The average of each score over the reviewers of a pantry item.
         Each reviewer counts one time with the average of the own reviews.
-        `overall` is the average of the four averages.
         The API rounds each value to one decimal.
       type: object
-      required: [overall, taste, aroma, texture, value]
+      required: [taste, aroma, texture, value]
       properties:
-        overall:
-          $ref: '#/components/schemas/AverageScore'
         taste:
           $ref: '#/components/schemas/AverageScore'
         aroma:
@@ -5232,7 +5329,7 @@ components:
     Reviewer:
       description: The public profile of a user. It has the fields of `Creator` and no private data.
       type: object
-      required: [id, name, restaurant_review_count, restaurant_average_overall, restaurant_count, recipe_review_count, recipe_average_overall, recipe_count, pantry_item_review_count, pantry_item_average_overall, pantry_item_count, list_count]
+      required: [id, name, restaurant_review_count, restaurant_average_food, restaurant_count, recipe_review_count, recipe_average_taste, recipe_count, pantry_item_review_count, pantry_item_average_taste, pantry_item_count, list_count]
       properties:
         id:
           $ref: '#/components/schemas/RecordId'
@@ -5242,9 +5339,9 @@ components:
           description: The number of restaurant reviews of the user. Each visit has its own review.
           type: integer
           minimum: 0
-        restaurant_average_overall:
+        restaurant_average_food:
           description: |
-            The average of the `overall` values of the restaurant reviews of the user.
+            The average of the `food` scores of the restaurant reviews of the user.
             The API rounds it to one decimal. It is `null` for a user without restaurant reviews.
           oneOf:
             - $ref: '#/components/schemas/AverageScore'
@@ -5259,9 +5356,9 @@ components:
           description: The number of recipe reviews of the user. Each cook has its own review.
           type: integer
           minimum: 0
-        recipe_average_overall:
+        recipe_average_taste:
           description: |
-            The average of the `overall` values of the recipe reviews of the user.
+            The average of the `taste` scores of the recipe reviews of the user.
             The API rounds it to one decimal. It is `null` for a user without recipe reviews.
           oneOf:
             - $ref: '#/components/schemas/AverageScore'
@@ -5276,9 +5373,9 @@ components:
           description: The number of pantry item reviews of the user. Each tasting has its own review.
           type: integer
           minimum: 0
-        pantry_item_average_overall:
+        pantry_item_average_taste:
           description: |
-            The average of the `overall` values of the pantry item reviews of the user.
+            The average of the `taste` scores of the pantry item reviews of the user.
             The API rounds it to one decimal. It is `null` for a user without pantry item reviews.
           oneOf:
             - $ref: '#/components/schemas/AverageScore'
@@ -5297,13 +5394,13 @@ components:
         - id: u5n1c8r3t6y0b2e
           name: Ana
           restaurant_review_count: 12
-          restaurant_average_overall: 7.4
+          restaurant_average_food: 8.2
           restaurant_count: 3
           recipe_review_count: 4
-          recipe_average_overall: 8.1
+          recipe_average_taste: 8.6
           recipe_count: 1
           pantry_item_review_count: 3
-          pantry_item_average_overall: 7.9
+          pantry_item_average_taste: 8.4
           pantry_item_count: 2
           list_count: 2
 
@@ -5466,7 +5563,6 @@ components:
             name: Ana
           review_count: 2
           rating:
-            overall: 7.6
             space: 7.5
             service: 8.5
             food: 9
@@ -5492,13 +5588,10 @@ components:
       description: |
         The average of each score over the reviewers of a restaurant.
         Each reviewer counts one time with the average of the own reviews.
-        `overall` is the average of the four averages.
         The API rounds each value to one decimal.
       type: object
-      required: [overall, space, service, food, price]
+      required: [space, service, food, price]
       properties:
-        overall:
-          $ref: '#/components/schemas/AverageScore'
         space:
           $ref: '#/components/schemas/AverageScore'
         service:
@@ -5823,7 +5916,7 @@ components:
     RestaurantReview:
       description: A review of a restaurant. It scores the space, service, food, and price.
       type: object
-      required: [id, restaurant, restaurant_name, date, overall, space, service, food, price, title, creator, photos, created, updated]
+      required: [id, restaurant, restaurant_name, date, space, service, food, price, title, creator, photos, created, updated]
       properties:
         id:
           $ref: '#/components/schemas/RecordId'
@@ -5839,13 +5932,6 @@ components:
           description: The date of the visit.
           type: string
           $ref: '#/components/schemas/ReviewDate'
-        overall:
-          description: |
-            The average of the four scores. The API computes it. A client cannot set it.
-            Each value is exact with two decimals.
-            The average of the `overall` values of the reviews of a restaurant is its `rating.overall` before the rounding.
-          type: number
-          $ref: '#/components/schemas/AverageScore'
         space:
           $ref: '#/components/schemas/SpaceScore'
         service:
@@ -5875,7 +5961,6 @@ components:
           restaurant: k3x9m2p7q1w8z4a
           restaurant_name: Luigi's Trattoria
           date: '2024-11-06'
-          overall: 7.5
           space: 7
           service: 9
           food: 8
@@ -5983,7 +6068,6 @@ components:
               restaurant: k3x9m2p7q1w8z4a
               restaurant_name: Luigi's Trattoria
               date: '2024-11-06'
-              overall: 9.25
               space: 8
               service: 10
               food: 10
@@ -5999,7 +6083,6 @@ components:
               restaurant: k3x9m2p7q1w8z4a
               restaurant_name: Luigi's Trattoria
               date: '2024-11-06'
-              overall: 7.5
               space: 7
               service: 9
               food: 8
@@ -6016,7 +6099,7 @@ components:
     RecipeReview:
       description: A review of a recipe. It scores the taste, the ease, the instructions, and the value.
       type: object
-      required: [id, recipe, recipe_name, date, overall, taste, ease, instructions, value, title, creator, photos, created, updated]
+      required: [id, recipe, recipe_name, date, taste, ease, instructions, value, title, creator, photos, created, updated]
       properties:
         id:
           $ref: '#/components/schemas/RecordId'
@@ -6032,13 +6115,6 @@ components:
           description: The date of the cook.
           type: string
           $ref: '#/components/schemas/ReviewDate'
-        overall:
-          description: |
-            The average of the four scores. The API computes it. A client cannot set it.
-            Each value is exact with two decimals.
-            The average of the `overall` values of the reviews of a recipe is its `rating.overall` before the rounding.
-          type: number
-          $ref: '#/components/schemas/AverageScore'
         taste:
           $ref: '#/components/schemas/TasteScore'
         ease:
@@ -6068,7 +6144,6 @@ components:
           recipe: c4r8e2p6i0s3t7a
           recipe_name: Shakshuka
           date: '2024-11-06'
-          overall: 8.25
           taste: 9
           ease: 8
           instructions: 8
@@ -6168,7 +6243,6 @@ components:
               recipe: c4r8e2p6i0s3t7a
               recipe_name: Shakshuka
               date: '2024-11-06'
-              overall: 8.25
               taste: 9
               ease: 8
               instructions: 8
@@ -6185,7 +6259,7 @@ components:
     PantryItemReview:
       description: A review of a pantry item. It scores the taste, the aroma, the texture, and the value.
       type: object
-      required: [id, pantry_item, pantry_item_name, date, overall, taste, aroma, texture, value, title, creator, photos, created, updated]
+      required: [id, pantry_item, pantry_item_name, date, taste, aroma, texture, value, title, creator, photos, created, updated]
       properties:
         id:
           $ref: '#/components/schemas/RecordId'
@@ -6201,13 +6275,6 @@ components:
           description: The date of the tasting.
           type: string
           $ref: '#/components/schemas/ReviewDate'
-        overall:
-          description: |
-            The average of the four scores. The API computes it. A client cannot set it.
-            Each value is exact with two decimals.
-            The average of the `overall` values of the reviews of a pantry item is its `rating.overall` before the rounding.
-          type: number
-          $ref: '#/components/schemas/AverageScore'
         taste:
           $ref: '#/components/schemas/PantryItemTasteScore'
         aroma:
@@ -6237,7 +6304,6 @@ components:
           pantry_item: p2k7m4q9s1v6x3z
           pantry_item_name: Wehlener Sonnenuhr Kabinett
           date: '2026-11-23'
-          overall: 8.25
           taste: 9
           aroma: 8
           texture: 7
@@ -6339,7 +6405,6 @@ components:
               pantry_item: p2k7m4q9s1v6x3z
               pantry_item_name: Wehlener Sonnenuhr Kabinett
               date: '2026-11-23'
-              overall: 8.25
               taste: 9
               aroma: 8
               texture: 7

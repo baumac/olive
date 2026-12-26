@@ -19,7 +19,7 @@ type Tables struct {
 	ListItems string
 	// Versions has the history of each record of Table. See decision 00004.
 	Versions string
-	Overall  string
+	Ratings  string
 	// Tags has one row for each tag ID of each parent.
 	Tags       string
 	FTS        string
@@ -29,9 +29,10 @@ type Tables struct {
 	IndexedFields []string
 	// ListFields are the JSON arrays of strings of Table in its FTS5 row.
 	ListFields []string
-	// Scores are the score fields of a review. The overall is their
-	// average.
+	// Scores are the score fields of a review.
 	Scores []string
+	// MainScore is the score that the UI shows first. See decision 00005.
+	MainScore string
 }
 
 var Restaurants = Tables{
@@ -42,12 +43,13 @@ var Restaurants = Tables{
 	Photos:        "review_photos",
 	ListItems:     "list_items",
 	Versions:      "restaurant_versions",
-	Overall:       "restaurant_overall",
+	Ratings:       "restaurant_ratings",
 	Tags:          "restaurant_tags",
 	FTS:           "restaurants_fts",
 	ReviewsFTS:    "reviews_fts",
 	IndexedFields: []string{"name", "description", "address"},
 	Scores:        []string{"space", "service", "food", "price"},
+	MainScore:     "food",
 }
 
 var Recipes = Tables{
@@ -58,13 +60,14 @@ var Recipes = Tables{
 	Photos:        "recipe_review_photos",
 	ListItems:     "list_recipes",
 	Versions:      "recipe_versions",
-	Overall:       "recipe_overall",
+	Ratings:       "recipe_ratings",
 	Tags:          "recipe_tags",
 	FTS:           "recipes_fts",
 	ReviewsFTS:    "recipe_reviews_fts",
 	IndexedFields: []string{"name", "description"},
 	ListFields:    []string{"ingredients"},
 	Scores:        []string{"taste", "ease", "instructions", "value"},
+	MainScore:     "taste",
 }
 
 // PantryItems are the wines, beers, cheeses, and chocolates of decision
@@ -77,12 +80,13 @@ var PantryItems = Tables{
 	Photos:        "pantry_item_review_photos",
 	ListItems:     "list_pantry_items",
 	Versions:      "pantry_item_versions",
-	Overall:       "pantry_item_overall",
+	Ratings:       "pantry_item_ratings",
 	Tags:          "pantry_item_tags",
 	FTS:           "pantry_items_fts",
 	ReviewsFTS:    "pantry_item_reviews_fts",
 	IndexedFields: []string{"name", "description", "producer", "style", "origin"},
 	Scores:        []string{"taste", "aroma", "texture", "value"},
+	MainScore:     "taste",
 }
 
 // All has each kind. The search index adds its hooks for each one.

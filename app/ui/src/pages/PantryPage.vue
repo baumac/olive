@@ -36,7 +36,7 @@ const filterDefs = computed(() => (listFilter.value ? [...pantryFilterDefs, list
 
 // The category chips are not in FilterBar. A change of the filters keeps the
 // category. See decision 00012.
-const { filters, sort, active: filtered, sortOptions } = useListQuery(filterDefs, pantrySortOptions, '-overall', searchRelevance, ['category'], oldPantrySortOptions)
+const { filters, sort, active: filtered, sortOptions } = useListQuery(filterDefs, pantrySortOptions, pantrySortOptions[0]!.value, searchRelevance, ['category'], oldPantrySortOptions)
 const category = computed(() => {
   const value = firstQueryValue(route.query.category)
   return isCategory(value) ? value : undefined

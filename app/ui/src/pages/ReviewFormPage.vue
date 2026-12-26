@@ -18,9 +18,8 @@ import { usePageTitle } from '@/composables/usePageTitle'
 import { apiFailure, fieldErrors, notApprovedText, writeLimitText } from '@/lib/api'
 import { clearDraft, saveDraft, takeDraft } from '@/lib/drafts'
 import { addPhoto, keepPendingPhotos, takePendingPhotos } from '@/lib/photos'
-import { formatDay, formatScore, localDay, parseDay } from '@/lib/format'
+import { formatDay, localDay, parseDay } from '@/lib/format'
 import { type AnyReview, type Parent, type ReviewKind, kinds, scoreOf, subjectKindOf } from '@/lib/reviewKinds'
-import { overallOf } from '@/lib/reviews'
 import { currentUser } from '@/lib/session'
 import { checkLongText, checkName, checkReviewDay, firstReviewDay, maxPhotos } from '@/lib/validation'
 
@@ -79,7 +78,6 @@ const uploadError = ref('')
 const upload = ref<InstanceType<typeof PhotoUpload> | null>(null)
 const photoCount = computed(() => (saved.value?.photos.length ?? 0) + queued.value.length)
 
-const overall = computed(() => overallOf(fields.value.scores, scoreFields))
 
 // A restaurant draft keeps its old key. The drafts of other kinds have the
 // kind.
@@ -382,11 +380,6 @@ async function submit() {
             {{ errors[s.name] }}
           </p>
         </div>
-        <p class="flex items-baseline gap-2 border-t pt-4" role="status">
-          <span class="text-sm font-medium">Overall</span>
-          <span v-if="overall !== null" class="score-numerals text-3xl font-semibold">{{ formatScore(overall) }}</span>
-          <span v-else class="text-muted-foreground text-sm">It shows after you select each score.</span>
-        </p>
       </div>
 
       <h2 class="font-serif text-[22px] leading-7 font-semibold">In a few words</h2>

@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { CoverPhoto } from '@/components/ui/cover-photo'
 import { RatingDisplay } from '@/components/ui/rating-display'
 import { formatCount } from '@/lib/format'
-import { type ParentSummary, type ReviewKind, kinds } from '@/lib/reviewKinds'
+import { type ParentSummary, type ReviewKind, kinds, mainScoreOfKind, scoreOf } from '@/lib/reviewKinds'
 import { tagList } from '@/lib/reviews'
 import FavoriteButton from './FavoriteButton.vue'
 
@@ -10,9 +11,11 @@ import FavoriteButton from './FavoriteButton.vue'
 // list. The default slot has the details of the kind, such as the distance.
 // See decision 00009.
 // heading is the element of the name. A list below an h2 uses h3.
-withDefaults(defineProps<{ parent: ParentSummary; kind: ReviewKind; heading?: 'h2' | 'h3' }>(), { heading: 'h2' })
+const props = withDefaults(defineProps<{ parent: ParentSummary; kind: ReviewKind; heading?: 'h2' | 'h3' }>(), { heading: 'h2' })
 
 defineEmits<{ favorite: [favorite: boolean] }>()
+
+const mainScore = computed(() => mainScoreOfKind(props.kind))
 </script>
 
 <template>
@@ -34,7 +37,10 @@ defineEmits<{ favorite: [favorite: boolean] }>()
         </template>
       </p>
     </div>
-    <RatingDisplay v-if="parent.rating" :value="parent.rating.overall" :max="10" label="Overall" size="md" class="shrink-0" />
+    <span v-if="parent.rating" class="flex shrink-0 flex-col items-center">
+      <RatingDisplay :value="scoreOf(parent.rating, mainScore)" :max="mainScore.max" :label="mainScore.label" size="md" />
+      <span class="text-muted-foreground text-xs" aria-hidden="true">{{ mainScore.label }}</span>
+    </span>
     <!-- The heart is above the link layer of the row. -->
     <FavoriteButton
       :restaurant-id="kind === 'restaurant' ? parent.id : undefined"

@@ -15,6 +15,9 @@ func TestTagsMigration(t *testing.T) {
 	app := newApp(t)
 	// The pantry items have a relation to the tags. Their migration comes
 	// after the tags migration.
+	if err := mainScoresDown(app); err != nil {
+		t.Fatal(err)
+	}
 	if err := pantryItemsDown(app); err != nil {
 		t.Fatal(err)
 	}

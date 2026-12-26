@@ -16,7 +16,6 @@ test('a signed in user writes a review', async ({ page, api, user: _user }) => {
   for (const [label, score] of [['Space', 7], ['Service', 9], ['Food', 8], ['Value', 6]] as const) {
     await page.getByRole('radiogroup', { name: label }).getByRole('radio', { name: `${score} out of 10` }).click()
   }
-  await expect(page.getByRole('status').filter({ hasText: 'Overall' })).toHaveText('Overall7.5')
   await page.getByLabel('Visited on').fill('2024-03-01')
   await page.getByLabel('Title').fill('Great food, a bit expensive')
   await page.getByLabel('Feedback').fill('Friendly staff.\nGreat pasta.')
@@ -25,7 +24,7 @@ test('a signed in user writes a review', async ({ page, api, user: _user }) => {
 
   await expect(page.getByText('Review saved')).toBeVisible()
   const card = page.getByRole('region', { name: 'Every visit' }).getByRole('listitem').filter({ hasText: 'Great food, a bit expensive' })
-  await expect(card.getByRole('img', { name: 'Overall: 7.5 out of 10' })).toBeVisible()
+  await expect(card.getByRole('img', { name: 'Food: 8 out of 10' })).toBeVisible()
   await expect(card.getByRole('img')).toHaveCount(1)
   await expect(card).toContainText('You')
   await expect(card).toContainText('Visited on 1 Mar 2024')
@@ -75,13 +74,6 @@ test('filters and score sorts select and order reviews', async ({ page, api }) =
   await expect(titles).toHaveCount(3)
   await expect(page.getByRole('searchbox', { name: 'Search reviews' })).toHaveCount(0)
 
-  await page.goto(`/restaurants/${restaurant.id}?sort=-overall`)
-  await expect(titles).toHaveText(['Good food', 'Poor food', 'Best food'])
-
-  await page.goto(`/restaurants/${restaurant.id}?sort=overall`)
-  await expect(titles).toHaveText(['Best food', 'Poor food', 'Good food'])
-
-  // The sort control does not have this sort. A link with it still works.
   await page.goto(`/restaurants/${restaurant.id}?sort=-food`)
   await expect(titles).toHaveText(['Best food', 'Good food', 'Poor food'])
 
@@ -102,7 +94,7 @@ test('the creator edits and deletes a review', async ({ page, api, user }) => {
   await expect(page.getByRole('radiogroup', { name: 'Food' }).getByRole('radio', { name: '3 out of 10' })).toBeChecked()
   await page.getByRole('radiogroup', { name: 'Food' }).getByRole('radio', { name: '9 out of 10' }).click()
   await page.getByRole('button', { name: 'Save review' }).click()
-  await expect(page.getByRole('region', { name: 'Every visit' }).getByRole('img', { name: 'Overall: 4.5 out of 10' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Every visit' }).getByRole('img', { name: 'Food: 9 out of 10' })).toBeVisible()
   await expect(page.getByText('edited')).toBeVisible()
 
   await page.getByRole('link', { name: 'Okay' }).click()

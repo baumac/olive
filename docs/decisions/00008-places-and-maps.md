@@ -109,7 +109,7 @@ Restaurants page:
 - a hover or a focus on a row marks its pin. The mark has the look of a selected pin, but the pin is not pressed for screen readers. A click on a pin marks its row and scrolls it into view.
 - a pin of a restaurant that the list has not loaded shows its card above the list, under "On the map"
 - the map shows the restaurants in its view that match the search and the filters. A move or a zoom loads the restaurants of the new view.
-- each pin is the score stamp of decision 00009 with the overall and a dark ring. It is at least 44 px wide. The selected pin is larger and dark, with a saffron number.
+- each pin is the score stamp of decision 00009 with the food score and a dark ring. It is at least 44 px wide. The selected pin is larger and dark, with a saffron number.
 - a restaurant without reviews has an empty stamp. Its name for screen readers ends with "No reviews yet".
 - below `lg`, a click on a pin, or Enter and Space, shows the card of the restaurant under the map
 - pins that are less than 44 pixels apart join into one olive pin with a count. A click on it zooms until its pins are apart. The selected pin stays out of a cluster.
@@ -138,7 +138,7 @@ The restaurants page has a "Set location" button with two ways to set it:
 
 | Location | Distance | List | Default sort |
 |---|---|---|---|
-| none | | all restaurants | Highest rated |
+| none | | all restaurants | Best food |
 | set | Within 1, 5, 10, 25, or 50 km | the restaurants in this distance | Nearest |
 | set | Any distance | all restaurants | Nearest |
 
@@ -265,7 +265,7 @@ A key in the tile URL of a paid server is visible to all users.
 | A map library with WebGL or a key | Not selected. Leaflet needs neither. |
 | A cluster library | Not selected. A small function in `MapView` makes the groups. |
 | A location in the user record | Not selected. The server would store where each person is, and a visitor could not set it. |
-| The `overall` default sort in the API | Not selected. Clients that page through the default order would get a new order. |
+| A score as the default sort in the API | Not selected. Clients that page through the default order would get a new order. |
 | The fields by hand in place of the search box after a failed search | Removed. The person lost the text and the focus while typing. |
 | Ask for the position when the page loads | Not selected. Browsers and people refuse a request without a visible reason. |
 | The distance sort in the UI | Not selected. The UI has only one page of the list. |

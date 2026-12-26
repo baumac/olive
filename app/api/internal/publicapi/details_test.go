@@ -171,13 +171,13 @@ func TestPriceLevelFilter(t *testing.T) {
 		}
 	}
 
-	// The restaurants page sends the overall sort, near, and within.
+	// The restaurants page sends the food sort, near, and within.
 	e.createReview(ana.Token, ids["L2"], `{"date":"2024-11-06","space":9,"service":9,"food":9,"price":9,"title":"Top"}`)
 	e.createReview(ana.Token, ids["L3"], `{"date":"2024-11-06","space":5,"service":5,"food":5,"price":5,"title":"Fine"}`)
 	box := "within[west]=2&within[south]=41&within[east]=3&within[north]=42"
 	for query, want := range map[string]string{
-		"sort=-overall&price_level[lte]=2":                                                             "L2,L1",
-		"sort=-overall&price_level[gte]=2&" + box:                                                      "L2,L3,L4",
+		"sort=-food&price_level[lte]=2":                                                                "L2,L1",
+		"sort=-food&price_level[gte]=2&" + box:                                                         "L2,L3,L4",
 		"sort=distance&near[latitude]=41.3766&near[longitude]=2.1893&price_level[eq]=1":                "L1",
 		"sort=name&price_level[lte]=4&within[west]=3&within[south]=41&within[east]=4&within[north]=42": "",
 	} {

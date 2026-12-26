@@ -27,7 +27,7 @@ Expected outcome:
 - all screens use the same accessible components
 - light and dark themes both work. The default follows the operating system.
 - the UI has one brand: a name, a logo, a palette, and app icons
-- a person sees the overall score of a subject or a review at a glance
+- a person sees the main score of a subject or a review at a glance
 - each screen starts with its content
 - the forms ask only for what the API needs
 
@@ -61,11 +61,12 @@ Out of scope:
 
 ## The concepts
 
-- **Entry**: one review, shown as one experience. It has the photo, the subject, the title, the reviewer, the date, and the overall. The API calls it a review. See decision 00005.
+- **Entry**: one review, shown as one experience. It has the photo, the subject, the title, the reviewer, the date, and the main score. The API calls it a review. See decision 00005.
 - **Table**: the home at `/`. It shows this week so far, the digest of the last finished week, and the memories. See decision 00013.
 - **Journal**: the page of one reviewer. It has the entries by month, the favorites, and the lists. See decision 00006.
-- **Score stamp**: the overall in a round saffron disc. It sits on photos and is the pin of the maps.
-- **Score block**: the large overall with each score on a line, as on a menu.
+- **Main score**: the food of a restaurant, and the taste of a recipe or a pantry item. See decision 00005.
+- **Score stamp**: the main score in a round saffron disc. It sits on photos and is the pin of the maps.
+- **Score block**: the large main score with the other scores on a line each, as on a menu.
 
 Examples:
 - Ana opens the app. "This week so far" shows that Priya visited Kin Khao Noodle Bar and gave it 8.8.
@@ -128,25 +129,27 @@ A new component goes into the set only when a screen needs it.
 
 - the heading is "On the table", with the day above it and "What everyone ate, cooked, and tasted lately." below it
 - decision 00013 has the sections of the home: "This week so far", the digest of the last finished week, and the memories
-- an entry with photos shows the first photo with the score stamp. An entry without photos is a short row with the overall on the right.
+- an entry with photos shows the first photo with the score stamp. An entry without photos is a short row with the main score on the right.
 - an entry shows the subject, the title, the reviewer, and "Visited on 20 Nov 2026" or "Cooked on 22 Nov 2026"
 - a signed out visitor sees two sentences above the entries. They tell what the scores are and link to the sign up page.
 
 ## Lists of subjects
 
 - a list screen has one toolbar with the search, the filters, the sort, the count, the List and Map buttons, and "Add restaurant" or "Add recipe". On a phone, it wraps to two rows.
-- a row of a subject is one link. It has the cover, the name, the distance or the total time, the review count, the tags, and the overall. The heart is a separate button next to it.
+- a row of a subject is one link. It has the cover, the name, the distance or the total time, the review count, the tags, and the main score. The heart is a separate button next to it.
 - a list of reviews with fewer than 10 reviews, such as the timeline of a subject, has no search, no filters, and no sort. A filter or a sort in the URL shows them.
 - list filters and the sort are in the URL query. A change loads the first page again.
-- a link with an old sort keeps its order. The sort control then shows it as one more option.
+- a link with a sort that is not in the control, such as `?sort=price`, keeps its order. The sort control then shows it as one more option.
 - only the account menu and the top of the journal show an avatar
 
 ## Scores
 
 - a score shows as a number, such as "7.2", without dots and without "/ 10"
-- an entry, a row, or a card shows only the overall
-- on a photo, the overall is in the score stamp
-- the page of a subject or a review has the score block. The overall is in large type with "out of 10" one time. Each score is on its own line with its label, a dotted leader, and its value.
+- the large score of an entry, a row, or a card is the main score
+- the row of a subject has the label "Food" or "Taste" below the main score. Its details have the number of reviews in small text.
+- an entry shows only the main score
+- on a photo, the main score is in the score stamp
+- the page of a subject or a review has the score block. The main score is in large type with its label and "out of 10" one time. Each other score is on its own line with its label, a dotted leader, and its value.
 - the label of the restaurant `price` score is "Value"
 
 ## Shared pages
@@ -171,7 +174,7 @@ A new component goes into the set only when a screen needs it.
 - buttons, chips, and links outside a sentence are at least 44 px high. A link inside a sentence, such as the name of the reviewer, is exempt, as WCAG 2.2 allows.
 - focus is always visible as a solid 2px outline in `ring`
 - `RatingInput` uses the radio group pattern. Arrow keys change the value.
-- the score stamp and the overall of a row have the hidden word "Overall" for screen readers
+- the score stamp and the main score of a row have the hidden word "Food" or "Taste" for screen readers
 - the dotted leaders and the photo placeholders are hidden from screen readers
 - form fields show the API errors next to the field. The `property` of each error selects the field.
 - the list view is the text alternative of the map view
@@ -233,7 +236,7 @@ A new component goes into the set only when a screen needs it.
 - the `Form` parts are small project components, not the vee-validate parts. They set `id`, `aria-describedby`, and `aria-invalid`.
 - `BottomNav` is a `nav` with the name "Sections". The current section has `aria-current="page"`. It sits above `env(safe-area-inset-bottom)`, and the pages get a bottom padding of its height.
 - `EntryCard` has two variants: `photo` with the first photo and the score stamp, and `row` without a photo. The card is one link.
-- `ScoreStamp` shows the overall in a saffron disc with `saffron-foreground` text. It has the sizes `sm` and `md`. `MapView` uses the same look for its pins.
+- `ScoreStamp` shows the main score in a saffron disc with `saffron-foreground` text. It has the sizes `sm` and `md`. `MapView` uses the same look for its pins.
 - `RatingDisplay` shows the number. It keeps `role="img"` and a name such as "Food: 8 out of 10".
 - `RatingInput` links the description and the ends to the group. Hidden words make "1 means poor value. 10 means great value." for a screen reader. Each of the ten segments is at least 32 by 44 px.
 - `ScoreSummary` is the score block. It is a `dl` with a `dt` and a `dd` for each score. The leader is an `aria-hidden` element between them.

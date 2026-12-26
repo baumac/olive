@@ -130,7 +130,9 @@ The `CI result` job passes only when all other jobs pass. Read it first.
 - **`specs`** - the directory containing the API specifications and the design system
   - **`specs/api/public-openapi.yaml`** - the OpenAPI specification for the Public API
     - the `restaurants` tag has the restaurant and restaurant review operations. The names of restaurant review operations, schemas, and paths have `restaurant`, like the recipe ones. See decision 00001.
-    - a restaurant review has four scores: `space`, `service`, `food`, and `price`. Its `overall` is their average. See decision 00005.
+    - a restaurant review has four scores: `space`, `service`, `food`, and `price`. See decision 00005.
+    - the main score is `food` for restaurants and `taste` for recipes and pantry items. The UI shows it first and sorts by it. See decision 00005.
+    - the lists of restaurants, recipes, and pantry items have a filter for each score. They sort only by the main score. There is no overall score. See decision 00005.
     - the `recipes` tag has the recipe and recipe review operations. Recipes have ingredients, steps, and four scores. See decision 00004.
     - the `pantry` tag has the pantry item and tasting operations. A pantry item is a wine, a beer, a cheese, or a chocolate with a `category`. Its paths start with `/pantry`. A tasting has the scores `taste`, `aroma`, `texture`, and `value`. See decision 00012.
     - a review is one visit, one cook, or one tasting. A user can write many reviews of one subject. See decision 00005.
@@ -176,16 +178,15 @@ The `CI result` job passes only when all other jobs pass. Read it first.
     - `1795737600_tags.go` makes the `tags` collection. The `tags` field of `restaurants` and `recipes` is a relation to it. See decision 00011.
     - `1796342400_tag_names.go` changes the old tag names to the rules of decision 00011. It has a copy of `tagname.Of`.
     - `1796947200_pantry_items.go` makes the collections and the tables of the pantry items. See decision 00012.
+    - `1797552000_main_scores.go` makes the ratings tables and removes the overall score. See decision 00005.
     - `pantryItemKind` is not in `subjectKinds`. The older migrations loop over `subjectKinds`, and on a new database they run before the pantry collections exist. A migration test of all kinds uses `allKinds`.
     - The `restaurant_tags`, `recipe_tags`, and `pantry_item_tags` tables have the IDs of the tags. The tag filters find the IDs of the names first.
     - A migration that drops or renames a property of `restaurants` or `recipes` also changes the `snapshot` of their versions. See decision 00004.
-    - SQLite triggers keep the overall tables and the tag tables of each kind, such as `recipe_overall` and `recipe_tags`, equal to the records. See decisions 00004 and 00005.
-    - `restaurant_overall` and `recipe_overall` have the rating of each restaurant or recipe. Each reviewer counts one time. The `overall` sort uses the overall and the number of reviewers. See decision 00005.
-    - A migration that drops a score column of `reviews` or `recipe_reviews` also drops its column of the overall table.
+    - SQLite triggers keep the ratings tables and the tag tables of each kind, such as `recipe_ratings` and `recipe_tags`, equal to the records. See decisions 00004 and 00005.
+    - `restaurant_ratings`, `recipe_ratings`, and `pantry_item_ratings` have the rating of each subject. Each reviewer counts one time. The main score sort uses the main score and the number of reviewers. See decision 00005.
+    - A migration that drops a score column of `reviews` or `recipe_reviews` also drops its column of the ratings table. For `food` or `taste`, it makes the ratings table again.
     - Drop these triggers before a migration drops a column that they use. SQLite refuses the drop.
-    - The `overall` column of `reviews` and `recipe_reviews` is a generated column with indexes. It is not a field of the collection. See decision 00005.
-    - Drop it and its indexes before a migration drops a score column of `reviews` or `recipe_reviews`. SQLite refuses the drop.
-    - A hook of `app/api/internal/publicapi` rejects this change from the dashboard with a message.
+    - A hook of `app/api/internal/publicapi` rejects the removal of a score field from the dashboard with a message.
     - They also make the indexes, the FTS5 search tables, and the rate limit rules
     - `1794096000_init.go` has all changes from before the first deploy. A later change of the schema needs a new migration. See decision 00002.
   - **`app/api/internal/publicapi`** - the Public API. It implements the strict server interface of `specs/api/sdk/server/go`.
@@ -225,6 +226,7 @@ The `CI result` job passes only when all other jobs pass. Read it first.
   - Written in TypeScript with Vue, Vue Router, and shadcn-vue on Tailwind CSS. See decision 00009.
   - Follows `specs/design-system`. Components live in `app/ui/src/components/ui`, route-aware components in `app/ui/src/components/app`, and screens in `app/ui/src/pages`.
   - `app/ui/src/lib/reviewKinds.ts` has the score fields, the paths, and the API calls of restaurants, recipes, and pantry items. The review form, the review page, the review list, and the gallery work for all kinds. See decisions 00004 and 00012.
+    The first score field of each kind is its main score. `mainScoreOf` reads it. `lib/scoreFilters.ts` has the score filters and sorts of all lists. See decision 00005.
   - `app/ui/src/lib/pantry.ts` has the categories, their icons, and the filters of the Pantry at `/pantry`. The category chips set `?category=`.
   - The UI shows the `date` of a review as "Visited on", "Cooked on", or "Tasted on". `parseDay` of `format.ts` reads it as a local date. `new Date()` would read it as UTC. See decision 00005.
   - `/` is the table. It shows this week so far, the digest of the last finished week, and the memories. See decisions 00009 and 00013.

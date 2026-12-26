@@ -61,6 +61,7 @@ export interface KindInfo {
   dateLabel: string
   // occasion is the noun of one visit, one cook, or one tasting.
   occasion: string
+  // The first field is the main score.
   scoreFields: ScoreField[]
   getParent(id: string): Promise<Parent>
   getReview(parentId: string, reviewId: string): Promise<AnyReview>
@@ -246,7 +247,18 @@ export function reviewPathOf(review: AnyReview): string {
   return `${parentPathOf(review)}/reviews/${review.id}`
 }
 
-// scoreOf reads a score of a review by the name of its field.
+// scoreOf reads a score of a review or a rating by the name of its field.
 export function scoreOf(scores: object, field: ScoreField): number {
   return (scores as Record<string, number>)[field.name] ?? 0
+}
+
+// mainScoreOfKind is the food of a restaurant and the taste of a recipe or a
+// pantry item. The UI shows it first. See decision 00005.
+export function mainScoreOfKind(kind: ReviewKind): ScoreField {
+  return kinds[kind].scoreFields[0]!
+}
+
+export function mainScoreOf(review: AnyReview): { value: number; label: string } {
+  const field = mainScoreOfKind(kindOf(review))
+  return { value: scoreOf(review, field), label: field.label }
 }

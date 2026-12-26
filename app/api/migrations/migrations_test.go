@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/baumac/olive/app/api/internal/testapp"
-	"github.com/pocketbase/dbx"
 	"github.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/pocketbase/tests"
 	"github.com/pocketbase/pocketbase/tools/dbutils"
@@ -54,6 +53,9 @@ func TestDownRestoresTheDefaults(t *testing.T) {
 		t.Errorf("up: email index %+v", idx)
 	}
 
+	if err := mainScoresDown(app); err != nil {
+		t.Fatal(err)
+	}
 	if err := pantryItemsDown(app); err != nil {
 		t.Fatal(err)
 	}
@@ -65,7 +67,7 @@ func TestDownRestoresTheDefaults(t *testing.T) {
 		"restaurants_fts", "reviews_fts", "recipes", "recipe_reviews", "recipe_review_photos", "list_recipes", "recipe_versions",
 		"recipe_overall", "recipe_tags", "recipes_fts", "recipe_reviews_fts", "pantry_items", "pantry_item_reviews",
 		"pantry_item_review_photos", "list_pantry_items", "pantry_item_versions", "pantry_item_overall", "pantry_item_tags",
-		"pantry_items_fts", "pantry_item_reviews_fts",
+		"pantry_items_fts", "pantry_item_reviews_fts", "restaurant_ratings", "recipe_ratings", "pantry_item_ratings",
 	} {
 		if app.HasTable(name) {
 			t.Errorf("table %s stays", name)
@@ -172,49 +174,6 @@ func TestPlaceIDIsUnique(t *testing.T) {
 	same.Load(map[string]any{"name": "D", "address": "Carrer Nou 3", "place_id": "osm:N1"})
 	if err := app.Save(same); err == nil {
 		t.Error("two restaurants have one place ID")
-	}
-}
-
-func reviewOverall(t *testing.T, app core.App, id string) float64 {
-	t.Helper()
-	var v float64
-	if err := app.DB().Select("overall").From("reviews").Where(dbx.HashExp{"id": id}).Row(&v); err != nil {
-		t.Fatal(err)
-	}
-	return v
-}
-
-func TestReviewOverallColumn(t *testing.T) {
-	t.Parallel()
-	app := newApp(t)
-	restaurant := newRecord(t, app, "restaurants", map[string]any{"address": "Carrer 1", "name": "Luigi's"})
-	r := newRecord(t, app, "reviews", review(newUser(t, app, "ana"), restaurant, map[string]any{"space": 3, "service": 9, "food": 8, "price": 6}))
-	if got := reviewOverall(t, app, r.Id); got != 6.5 {
-		t.Errorf("overall is %v, want 6.5", got)
-	}
-	r.Set("food", 10)
-	if err := app.Save(r); err != nil {
-		t.Fatal(err)
-	}
-	if got := reviewOverall(t, app, r.Id); got != 7 {
-		t.Errorf("overall after an update is %v, want 7", got)
-	}
-
-	// PocketBase changes the table when the fields of the collection change.
-	reviews, err := app.FindCollectionByNameOrId("reviews")
-	if err != nil {
-		t.Fatal(err)
-	}
-	reviews.Fields.Add(&core.TextField{Name: "note"})
-	if err := app.Save(reviews); err != nil {
-		t.Fatal(err)
-	}
-	reviews.Fields.RemoveByName("note")
-	if err := app.Save(reviews); err != nil {
-		t.Fatal(err)
-	}
-	if got := reviewOverall(t, app, r.Id); got != 7 {
-		t.Errorf("overall after a field change is %v, want 7", got)
 	}
 }
 

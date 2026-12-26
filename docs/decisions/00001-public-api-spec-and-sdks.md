@@ -62,7 +62,7 @@ The restaurant and the recipe parts have the same shape. Their names tell the ki
 - the operations and schemas of recipe reviews have `recipe`, such as `createRecipeReview` and `RecipeReview`
 - the counts of a reviewer and a list name their kind, such as `restaurant_review_count` and `recipe_count`
 - the paths under `/restaurants/{restaurantId}/reviews` and `/recipes/{recipeId}/reviews` already name the kind
-- `review_count` of a restaurant or a recipe, `ReviewId`, and `ReviewOverallFilter` are the same for both kinds
+- `review_count` of a restaurant or a recipe and `ReviewId` are the same for both kinds
 
 ## Versions
 
@@ -353,7 +353,7 @@ Switches:
 - `OLIVE_VALIDATE_RESPONSES=false` turns off the response validation. The responses then go to the client without the buffer. Use it if a spec mistake gives `500` for valid responses.
 - `OLIVE_VALIDATE_REQUESTS=false` turns off the validation of the parameters and the body values. The checks that the strict handler needs stay: the query names, the content type, the size, the JSON object, the unknown properties, and the integer literals.
 - without the request validation, invalid values can be saved. A response with such a value then gets `500`. Turn off the request validation only with the response validation. The server logs a warning at start.
-- the handlers keep the guards that stop a panic without the request validation. `limit` stays from 1 to 100. An `overall` filter of `NaN` gets `400`.
+- the handlers keep the guards that stop a panic without the request validation. `limit` stays from 1 to 100. A score filter of a list of subjects with `NaN` gets `400`.
 - an unset variable keeps the default, which is on. The value is a Go boolean: `true`, `false`, `1`, `0`, `t`, `f`, and their upper-case forms. Another value, such as `off` or `yes`, stops the server at start.
 
 ## Timestamps

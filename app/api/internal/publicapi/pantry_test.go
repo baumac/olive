@@ -7,8 +7,6 @@ import (
 	"reflect"
 	"strings"
 	"testing"
-
-	"github.com/pocketbase/dbx"
 )
 
 const pantryItemReviewBody = `{"date":"2024-11-06","taste":9,"aroma":8,"texture":8,"value":8,"title":"Good"}`
@@ -129,8 +127,8 @@ func TestListPantryItems(t *testing.T) {
 		{"tags[has_all]=white&tags[has_all]=raw-milk", "Roquefort"},
 		{"tags[has]=White&sort=name", "Kabinett,Roquefort"},
 		{"tags[has]=lager&category[eq]=wine", ""},
-		{"sort=-overall&limit=1", "Kabinett"},
-		{"overall[gte]=5", "Kabinett"},
+		{"sort=-taste&limit=1", "Kabinett"},
+		{"taste[gte]=5", "Kabinett"},
 		{"creator[eq]=" + joe.User.ID, "Dark 70"},
 	} {
 		t.Run(tc.query, func(t *testing.T) {
@@ -270,7 +268,7 @@ func TestPantryItemReviews(t *testing.T) {
 		if loc := res.header.Get("Location"); loc != reviews+"/"+reviewID {
 			t.Errorf("location %q", loc)
 		}
-		if review["overall"] != 8.25 || review["pantry_item"] != id || review["pantry_item_name"] != "Kabinett" || review["title"] != "Fresh white" {
+		if review["pantry_item"] != id || review["pantry_item_name"] != "Kabinett" || review["title"] != "Fresh white" {
 			t.Errorf("review %v", review)
 		}
 	})
@@ -311,7 +309,7 @@ func TestPantryItemReviews(t *testing.T) {
 
 	t.Run("a pantry item has the rating of its reviews", func(t *testing.T) {
 		got := e.expect(request{method: "GET", path: "/v1/pantry/" + id, token: ana.Token}, http.StatusOK).object(t)
-		want := map[string]any{"overall": 6.6, "taste": 7.0, "aroma": 6.5, "texture": 6.5, "value": 6.5}
+		want := map[string]any{"taste": 7.0, "aroma": 6.5, "texture": 6.5, "value": 6.5}
 		if !reflect.DeepEqual(got["rating"], want) || got["review_count"] != 2.0 || got["own_review_count"] != 1.0 {
 			t.Errorf("rating %v, review_count %v, own_review_count %v", got["rating"], got["review_count"], got["own_review_count"])
 		}
@@ -324,7 +322,7 @@ func TestPantryItemReviews(t *testing.T) {
 
 	t.Run("the reviewer profile counts the pantry items and their reviews", func(t *testing.T) {
 		got := e.expect(request{method: "GET", path: "/v1/reviewers/" + ana.User.ID}, http.StatusOK).object(t)
-		if got["pantry_item_review_count"] != 1.0 || got["pantry_item_average_overall"] != 8.3 || got["pantry_item_count"] != 2.0 ||
+		if got["pantry_item_review_count"] != 1.0 || got["pantry_item_average_taste"] != 9.0 || got["pantry_item_count"] != 2.0 ||
 			got["recipe_review_count"] != 0.0 || got["recipe_count"] != 0.0 {
 			t.Errorf("profile %v", got)
 		}
@@ -334,8 +332,8 @@ func TestPantryItemReviews(t *testing.T) {
 		path := reviews + "/" + reviewID
 		e.expectCode(request{method: "PATCH", path: path, token: joe.Token, body: `{"aroma":1}`}, http.StatusForbidden, "not_creator")
 		got := e.expect(request{method: "PATCH", path: path, token: ana.Token, body: `{"texture":6,"feedback":null}`}, http.StatusOK).object(t)
-		if got["overall"] != 7.75 || got["feedback"] != nil || got["texture"] != 6.0 {
-			t.Errorf("review %v, want the overall 7.75 and no feedback", got)
+		if got["feedback"] != nil || got["texture"] != 6.0 {
+			t.Errorf("review %v, want no feedback and the texture 6", got)
 		}
 	})
 
@@ -345,27 +343,6 @@ func TestPantryItemReviews(t *testing.T) {
 		e.expect(request{method: "DELETE", path: path, token: ana.Token}, http.StatusNoContent)
 		e.expect(request{method: "GET", path: path}, http.StatusNotFound)
 	})
-}
-
-func TestPantryItemOverallColumnEqualsResponse(t *testing.T) {
-	t.Parallel()
-	e := newEnv(t, testOptions)
-	ana := e.signUp("ana@example.com", "Ana")
-	for i, body := range []string{
-		`{"date":"2024-11-06","taste":1,"aroma":1,"texture":1,"value":2,"title":"T"}`,
-		`{"date":"2024-11-06","taste":7,"aroma":9,"texture":8,"value":6,"title":"T"}`,
-		`{"date":"2024-11-06","taste":10,"aroma":10,"texture":10,"value":9,"title":"T"}`,
-	} {
-		item := e.createPantryItem(ana.Token, fmt.Sprintf(`{"name":"P%d"}`, i))["id"].(string)
-		review := e.createPantryItemReview(ana.Token, item, body)
-		var stored float64
-		if err := e.app.DB().Select("overall").From("pantry_item_reviews").Where(dbx.HashExp{"id": review["id"]}).Row(&stored); err != nil {
-			t.Fatal(err)
-		}
-		if stored != review["overall"] {
-			t.Errorf("%s: column is %v, response has %v", body, stored, review["overall"])
-		}
-	}
 }
 
 func TestPantryItemReviewPhotos(t *testing.T) {

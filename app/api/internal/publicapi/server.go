@@ -117,9 +117,9 @@ var _ oliveapi.StrictServerInterface = (*Server)(nil)
 
 // Register mounts the Public API on the router of app under /v1.
 func Register(app core.App, opts Options) {
-	guardReviewOverall(app, restaurantSubject)
-	guardReviewOverall(app, recipeSubject)
-	guardReviewOverall(app, pantryItemSubject)
+	guardReviewScores(app, restaurantSubject)
+	guardReviewScores(app, recipeSubject)
+	guardReviewScores(app, pantryItemSubject)
 	restaurantGuard.register(app)
 	recipeGuard.register(app)
 	pantryItemGuard.register(app)

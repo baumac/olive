@@ -104,7 +104,6 @@ test('a signed in user reviews a recipe', async ({ page, api, user }) => {
   for (const [label, score] of [['Taste', 9], ['Ease', 8], ['Instructions', 8], ['Value', 8]] as const) {
     await page.getByRole('radiogroup', { name: label }).getByRole('radio', { name: `${score} out of 10` }).click()
   }
-  await expect(page.getByRole('status').filter({ hasText: 'Overall' })).toHaveText('Overall8.3')
   await page.getByLabel('Title').fill('Smooth and quick')
   await expect(page.getByLabel('Tags')).toHaveCount(0)
   await page.getByRole('button', { name: 'Save review' }).click()

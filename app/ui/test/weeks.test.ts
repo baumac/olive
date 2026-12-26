@@ -52,7 +52,8 @@ interface Fixture {
   id: string
   subject?: string
   user?: string
-  overall?: number
+  // score is the food or the taste.
+  score?: number
   created?: string
   date?: string
   photos?: boolean
@@ -65,7 +66,6 @@ function base(f: Fixture) {
   return {
     id: f.id,
     date: f.date ?? '2026-11-17',
-    overall: f.overall ?? 7,
     title: `Title ${f.id}`,
     creator: { id: `user${user.padEnd(11, 'x')}`, name: users[user]! },
     photos: f.photos ? [photo] : [],
@@ -76,17 +76,17 @@ function base(f: Fixture) {
 
 function visit(f: Fixture): RestaurantReview {
   const subject = f.subject ?? 'luigi'
-  return { ...base(f), restaurant: subject, restaurantName: subject === 'luigi' ? "Luigi's Trattoria" : subject, space: 7, service: 7, food: 7, price: 7 }
+  return { ...base(f), restaurant: subject, restaurantName: subject === 'luigi' ? "Luigi's Trattoria" : subject, space: 7, service: 7, food: f.score ?? 7, price: 7 }
 }
 
 function cook(f: Fixture): RecipeReview {
   const subject = f.subject ?? 'shakshuka'
-  return { ...base(f), recipe: subject, recipeName: subject === 'shakshuka' ? 'Shakshuka' : subject, taste: 7, ease: 7, instructions: 7, value: 7 }
+  return { ...base(f), recipe: subject, recipeName: subject === 'shakshuka' ? 'Shakshuka' : subject, taste: f.score ?? 7, ease: 7, instructions: 7, value: 7 }
 }
 
 function taste(f: Fixture): PantryItemReview {
   const subject = f.subject ?? 'comte'
-  return { ...base(f), pantryItem: subject, pantryItemName: subject === 'comte' ? 'Comté 24 months' : subject, taste: 7, aroma: 7, texture: 7, value: 7 }
+  return { ...base(f), pantryItem: subject, pantryItemName: subject === 'comte' ? 'Comté 24 months' : subject, taste: f.score ?? 7, aroma: 7, texture: 7, value: 7 }
 }
 
 describe('weeks', () => {
@@ -138,15 +138,15 @@ describe('weeks', () => {
 describe('the lead', () => {
   it('is the shared subject with the most reviewers', () => {
     const entries = [
-      visit({ id: 'v1', user: 'priya', overall: 8.6, created: '2026-11-18T10:00:00.000Z', photos: true }),
-      visit({ id: 'v2', user: 'marco', overall: 8.2, created: '2026-11-17T10:00:00.000Z' }),
-      taste({ id: 't1', overall: 9.5, photos: true }),
+      visit({ id: 'v1', user: 'priya', score: 8.6, created: '2026-11-18T10:00:00.000Z', photos: true }),
+      visit({ id: 'v2', user: 'marco', score: 8.2, created: '2026-11-17T10:00:00.000Z' }),
+      taste({ id: 't1', score: 9.5, photos: true }),
     ]
     const lead = leadOf(entries)!
     expect(lead.shared).toBe(true)
     expect(lead.headline).toBe("Priya and Marco both went to Luigi's Trattoria")
     expect(lead.entries.map((e) => e.id)).toEqual(['v1', 'v2'])
-    expect(formatScore(lead.overall)).toBe('8.4')
+    expect(formatScore(lead.score)).toBe('8.4')
     expect(countOfLead(lead)).toBe('2 visits')
     expect(lead.photo).toBe(photo)
   })
@@ -165,7 +165,7 @@ describe('the lead', () => {
   })
 
   it('does not share a subject of one reviewer with two entries', () => {
-    const entries = [visit({ id: 'v1', overall: 6 }), visit({ id: 'v2', overall: 6.5 }), taste({ id: 't1', user: 'marco', overall: 6.2 })]
+    const entries = [visit({ id: 'v1', score: 6 }), visit({ id: 'v2', score: 6.5 }), taste({ id: 't1', user: 'marco', score: 6.2 })]
     const lead = leadOf(entries)!
     expect(lead.shared).toBe(false)
     expect(lead.entries.map((e) => e.id)).toEqual(['v2'])
@@ -174,10 +174,10 @@ describe('the lead', () => {
 
   it('breaks a tie of reviewers by the average, then by the newest entry', () => {
     const byAverage = [
-      visit({ id: 'v1', user: 'priya', overall: 7 }),
-      visit({ id: 'v2', user: 'marco', overall: 7 }),
-      cook({ id: 'c1', user: 'priya', overall: 8 }),
-      cook({ id: 'c2', user: 'marco', overall: 8 }),
+      visit({ id: 'v1', user: 'priya', score: 7 }),
+      visit({ id: 'v2', user: 'marco', score: 7 }),
+      cook({ id: 'c1', user: 'priya', score: 8 }),
+      cook({ id: 'c2', user: 'marco', score: 8 }),
     ]
     expect(leadOf(byAverage)!.kind).toBe('recipe')
     const byNewest = [
@@ -190,22 +190,22 @@ describe('the lead', () => {
   })
 
   it('is the best entry with photos without a shared subject', () => {
-    const entries = [taste({ id: 't1', overall: 9.5 }), visit({ id: 'v1', overall: 7, photos: true }), cook({ id: 'c1', overall: 8, photos: true })]
+    const entries = [taste({ id: 't1', score: 9.5 }), visit({ id: 'v1', score: 7, photos: true }), cook({ id: 'c1', score: 8, photos: true })]
     const lead = leadOf(entries)!
     expect(lead.entries.map((e) => e.id)).toEqual(['c1'])
     expect(lead.headline).toBe('Ana cooked Shakshuka')
   })
 
   it('is the best entry without photos in the week', () => {
-    const lead = leadOf([taste({ id: 't1', overall: 9 }), visit({ id: 'v1', overall: 7 })])!
+    const lead = leadOf([taste({ id: 't1', score: 9 }), visit({ id: 'v1', score: 7 })])!
     expect(lead.headline).toBe('Ana tasted Comté 24 months')
-    expect(lead.overall).toBe(9)
+    expect(lead.score).toBe(9)
   })
 
-  it('breaks a tie of the overall by the newest created, then by the higher ID', () => {
-    const newer = leadOf([visit({ id: 'v1', subject: 'a', overall: 8 }), visit({ id: 'v0', subject: 'b', overall: 8, created: '2026-11-18T10:00:00.000Z' })])!
+  it('breaks a tie by the newest created, then by the higher ID', () => {
+    const newer = leadOf([visit({ id: 'v1', subject: 'a', score: 8 }), visit({ id: 'v0', subject: 'b', score: 8, created: '2026-11-18T10:00:00.000Z' })])!
     expect(newer.entries[0]!.id).toBe('v0')
-    const higherId = leadOf([visit({ id: 'v1', subject: 'a', overall: 8 }), visit({ id: 'v2', subject: 'b', overall: 8 })])!
+    const higherId = leadOf([visit({ id: 'v1', subject: 'a', score: 8 }), visit({ id: 'v2', subject: 'b', score: 8 })])!
     expect(higherId.entries[0]!.id).toBe('v2')
   })
 
@@ -217,18 +217,18 @@ describe('the lead', () => {
 describe('the top scores', () => {
   it('has the best entry of each kind that is not in the lead', () => {
     const entries = [
-      visit({ id: 'v1', user: 'priya', overall: 9 }),
-      visit({ id: 'v2', user: 'marco', overall: 8 }),
-      visit({ id: 'v3', subject: 'casa', overall: 8.8 }),
-      visit({ id: 'v4', subject: 'pepe', overall: 8.8, created: '2026-11-18T10:00:00.000Z' }),
-      taste({ id: 't1', overall: 8.1 }),
+      visit({ id: 'v1', user: 'priya', score: 9 }),
+      visit({ id: 'v2', user: 'marco', score: 8 }),
+      visit({ id: 'v3', subject: 'casa', score: 8.8 }),
+      visit({ id: 'v4', subject: 'pepe', score: 8.8, created: '2026-11-18T10:00:00.000Z' }),
+      taste({ id: 't1', score: 8.1 }),
     ]
     const tops = topScoresOf(entries, leadOf(entries))
     expect(tops.map((t) => `${t.kind}:${t.entry.id}`)).toEqual(['restaurant:v4', 'pantryItem:t1'])
   })
 
   it('breaks a tie by the higher ID', () => {
-    const entries = [cook({ id: 'c1', subject: 'a', overall: 8 }), cook({ id: 'c2', subject: 'b', overall: 8 })]
+    const entries = [cook({ id: 'c1', subject: 'a', score: 8 }), cook({ id: 'c2', subject: 'b', score: 8 })]
     expect(topScoresOf(entries, null).map((t) => t.entry.id)).toEqual(['c2'])
   })
 })
@@ -278,11 +278,11 @@ describe('the memories', () => {
     expect(memoryYearsBack(week, '1990-01-01')).toEqual([1, 2, 3, 4, 5])
   })
 
-  it('puts an entry of today first, even with a low overall', () => {
+  it('puts an entry of today first, even with a low score', () => {
     const entries = [
-      visit({ id: 'v1', date: '2025-11-24', overall: 9.5, photos: true }),
-      visit({ id: 'v2', date: '2025-11-28', overall: 3 }),
-      visit({ id: 'v3', date: '2025-11-25', overall: 8 }),
+      visit({ id: 'v1', date: '2025-11-24', score: 9.5, photos: true }),
+      visit({ id: 'v2', date: '2025-11-28', score: 3 }),
+      visit({ id: 'v3', date: '2025-11-25', score: 8 }),
     ]
     expect(pickMemories(entries, 1, '2026-11-28')).toEqual([
       { entry: entries[1], onThisDay: true },
@@ -291,11 +291,11 @@ describe('the memories', () => {
     expect(pickMemories(entries, 1, null).map((m) => m.entry.id)).toEqual(['v1', 'v3'])
   })
 
-  it('ranks photos, then the overall, then the newest created', () => {
+  it('ranks photos, then the score, then the newest created', () => {
     const entries = [
-      visit({ id: 'v1', date: '2025-11-24', overall: 9 }),
-      visit({ id: 'v2', date: '2025-11-24', overall: 6, photos: true }),
-      visit({ id: 'v3', date: '2025-11-24', overall: 9, created: '2026-11-18T10:00:00.000Z' }),
+      visit({ id: 'v1', date: '2025-11-24', score: 9 }),
+      visit({ id: 'v2', date: '2025-11-24', score: 6, photos: true }),
+      visit({ id: 'v3', date: '2025-11-24', score: 9, created: '2026-11-18T10:00:00.000Z' }),
     ]
     expect(pickMemories(entries, 1, null).map((m) => m.entry.id)).toEqual(['v2', 'v3'])
   })
@@ -314,7 +314,7 @@ describe('the memories', () => {
   })
 
   it('matches 29 February of today with 28 February of a year without it', () => {
-    const entries = [cook({ id: 'c1', date: '2027-02-28', overall: 2 }), cook({ id: 'c2', date: '2027-03-01', overall: 9 })]
+    const entries = [cook({ id: 'c1', date: '2027-02-28', score: 2 }), cook({ id: 'c2', date: '2027-03-01', score: 9 })]
     expect(pickMemories(entries, 1, '2028-02-29')[0]).toEqual({ entry: entries[0], onThisDay: true })
   })
 })

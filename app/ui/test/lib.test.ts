@@ -4,12 +4,12 @@ import spec from '../../../specs/api/public-openapi.yaml?raw'
 import tagNames from '../../../specs/api/tag-names.json'
 import { apiFailure, failureText, fieldErrors, notApprovedText, notCreatorText } from '@/lib/api'
 import { listFailureText } from '@/lib/lists'
-import { restaurantFilterDefs, restaurantFilterParams } from '@/lib/restaurantFilters'
-import { reviewFilterParams } from '@/lib/reviewFilters'
+import { restaurantFilterDefs, restaurantFilterParams, restaurantSortOptions } from '@/lib/restaurantFilters'
+import { reviewFilterParamsOf, reviewSortOptionsOf, reviewSortParam } from '@/lib/reviewFilters'
 import { formatCount, formatDate, formatDay, formatScore, initials, localDay, parseDay, parseTimestamp } from '@/lib/format'
 import { changedPatch, ownReviewsText, parentAccess } from '@/lib/parents'
 import { directionsLink } from '@/lib/places'
-import { overallOf, scoreFields } from '@/lib/reviews'
+import { scoreFields } from '@/lib/reviews'
 import { checkLongText, checkName, checkPassword, checkReviewDay, checkTag, isTag, safeRedirect, toTag } from '@/lib/validation'
 import { tagCountText, tagPath, tagSuggester } from '@/lib/tags'
 import { tagsApi } from '@/lib/api'
@@ -108,17 +108,20 @@ describe('fieldErrors', () => {
   })
 })
 
-describe('reviewFilterParams', () => {
+describe('reviewFilterParamsOf', () => {
   it('changes the filters to SDK parameters', () => {
-    expect(reviewFilterParams({ search: 'carbonara', food: '4' })).toEqual({
+    expect(reviewFilterParamsOf('restaurant', { search: 'carbonara', food: '4' })).toEqual({
       search: 'carbonara',
-      overall: undefined,
       food: { gte: 4 },
-      service: undefined,
-      space: undefined,
-      price: undefined,
     })
-    expect(reviewFilterParams({ overall: '8' }).overall).toEqual({ gte: 8 })
+    expect(reviewFilterParamsOf('restaurant', { food: 'x', price: '0' })).toEqual({ search: undefined })
+  })
+
+  it('sorts reviews with one main score by the date', () => {
+    expect(reviewSortParam('restaurant', '-food')).toBe('-food,-date')
+    expect(reviewSortParam('recipe', '-taste')).toBe('-taste,-date')
+    expect(reviewSortParam('recipe', '-date')).toBe('-date')
+    expect(reviewSortOptionsOf('pantryItem').map((o) => o.label)).toEqual(['Newest tasting', 'Best taste'])
   })
 })
 
@@ -129,21 +132,29 @@ describe('ratings', () => {
 
   it('names the price score by its meaning', () => {
     expect(scoreFields.map((f) => `${f.name} ${f.label}`)).toEqual([
-      'space Space', 'service Service', 'food Food', 'price Value',
+      'food Food', 'service Service', 'space Space', 'price Value',
     ])
   })
 })
 
 describe('restaurantFilterParams', () => {
   it('changes the filters to SDK parameters', () => {
-    expect(restaurantFilterParams({ search: 'lui', tags: ['pasta'], overall: '8', list: 'l7d2f9h4j1k8m3p', price_level: '1-2' })).toEqual({
+    expect(restaurantFilterParams({ search: 'lui', tags: ['pasta'], food: '9', service: '7', space: '6', price: '5', list: 'l7d2f9h4j1k8m3p', price_level: '1-2' })).toEqual({
       search: 'lui',
       tagsHasAny: ['pasta'],
-      overall: { gte: 8 },
+      food: { gte: 9 },
+      service: { gte: 7 },
+      space: { gte: 6 },
+      price: { gte: 5 },
       listEq: 'l7d2f9h4j1k8m3p',
       priceLevel: { gte: 1, lte: 2 },
     })
-    expect(restaurantFilterParams({})).toEqual({ search: undefined, tagsHasAny: undefined, overall: undefined, listEq: undefined, priceLevel: undefined })
+    expect(restaurantFilterParams({})).toEqual({ search: undefined, tagsHasAny: undefined, listEq: undefined, priceLevel: undefined })
+  })
+
+  it('has the food filter first and each score', () => {
+    expect(restaurantFilterDefs.map((d) => d.label)).toEqual(['Search restaurants', 'Tags', 'Food', 'Service', 'Space', 'Value', 'Price level'])
+    expect(restaurantSortOptions[0]).toEqual({ value: '-food', label: 'Best food' })
   })
 
   it('selects a range of price levels', () => {
@@ -240,13 +251,6 @@ describe('own reviews', () => {
   it('tells that the delete removes each own review', () => {
     expect(ownReviewsText(1)).toBe('Your review and its photos will be deleted too.')
     expect(ownReviewsText(3)).toBe('Your 3 reviews and their photos will be deleted too.')
-  })
-})
-
-describe('overallOf', () => {
-  it('gives the average with one decimal after each score has a value', () => {
-    expect(overallOf({ space: 7, service: 9, food: 8, price: 6 })).toBe(7.5)
-    expect(overallOf({ space: 7, service: 9, food: 8, price: null })).toBeNull()
   })
 })
 

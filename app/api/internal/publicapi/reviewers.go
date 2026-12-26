@@ -29,22 +29,22 @@ func (s *Server) GetReviewer(ctx context.Context, req oliveapi.GetReviewerReques
 	creator := toCreator(user)
 	return oliveapi.GetReviewer200JSONResponse{
 		Id: creator.Id, Name: creator.Name,
-		RestaurantReviewCount: stats.Reviews, RestaurantAverageOverall: average(stats.Overall), RestaurantCount: stats.Restaurants,
-		RecipeReviewCount: stats.RecipeReviews, RecipeAverageOverall: average(stats.RecipeOverall), RecipeCount: stats.Recipes,
-		PantryItemReviewCount: stats.PantryItemReviews, PantryItemAverageOverall: average(stats.PantryItemOverall), PantryItemCount: stats.PantryItems,
+		RestaurantReviewCount: stats.Reviews, RestaurantAverageFood: average(stats.Food), RestaurantCount: stats.Restaurants,
+		RecipeReviewCount: stats.RecipeReviews, RecipeAverageTaste: average(stats.RecipeTaste), RecipeCount: stats.Recipes,
+		PantryItemReviewCount: stats.PantryItemReviews, PantryItemAverageTaste: average(stats.PantryItemTaste), PantryItemCount: stats.PantryItems,
 		ListCount: stats.Lists,
 	}, nil
 }
 
 type reviewerStats struct {
 	Reviews           int             `db:"reviews"`
-	Overall           sql.NullFloat64 `db:"overall"`
+	Food              sql.NullFloat64 `db:"food"`
 	Restaurants       int             `db:"restaurants"`
 	RecipeReviews     int             `db:"recipe_reviews"`
-	RecipeOverall     sql.NullFloat64 `db:"recipe_overall"`
+	RecipeTaste       sql.NullFloat64 `db:"recipe_taste"`
 	Recipes           int             `db:"recipes"`
 	PantryItemReviews int             `db:"pantry_item_reviews"`
-	PantryItemOverall sql.NullFloat64 `db:"pantry_item_overall"`
+	PantryItemTaste   sql.NullFloat64 `db:"pantry_item_taste"`
 	PantryItems       int             `db:"pantry_items"`
 	Lists             int             `db:"lists"`
 }
@@ -67,13 +67,13 @@ func (s *Server) findReviewerStats(userID string) (reviewerStats, error) {
 func (s *Server) reviewerStatsQuery(userID string) *dbx.Query {
 	return s.app.DB().NewQuery(`
 		SELECT COUNT(*) AS [[reviews]],
-			ROUND(AVG([[overall]]), 1) AS [[overall]],
+			ROUND(AVG([[food]]), 1) AS [[food]],
 			(SELECT COUNT(*) FROM {{restaurants}} WHERE [[creator]] = {:user}) AS [[restaurants]],
 			(SELECT COUNT(*) FROM {{recipe_reviews}} WHERE [[creator]] = {:user}) AS [[recipe_reviews]],
-			(SELECT ROUND(AVG([[overall]]), 1) FROM {{recipe_reviews}} WHERE [[creator]] = {:user}) AS [[recipe_overall]],
+			(SELECT ROUND(AVG([[taste]]), 1) FROM {{recipe_reviews}} WHERE [[creator]] = {:user}) AS [[recipe_taste]],
 			(SELECT COUNT(*) FROM {{recipes}} WHERE [[creator]] = {:user}) AS [[recipes]],
 			(SELECT COUNT(*) FROM {{pantry_item_reviews}} WHERE [[creator]] = {:user}) AS [[pantry_item_reviews]],
-			(SELECT ROUND(AVG([[overall]]), 1) FROM {{pantry_item_reviews}} WHERE [[creator]] = {:user}) AS [[pantry_item_overall]],
+			(SELECT ROUND(AVG([[taste]]), 1) FROM {{pantry_item_reviews}} WHERE [[creator]] = {:user}) AS [[pantry_item_taste]],
 			(SELECT COUNT(*) FROM {{pantry_items}} WHERE [[creator]] = {:user}) AS [[pantry_items]],
 			(SELECT COUNT(*) FROM {{lists}} WHERE [[creator]] = {:user}) AS [[lists]]
 		FROM {{reviews}} WHERE [[creator]] = {:user}`).Bind(dbx.Params{"user": userID})
@@ -87,7 +87,7 @@ func (s *Server) ListReviewerRestaurantReviews(ctx context.Context, req oliveapi
 		Limit: p.Limit, Cursor: p.Cursor, Sort: p.Sort, Search: p.Search, CreatorEq: &req.ReviewerId,
 		RestaurantEq: p.RestaurantEq, RestaurantIn: p.RestaurantIn,
 		Space: p.Space, Service: p.Service, Food: p.Food, Price: p.Price,
-		Overall: p.Overall, Date: p.Date, Created: p.Created, Updated: p.Updated,
+		Date: p.Date, Created: p.Created, Updated: p.Updated,
 	}
 	fingerprintOf := func(sort string) []any {
 		q := req.Params

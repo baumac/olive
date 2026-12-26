@@ -6,32 +6,26 @@ import (
 	"github.com/pocketbase/pocketbase/core"
 )
 
-// guardReviewOverall rejects a change of the reviews collection that SQLite
-// refuses because of the generated overall column. See decision 00005.
-func guardReviewOverall(app core.App, sub subject) {
+// guardReviewScores rejects a change of the reviews collection that drops a
+// score. SQLite refuses it while the rating triggers use the column. See
+// decision 00005.
+func guardReviewScores(app core.App, sub subject) {
 	app.OnCollectionValidate(sub.Reviews).BindFunc(func(e *core.CollectionEvent) error {
-		var generated bool
-		err := e.App.DB().NewQuery("SELECT EXISTS (SELECT 1 FROM pragma_table_xinfo({:table}) WHERE [[name]] = 'overall' AND [[hidden]] != 0)").
-			Bind(dbx.Params{"table": sub.Reviews}).Row(&generated)
+		var triggers bool
+		err := e.App.DB().NewQuery("SELECT EXISTS (SELECT 1 FROM {{sqlite_master}} WHERE [[type]] = 'trigger' AND [[tbl_name]] = {:table} AND [[name]] LIKE '%rating\\_%' ESCAPE '\\')").
+			Bind(dbx.Params{"table": sub.Reviews}).Row(&triggers)
 		if err != nil {
 			return err
 		}
-		if !generated {
+		if !triggers {
 			return e.Next()
-		}
-		if e.Collection.Fields.GetByName("overall") != nil {
-			return reviewSchemaError("The " + sub.Reviews + " table already has a generated overall column. Use a different field name.")
 		}
 		for _, name := range sub.Scores {
 			if e.Collection.Fields.GetByName(name) == nil {
-				return reviewSchemaError("The generated overall column of the " + sub.Reviews + " table uses the " + name +
-					" field. A migration must drop the column first. See decision 00005.")
+				return validation.Errors{"fields": validation.NewError("validation_review_scores", "The rating triggers of the "+sub.Reviews+
+					" table use the "+name+" field. A migration must drop the triggers first. See decision 00005.")}
 			}
 		}
 		return e.Next()
 	})
-}
-
-func reviewSchemaError(message string) error {
-	return validation.Errors{"fields": validation.NewError("validation_review_overall", message)}
 }

@@ -18,7 +18,7 @@ func (s *Server) ListPantryItemReviews(_ context.Context, req oliveapi.ListPantr
 	all := oliveapi.ListAllPantryItemReviewsParams{
 		Limit: p.Limit, Cursor: p.Cursor, Sort: p.Sort, Search: p.Search, PantryItemEq: &req.PantryItemId,
 		Taste: p.Taste, Aroma: p.Aroma, Texture: p.Texture, Value: p.Value,
-		Overall: p.Overall, Date: p.Date, Created: p.Created, Updated: p.Updated, CreatorEq: p.CreatorEq, CreatorIn: p.CreatorIn,
+		Date: p.Date, Created: p.Created, Updated: p.Updated, CreatorEq: p.CreatorEq, CreatorIn: p.CreatorIn,
 	}
 	fingerprintOf := func(sort string) []any {
 		q := req.Params
@@ -64,7 +64,7 @@ func (s *Server) ListReviewerPantryItemReviews(ctx context.Context, req oliveapi
 		Limit: p.Limit, Cursor: p.Cursor, Sort: p.Sort, Search: p.Search, CreatorEq: &req.ReviewerId,
 		PantryItemEq: p.PantryItemEq, PantryItemIn: p.PantryItemIn,
 		Taste: p.Taste, Aroma: p.Aroma, Texture: p.Texture, Value: p.Value,
-		Overall: p.Overall, Date: p.Date, Created: p.Created, Updated: p.Updated,
+		Date: p.Date, Created: p.Created, Updated: p.Updated,
 	}
 	fingerprintOf := func(sort string) []any {
 		q := req.Params
@@ -116,7 +116,7 @@ func (s *Server) pantryItemReviewPage(
 		scores: map[string]*oliveapi.ScoreRange{
 			"taste": p.Taste, "aroma": p.Aroma, "texture": p.Texture, "value": p.Value,
 		},
-		overall: p.Overall, date: p.Date, created: p.Created, updated: p.Updated, creatorEq: p.CreatorEq, creatorIn: p.CreatorIn,
+		date: p.Date, created: p.Created, updated: p.Updated, creatorEq: p.CreatorEq, creatorIn: p.CreatorIn,
 	}, fingerprintOf, item)
 	if err != nil || page.bad != "" || page.notFound {
 		return pantryItemReviewPageResult{bad: page.bad, notFound: page.notFound}, err
@@ -248,12 +248,9 @@ func toPantryItemReview(r *core.Record, creator *core.Record, itemName string, p
 		photos = []oliveapi.Photo{}
 	}
 	taste, aroma, texture, value := r.GetInt("taste"), r.GetInt("aroma"), r.GetInt("texture"), r.GetInt("value")
-	// TestPantryItemOverallColumnEqualsResponse keeps the overall column
-	// equal to this.
 	return oliveapi.PantryItemReview{
 		Id: r.Id, PantryItem: r.GetString("pantry_item"), PantryItemName: itemName,
-		Date: r.GetString("date"), Overall: float64(taste+aroma+texture+value) / 4,
-		Taste: taste, Aroma: aroma, Texture: texture, Value: value,
+		Date: r.GetString("date"), Taste: taste, Aroma: aroma, Texture: texture, Value: value,
 		Title: r.GetString("title"), Feedback: optionalText(r, "feedback"),
 		Creator: toCreator(creator), Photos: photos, Created: apiTimestamp(r.GetDateTime("created")), Updated: apiTimestamp(r.GetDateTime("updated")),
 	}, nil

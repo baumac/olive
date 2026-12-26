@@ -122,8 +122,8 @@ The app turned the pixels, so `width` and `height` show the photo upright. It ma
 ## Gallery and cover
 
 The gallery order:
-1. the review with the highest overall first
-2. for an equal overall, the newer review first
+1. the review with the highest food or taste first
+2. for an equal score, the newer review first
 3. the photos of one review, the oldest first
 
 - each `Restaurant` and `Recipe` has `cover`. It is a `RestaurantPhoto` or a `RecipePhoto`, with the `review` ID and the `creator` of the review.
@@ -236,7 +236,7 @@ The file operation reads the file through the PocketBase filesystem and sends it
 
 | Key | Direction |
 |---|---|
-| the overall of the review | descending |
+| the food or the taste of the review | descending |
 | `created` of the review | descending |
 | `id` of the review | descending |
 | `created` of the photo | ascending |

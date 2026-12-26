@@ -1,6 +1,8 @@
 import type { PantryItem, PantryItemCategory } from '@olive/sdk'
 import { BeerIcon, ShoppingBasketIcon, WineIcon } from 'lucide-vue-next'
 import type { FilterDef, FilterValue, Option } from '@/components/ui/filter-bar'
+import { pantryItemScoreFields } from '@/lib/reviews'
+import { averageMinimums, bestSort, scoreFilterDefs, scoreFilterParams } from '@/lib/scoreFilters'
 import { tagSuggester } from '@/lib/tags'
 
 // The categories, the filters, and the sorts of the pantry. See decision
@@ -51,18 +53,11 @@ export const pantryFilterDefs: FilterDef[] = [
     suggest: tagSuggester('pantry', { onlyUsed: true }),
     chip: (v) => `Tag: ${v}`,
   },
-  {
-    key: 'overall',
-    label: 'Overall',
-    type: 'select',
-    options: [9, 8, 7, 6, 5].map((n) => ({ value: String(n), label: `${n} or more` })),
-    help: 'Pantry items without tastings do not match.',
-    chip: (v) => `Overall: ${v} or more`,
-  },
+  ...scoreFilterDefs(pantryItemScoreFields, averageMinimums, 'A score filter hides pantry items without reviews.'),
 ]
 
 export const pantrySortOptions: Option[] = [
-  { value: '-overall', label: 'Highest rated' },
+  bestSort(pantryItemScoreFields),
   { value: '-created', label: 'Newest' },
   { value: 'name', label: 'Name' },
 ]
@@ -70,7 +65,6 @@ export const pantrySortOptions: Option[] = [
 // oldPantrySortOptions are the sorts that only a link can select.
 export const oldPantrySortOptions: Option[] = [
   { value: 'created', label: 'Oldest' },
-  { value: 'overall', label: 'Lowest rated' },
   { value: '-name', label: 'Name, Z to A' },
   { value: '-updated', label: 'Recently updated' },
 ]
@@ -79,11 +73,10 @@ export const oldPantrySortOptions: Option[] = [
 // parameters of the SDK.
 export function pantryFilterParams(f: Record<string, FilterValue>, category: PantryItemCategory | undefined) {
   const tags = f.tags as string[] | undefined
-  const overall = Number(f.overall)
   return {
     search: typeof f.search === 'string' ? f.search : undefined,
     tagsHasAny: tags?.length ? tags : undefined,
-    overall: f.overall !== undefined && Number.isFinite(overall) ? { gte: overall } : undefined,
+    ...scoreFilterParams(f, ['taste', 'aroma', 'texture', 'value']),
     categoryEq: category,
     listEq: typeof f.list === 'string' ? f.list : undefined,
   }

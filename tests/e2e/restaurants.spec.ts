@@ -278,22 +278,21 @@ test('restaurants show the average scores of their reviews', async ({ page, api 
 
   await page.goto(`/restaurants?tags=${tag}&sort=name`)
   const ratedCard = page.getByRole('listitem').filter({ hasText: 'Rated Place' })
-  await expect(ratedCard.getByRole('img', { name: 'Overall: 7.9 out of 10' })).toBeVisible()
+  await expect(ratedCard.getByRole('img', { name: 'Food: 9.5 out of 10' })).toBeVisible()
   await expect(ratedCard).toContainText('2 reviews')
   await expect(page.getByRole('listitem').filter({ hasText: 'New Place' })).toContainText('No reviews yet')
 
   await page.getByRole('link', { name: 'Rated Place' }).click()
   const averages = page.getByRole('region', { name: 'Average scores' })
-  await expect(averages.getByRole('img', { name: 'Overall: 7.9 out of 10' })).toBeVisible()
   await expect(averages.getByRole('img', { name: 'Food: 9.5 out of 10' })).toBeVisible()
   await expect(averages.getByRole('img', { name: 'Value: 6 out of 10' })).toBeVisible()
   await expect(averages).toContainText('2 reviews')
 })
 
-test('restaurants filter and sort by the overall rating', async ({ page, api }) => {
+test('restaurants filter and sort by the food rating', async ({ page, api }) => {
   const owner = await api.signUp('Joe')
   const ana = await api.signUp('Ana')
-  const tag = uniqueTag('overall')
+  const tag = uniqueTag('food')
   const top = await api.createRestaurant(owner, { name: 'Top Place', tags: [tag] })
   const often = await api.createRestaurant(owner, { name: 'Often Place', tags: [tag] })
   const fine = await api.createRestaurant(owner, { name: 'Fine Place', tags: [tag] })
@@ -306,17 +305,45 @@ test('restaurants filter and sort by the overall rating', async ({ page, api }) 
   await api.createReview(owner, fine.id, { space: 6, service: 6, food: 6, price: 6, title: 'Fine' })
   const names = page.getByRole('heading', { level: 2, name: / Place$/ })
 
-  // The highest rated restaurants are first without a sort in the link.
-  // Joe counts one time at Often Place. Its overall is 7, not 8.5.
+  // The best food is first without a sort in the link. Joe counts one time
+  // at Often Place. Its food is 7, not 8.5.
   await page.goto(`/restaurants?tags=${tag}`)
-  await expect(page.getByRole('combobox', { name: 'Sort by' })).toHaveText('Highest rated')
+  await expect(page.getByRole('combobox', { name: 'Sort by' })).toHaveText('Best food')
   await expect(names).toHaveText(['Top Place', 'Often Place', 'Fine Place', 'Unrated Place'])
 
-  await page.goto(`/restaurants?tags=${tag}&overall=8`)
+  await page.goto(`/restaurants?tags=${tag}&food=8`)
   await expect(names).toHaveText(['Top Place'])
-  await expect(page.getByText('Overall: 8 or more')).toBeVisible()
-  await page.getByRole('button', { name: 'Remove filter overall 8 or more' }).click()
+  await expect(page.getByText('Food: 8 or more')).toBeVisible()
+  await page.getByRole('button', { name: 'Remove filter food 8 or more' }).click()
   await expect(names).toHaveCount(4)
+
+  // Links from before the removal of the overall still open.
+  await page.goto(`/restaurants?tags=${tag}&sort=-overall&overall=8`)
+  await expect(names).toHaveText(['Top Place', 'Often Place', 'Fine Place', 'Unrated Place'])
+})
+
+test('the food decides the order, and the other scores are filters', async ({ page, api }) => {
+  const owner = await api.signUp('Joe')
+  const tag = uniqueTag('tasty')
+  const tasty = await api.createRestaurant(owner, { name: 'Tasty Place', tags: [tag] })
+  const pretty = await api.createRestaurant(owner, { name: 'Pretty Place', tags: [tag] })
+  const cheap = await api.createRestaurant(owner, { name: 'Cheap Place', tags: [tag] })
+  await api.createReview(owner, tasty.id, { food: 10, service: 4, space: 3, price: 5, title: 'Tasty' })
+  await api.createReview(owner, pretty.id, { food: 6, service: 10, space: 10, price: 6, title: 'Pretty' })
+  await api.createReview(owner, cheap.id, { food: 8, service: 5, space: 5, price: 10, title: 'Cheap' })
+  const names = page.getByRole('heading', { level: 2, name: / Place$/ })
+
+  await page.goto(`/restaurants?tags=${tag}`)
+  await expect(names).toHaveText(['Tasty Place', 'Cheap Place', 'Pretty Place'])
+  await page.getByRole('button', { name: 'Filters' }).click()
+  await page.getByRole('combobox', { name: 'Value', exact: true }).click()
+  await page.getByRole('option', { name: '6 or more' }).click()
+  await expect(page.getByText('Value: 6 or more')).toBeVisible()
+  await expect(names).toHaveText(['Cheap Place', 'Pretty Place'])
+  await page.getByRole('combobox', { name: 'Food', exact: true }).click()
+  await page.getByRole('option', { name: '8 or more' }).click()
+  await expect(names).toHaveText(['Cheap Place'])
+  await expect(page).toHaveURL(/food=8/)
 })
 
 test('restaurants filter by the price level', async ({ page, api }) => {
@@ -361,5 +388,5 @@ test('the search box finds restaurants by name, description, and tags', async ({
   await page.getByRole('button', { name: `Remove filter search ${word} cafe` }).click()
   await expect(box).toHaveValue('')
   await expect(page).not.toHaveURL(/search=/)
-  await expect(page.getByRole('combobox', { name: 'Sort by' })).toHaveText('Highest rated')
+  await expect(page.getByRole('combobox', { name: 'Sort by' })).toHaveText('Best food')
 })

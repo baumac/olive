@@ -8,6 +8,7 @@ import (
 	"maps"
 	"net/http"
 	"slices"
+	"strings"
 
 	oliveapi "github.com/baumac/olive/specs/api/sdk/server/go"
 	"github.com/oapi-codegen/nullable"
@@ -23,20 +24,16 @@ type reviewInput struct {
 	feedback nullable.Nullable[string]
 }
 
-// reviewOverall is a generated column with indexes. It has the value that
-// toReview computes. See decision 00005.
-func (sub subject) reviewOverall() string {
-	return column(sub.Reviews, "overall")
-}
-
-// overallFilter uses an overall index only with the overall sort. With a
-// different sort, SQLite would read the index and then sort all matches. The
-// unary plus keeps the index of the sort.
-func (sub subject) overallFilter(sort string) string {
-	if sortsBy(sort, "overall") {
-		return sub.reviewOverall()
+// scoreFilter uses the index of the main score only when the sort starts with
+// it. With a different sort, SQLite would read the index and then sort all
+// matches. The unary plus keeps the index of the sort.
+func (sub subject) scoreFilter(name, sort string) string {
+	first, _, _ := strings.Cut(strings.TrimPrefix(sort, "-"), ",")
+	expr := column(sub.Reviews, name)
+	if first == name || name != sub.MainScore {
+		return expr
 	}
-	return "+" + sub.reviewOverall()
+	return "+" + expr
 }
 
 // reviewDefaultSort puts the newest visit or cook first. See decision 00005.
@@ -44,7 +41,6 @@ const reviewDefaultSort = "-date"
 
 func makeReviewSorts(sub subject) map[string]sortField {
 	sorts := map[string]sortField{
-		"overall":   func(desc bool) []sortKey { return []sortKey{{expr: sub.reviewOverall(), desc: desc}} },
 		"title":     textSort(sub.Reviews, "title"),
 		"relevance": relevanceSort,
 		// The reviews of one day sort by the time that the user wrote them.
@@ -67,7 +63,7 @@ func (s *Server) ListRestaurantReviews(_ context.Context, req oliveapi.ListResta
 	all := oliveapi.ListAllRestaurantReviewsParams{
 		Limit: p.Limit, Cursor: p.Cursor, Sort: p.Sort, Search: p.Search, RestaurantEq: &req.RestaurantId,
 		Space: p.Space, Service: p.Service, Food: p.Food, Price: p.Price,
-		Overall: p.Overall, Date: p.Date, Created: p.Created, Updated: p.Updated, CreatorEq: p.CreatorEq, CreatorIn: p.CreatorIn,
+		Date: p.Date, Created: p.Created, Updated: p.Updated, CreatorEq: p.CreatorEq, CreatorIn: p.CreatorIn,
 	}
 	// The cursor keeps the fingerprint of the first version of this
 	// operation. Open pages can then still load more after a deploy.
@@ -133,7 +129,7 @@ func (s *Server) reviewPage(
 		scores: map[string]*oliveapi.ScoreRange{
 			"space": p.Space, "service": p.Service, "food": p.Food, "price": p.Price,
 		},
-		overall: p.Overall, date: p.Date, created: p.Created, updated: p.Updated, creatorEq: p.CreatorEq, creatorIn: p.CreatorIn,
+		date: p.Date, created: p.Created, updated: p.Updated, creatorEq: p.CreatorEq, creatorIn: p.CreatorIn,
 	}, fingerprintOf, restaurant)
 	if err != nil || page.bad != "" || page.notFound {
 		return reviewPageResult{bad: page.bad, notFound: page.notFound}, err
@@ -156,7 +152,6 @@ type reviewQuery struct {
 	parentEq         *string
 	parentIn         *[]string
 	scores           map[string]*oliveapi.ScoreRange
-	overall          *oliveapi.AverageRange
 	date             *oliveapi.DateRange
 	created, updated *oliveapi.TimestampRange
 	creatorEq        *string
@@ -200,9 +195,6 @@ func (s *Server) reviewsOf(
 	if detail != "" {
 		return reviewRecords{bad: detail}, nil
 	}
-	if detail := overallDetail(q.overall); detail != "" {
-		return reviewRecords{bad: detail}, nil
-	}
 	query, err := fingerprint(fingerprintOf(sort)...)
 	if err != nil {
 		return reviewRecords{}, err
@@ -216,9 +208,8 @@ func (s *Server) reviewsOf(
 	search.filter(w)
 	w.idFilters(sub.Reviews, sub.Parent, q.parentEq, q.parentIn)
 	for _, name := range sub.Scores {
-		w.compare(column(sub.Reviews, name), scoreComparisons(q.scores[name]))
+		w.compare(sub.scoreFilter(name, sort), scoreComparisons(q.scores[name]))
 	}
-	w.compare(sub.overallFilter(sort), averageComparisons(q.overall))
 	w.idFilters(sub.Reviews, "creator", q.creatorEq, q.creatorIn)
 	w.compare(column(sub.Reviews, "date"), dateComparisons(q.date))
 	w.compare(column(sub.Reviews, "created"), timestampComparisons(q.created))
@@ -540,11 +531,9 @@ func toReview(r *core.Record, creator *core.Record, restaurantName string, photo
 		photos = []oliveapi.Photo{}
 	}
 	space, service, food, price := r.GetInt("space"), r.GetInt("service"), r.GetInt("food"), r.GetInt("price")
-	// TestOverallColumnEqualsResponse keeps the overall column equal to this.
 	return oliveapi.RestaurantReview{
 		Id: r.Id, Restaurant: r.GetString("restaurant"), RestaurantName: restaurantName,
-		Date: r.GetString("date"), Overall: float64(space+service+food+price) / 4,
-		Space: space, Service: service, Food: food, Price: price,
+		Date: r.GetString("date"), Space: space, Service: service, Food: food, Price: price,
 		Title: r.GetString("title"), Feedback: optionalText(r, "feedback"),
 		Creator: toCreator(creator), Photos: photos, Created: apiTimestamp(r.GetDateTime("created")), Updated: apiTimestamp(r.GetDateTime("updated")),
 	}, nil

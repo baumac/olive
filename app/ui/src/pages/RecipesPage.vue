@@ -23,7 +23,7 @@ const limit = 20
 const { def: listFilter, favoritesId } = useListFilter('recipes')
 const filterDefs = computed(() => (listFilter.value ? [...recipeFilterDefs, listFilter.value] : recipeFilterDefs))
 
-const { filters, sort, active, sortOptions } = useListQuery(filterDefs, recipeSortOptions, '-overall', searchRelevance, [], oldRecipeSortOptions)
+const { filters, sort, active, sortOptions } = useListQuery(filterDefs, recipeSortOptions, recipeSortOptions[0]!.value, searchRelevance, [], oldRecipeSortOptions)
 // filterKey changes only with the values. A load of the lists of the user
 // gives new defs. filters then gives a new object with the same values.
 const filterKey = computed(() => JSON.stringify(filters.value))

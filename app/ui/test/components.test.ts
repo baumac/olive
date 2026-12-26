@@ -27,8 +27,8 @@ describe('RatingDisplay', () => {
   })
 
   it('shows an average with its decimal', () => {
-    const w = mount(RatingDisplay, { props: { value: 7.6, max: 10, label: 'Overall' }, attachTo: attach() })
-    expect(w.get('[role=img]').attributes('aria-label')).toBe('Overall: 7.6 out of 10')
+    const w = mount(RatingDisplay, { props: { value: 7.6, max: 10, label: 'Food' }, attachTo: attach() })
+    expect(w.get('[role=img]').attributes('aria-label')).toBe('Food: 7.6 out of 10')
     expect(w.text()).toBe('7.6')
   })
 

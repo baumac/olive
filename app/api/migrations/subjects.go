@@ -96,13 +96,30 @@ func (k subjectKind) tagsTable() string {
 // decision 00002. Triggers keep the tables of decision 00005 equal to the
 // records. The searchindex package keeps the FTS5 tables equal to them.
 func (k subjectKind) tables() []string {
-	overall, tags, parent := k.overallTable(), k.tagsTable(), "[["+k.parent+"]]"
+	tags, parent := k.tagsTable(), "[["+k.parent+"]]"
+	return slices.Concat(k.overallTables(), []string{
+		"CREATE TABLE {{" + tags + "}} ([[tag]] TEXT NOT NULL, " + parent + " TEXT NOT NULL, PRIMARY KEY ([[tag]], " + parent + ")) WITHOUT ROWID",
+		"CREATE INDEX {{idx_" + tags + "_" + k.parent + "}} ON {{" + tags + "}} (" + parent + ")",
+	}, k.parentTriggers(), k.overallTriggers(), []string{
+		// The tokenizer ignores case and accents. The prefix indexes serve
+		// prefix terms.
+		"CREATE VIRTUAL TABLE {{" + k.parents + "_fts}} USING fts5(id UNINDEXED, name, description, tags, " + strings.Join(k.searchColumns, ", ") + ", " +
+			"tokenize = 'unicode61 remove_diacritics 2', prefix = '2 3')",
+		"CREATE VIRTUAL TABLE {{" + k.reviews + "_fts}} USING fts5(id UNINDEXED, title, feedback, " + k.parent + "_name, " +
+			"tokenize = 'unicode61 remove_diacritics 2', prefix = '2 3')",
+	})
+}
+
+// overallTables makes the overall column of the reviews and the table of the
+// averages. 1797552000_main_scores.go removes both.
+func (k subjectKind) overallTables() []string {
+	overall, parent := k.overallTable(), "[["+k.parent+"]]"
 	scoreColumns := ""
 	for _, name := range k.scores {
 		scoreColumns += "[[" + name + "]] REAL, "
 	}
 	sortColumns := "[[overall_or_0]], [[reviewers]], " + parent
-	return slices.Concat([]string{
+	return []string{
 		// The overall column of the reviews is not a field of the collection.
 		// A migration that drops a score column must drop it first.
 		"ALTER TABLE {{" + k.reviews + "}} ADD COLUMN [[overall]] REAL AS " + k.overallColumn(),
@@ -119,21 +136,16 @@ func (k subjectKind) tables() []string {
 		"CREATE INDEX {{idx_" + overall + "_asc}} ON {{" + overall + "}} ([[unrated]], " + sortColumns + ")",
 		"CREATE INDEX {{idx_" + overall + "_desc}} ON {{" + overall + "}} ([[rated]], " + sortColumns + ")",
 		"CREATE INDEX {{idx_" + overall + "_value}} ON {{" + overall + "}} ([[overall]])",
-		"CREATE TABLE {{" + tags + "}} ([[tag]] TEXT NOT NULL, " + parent + " TEXT NOT NULL, PRIMARY KEY ([[tag]], " + parent + ")) WITHOUT ROWID",
-		"CREATE INDEX {{idx_" + tags + "_" + k.parent + "}} ON {{" + tags + "}} (" + parent + ")",
-	}, k.parentTriggers(), []string{
+	}
+}
+
+func (k subjectKind) overallTriggers() []string {
+	return []string{
 		"CREATE TRIGGER {{" + k.reviewTriggers + "_insert}} AFTER INSERT ON {{" + k.reviews + "}} BEGIN " + k.updateOverall("NEW") + " END",
 		"CREATE TRIGGER {{" + k.reviewTriggers + "_update}} AFTER UPDATE OF " + strings.Join(k.watchedColumns(), ", ") +
 			" ON {{" + k.reviews + "}} WHEN " + anyChanged(k.watchedColumns()) + " BEGIN " + k.updateOverall("NEW") + " " + k.updateOverall("OLD") + " END",
 		"CREATE TRIGGER {{" + k.reviewTriggers + "_delete}} AFTER DELETE ON {{" + k.reviews + "}} BEGIN " + k.updateOverall("OLD") + " END",
-
-		// The tokenizer ignores case and accents. The prefix indexes serve
-		// prefix terms.
-		"CREATE VIRTUAL TABLE {{" + k.parents + "_fts}} USING fts5(id UNINDEXED, name, description, tags, " + strings.Join(k.searchColumns, ", ") + ", " +
-			"tokenize = 'unicode61 remove_diacritics 2', prefix = '2 3')",
-		"CREATE VIRTUAL TABLE {{" + k.reviews + "_fts}} USING fts5(id UNINDEXED, title, feedback, " + k.parent + "_name, " +
-			"tokenize = 'unicode61 remove_diacritics 2', prefix = '2 3')",
-	})
+	}
 }
 
 // parentTriggers keep the overall row and the tag rows of each parent.

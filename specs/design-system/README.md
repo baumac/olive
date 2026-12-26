@@ -1,6 +1,6 @@
 The design system of Olive, a food journal for friends and family. Its Public UI is at food.sponga47.com. Its design is "The Table", a shared food journal: each visit to a restaurant and each cook of a recipe is a dated entry with photos, four scores and a few words. Restaurants and recipes are where the entries meet. Later releases can review other things, so keep restaurant words out of components and put them in screens.
 
-The system is shadcn-vue with Tailwind CSS v4, as decision 00009 decides. The tokens use the shadcn-vue names on warm paper neutrals. The brand color is an olive green on `primary`, `ring` and `accent`. A saffron disc, the score stamp, shows the overall on photos and on the map. A blue `success` marks confirmations. The ui app has these tokens in `app/ui/src/assets/main.css`.
+The system is shadcn-vue with Tailwind CSS v4, as decision 00009 decides. The tokens use the shadcn-vue names on warm paper neutrals. The brand color is an olive green on `primary`, `ring` and `accent`. A saffron disc, the score stamp, shows the main score on photos and on the map. A blue `success` marks confirmations. The ui app has these tokens in `app/ui/src/assets/main.css`.
 
 ## Content fundamentals
 
@@ -9,7 +9,7 @@ The system is shadcn-vue with Tailwind CSS v4, as decision 00009 decides. The to
 - Speak to the person as "you". Keep sentences short and in the present tense.
 - Error text says what to do next: "Enter a title with at least one character that is not a space."
 - Show data as the API stores it: tags in lowercase with hyphens (`wood-fired`), names and titles as typed.
-- Name the review scores in plain words: "Space", "Service", "Food", "Value" for restaurants, and "Taste", "Ease", "Instructions", "Value" for recipes. The API calls the restaurant value score `price`. "Value" tells that a high score is good.
+- Name the review scores in plain words: "Food", "Service", "Space", "Value" for restaurants, and "Taste", "Ease", "Instructions", "Value" for recipes. The API calls the restaurant value score `price`. "Value" tells that a high score is good.
 - A review is an entry in the UI. Its date reads "Visited on 14 Nov 2026" or "Cooked on 22 Nov 2026".
 - The words of the journal: "On the table" for the home, "Every visit" and "Every cook" for the reviews of a subject, "You" for the journal of the signed in person.
 - The words of the weeks: "This week so far", "Last week", "Week of 16 November 2026", "In progress", "Top scores", "New on the table", "Memories", "A year ago this week", "On this day", "Every entry", "A quiet week", and "All weeks". See decision 00013.
@@ -26,7 +26,7 @@ The system is shadcn-vue with Tailwind CSS v4, as decision 00009 decides. The to
 
 **Type.** Two families. `--font-serif` is Fraunces with Georgia as the fallback: names of subjects, titles of reviews, headings and every score. `--font-sans` is the system sans stack for all other text. The ui app serves Fraunces from its own origin, as two WOFF2 files for the Latin and Latin Extended subsets with `OFL.txt` beside them, in `app/ui/src/assets/fonts`. These previews name the family, so they show Fraunces where it is installed or hosted, and Georgia otherwise. Use the styles in Typography: `h1` once per screen (`display` from `md`), `h2` for sections, `entry-title` and `name` in lists, the `Scores` styles for numbers, `reading` for the feedback of a review, `small` in `muted-foreground` for metadata, `kicker` for group labels. Scores use lining tabular figures. Text from users has `wrap-anywhere`, so a long word does not make the page wider than the screen.
 
-**Scores.** A score is one number, such as "7.5", never dots and never "/ 10". A row, a card or an entry shows only the overall. On a photo the overall sits in the score stamp. The page of a subject or a review has the score block: the overall in `score-xl` with "out of 10" one time, and each score on its own line with its label, a dotted leader and its value, as on a menu.
+**Scores.** A score is one number, such as "7.5", never dots and never "/ 10". The main score is "Food" for restaurants and "Taste" for recipes and pantry items. It is the large number of a row, a card or an entry. The row of a subject has its label below it. On a photo the main score sits in the score stamp. The page of a subject or a review has the score block: the main score in `score-xl` with its label and "out of 10" one time, and each other score on its own line with its label, a dotted leader and its value, as on a menu.
 
 **Spacing.** A 4px grid (`space-0.5` to `space-8`). Fields stack with `space-2`. Rows of a list have a `space-4` gap, entries of the table `space-5`. Page sections are `space-6` apart on a phone and `space-8` from `md`.
 
@@ -52,7 +52,7 @@ The system is shadcn-vue with Tailwind CSS v4, as decision 00009 decides. The to
 - Text tokens hold 4.5:1 on the grounds their usage note names, in both themes.
 - Control borders (`input`) and the focus outline (`ring`) hold 3:1 on every surface they sit on, in both themes.
 - Buttons, chips, menu items and links outside a sentence are at least 44px high (`target-min`). A link inside a sentence is exempt. `RatingInput` segments are at least 32 by 44px.
-- The score stamp and the overall of a row have the hidden word "Overall" for screen readers. A map pin is a button named with the name and the overall.
+- The score stamp and the main score of a row have the hidden word "Food" or "Taste" for screen readers. A map pin is a button named with the name and the food score.
 - Dotted leaders and photo placeholders are hidden from screen readers.
 - Status never depends on color alone. Errors have text, and alerts have an icon.
 - The list view is the text alternative of the map view.
