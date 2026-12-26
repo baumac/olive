@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import type { MapPoint } from '@/components/ui/map'
-import { defaultCenter } from './places'
+import { defaultCenter, roundCoordinate } from './places'
 
 // PreferredLocation is the point that a person sets for the restaurant list
 // and the maps. Only the browser keeps it. See decision 00008.
@@ -67,11 +67,29 @@ export function homePoint(): MapPoint {
 }
 
 // insecure is a page without HTTPS. Browsers give it no position.
-export type PositionFailure = 'denied' | 'insecure' | 'unavailable'
+export type PositionFailure = 'denied' | 'insecure' | 'inexact' | 'unavailable'
+
+// maxExactError is the largest error in meters of an exact position. A
+// device without GPS can be wrong by some kilometers.
+const maxExactError = 100
+
+const positionFailureTexts: Record<PositionFailure, string> = {
+  denied: 'The browser did not give the location. Allow the location for this site in the browser settings.',
+  insecure: 'The browser gives the location only to a site with HTTPS.',
+  inexact: 'This device does not know its location well enough. Set the point in a different way.',
+  unavailable: 'The location of this device is not available. Try again.',
+}
+
+// positionFailureText is the text for a rejection of currentPosition.
+export function positionFailureText(reason: unknown): string {
+  return positionFailureTexts[reason as PositionFailure] ?? positionFailureTexts.unavailable
+}
 
 // currentPosition asks the browser for the position of the device. The
 // browser asks the person for permission. It rejects with a PositionFailure.
-export function currentPosition(): Promise<MapPoint> {
+// exact is for the point of a restaurant. This point is public.
+export function currentPosition({ exact = false } = {}): Promise<MapPoint> {
+  const decimals = exact ? 6 : 3
   return new Promise((resolve, reject) => {
     if (!('geolocation' in navigator)) {
       reject('unavailable' satisfies PositionFailure)
@@ -82,12 +100,17 @@ export function currentPosition(): Promise<MapPoint> {
       return
     }
     navigator.geolocation.getCurrentPosition(
-      (p) =>
+      (p) => {
+        if (exact && p.coords.accuracy > maxExactError) {
+          reject('inexact' satisfies PositionFailure)
+          return
+        }
         // 3 decimals are about 100 meters. The API then does not get the
         // exact position of the person.
-        resolve({ latitude: Math.round(p.coords.latitude * 1e3) / 1e3, longitude: Math.round(p.coords.longitude * 1e3) / 1e3 }),
+        resolve({ latitude: roundCoordinate(p.coords.latitude, decimals), longitude: roundCoordinate(p.coords.longitude, decimals) })
+      },
       (e) => reject((e.code === e.PERMISSION_DENIED ? 'denied' : 'unavailable') satisfies PositionFailure),
-      { timeout: 10000, maximumAge: 300000 },
+      { timeout: 10000, maximumAge: exact ? 0 : 300000, enableHighAccuracy: exact },
     )
   })
 }

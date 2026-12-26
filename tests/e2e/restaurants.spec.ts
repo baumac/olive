@@ -226,6 +226,27 @@ test('a user enters a location by hand', async ({ page, api, user: _user }) => {
   await expect(page.getByText('Harbor Road 2, Testville')).toBeVisible()
 })
 
+test('a user adds a restaurant while the place search does not answer', async ({ page, user: _user }) => {
+  await page.goto('/restaurants/new')
+  const search = page.getByRole('searchbox', { name: 'Location' })
+  await search.fill('outage')
+  await expect(page.getByText('The place search does not answer. Enter the location by hand.')).toBeVisible()
+  await expect(search).toBeFocused()
+  await expect(search).toHaveValue('outage')
+
+  await page.getByLabel('Name').fill('Open Anyway')
+  await page.getByLabel('Address').fill('Harbor Road 3, Testville')
+  await page.getByRole('button', { name: 'Add restaurant' }).click()
+  await expect(page.getByText('Click the map to set the point, or enter the latitude and the longitude.')).toBeVisible()
+  await expect(page.getByLabel('Latitude')).toBeFocused()
+
+  await page.getByRole('region', { name: 'Map to set the point' }).click({ position: { x: 100, y: 100 } })
+  await expect(page.getByLabel('Latitude')).not.toHaveValue('')
+  await page.getByRole('button', { name: 'Add restaurant' }).click()
+  await expect(page.getByRole('heading', { name: 'Open Anyway', level: 1 })).toBeVisible()
+  await expect(page.getByText('Harbor Road 3, Testville')).toBeVisible()
+})
+
 test('the creator renames and deletes a restaurant that has only the own review', async ({ page, api, user }) => {
   const restaurant = await api.createRestaurant(user, { name: 'Luigis' })
   await api.createReview(user, restaurant.id, { space: 9, service: 9, food: 9, price: 9, title: 'Great' })

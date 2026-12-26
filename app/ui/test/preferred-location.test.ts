@@ -17,7 +17,7 @@ import { expectAccessible } from './axe'
 
 const barceloneta = { latitude: 41.3766, longitude: 2.1893 }
 
-function stubGeolocation(result: { latitude: number; longitude: number } | { code: number }) {
+function stubGeolocation(result: { latitude: number; longitude: number; accuracy?: number } | { code: number }) {
   vi.stubGlobal('navigator', {
     ...navigator,
     userAgent: navigator.userAgent,
@@ -80,6 +80,10 @@ describe('preferred location', () => {
   it('rounds the position of the device', async () => {
     stubGeolocation({ latitude: 41.376612, longitude: 2.189349 })
     await expect(currentPosition()).resolves.toEqual({ latitude: 41.377, longitude: 2.189 })
+    await expect(currentPosition({ exact: true })).resolves.toEqual({ latitude: 41.376612, longitude: 2.189349 })
+    stubGeolocation({ latitude: 41.376612, longitude: 2.189349, accuracy: 3000 })
+    await expect(currentPosition()).resolves.toEqual({ latitude: 41.377, longitude: 2.189 })
+    await expect(currentPosition({ exact: true })).rejects.toBe('inexact')
     stubGeolocation({ code: 1 })
     await expect(currentPosition()).rejects.toBe('denied')
     stubGeolocation({ code: 2 })

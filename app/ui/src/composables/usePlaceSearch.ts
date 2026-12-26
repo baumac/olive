@@ -19,7 +19,9 @@ export function usePlaceSearch(center: () => MapPoint) {
   let request = 0
 
   // The delay keeps the number of requests to the geocoder low.
-  watch(text, (value) => {
+  watch(text, (value) => start(value, 400))
+
+  function start(value: string, delay: number) {
     clearTimeout(timer)
     request++
     const search = value.trim()
@@ -54,10 +56,15 @@ export function usePlaceSearch(center: () => MapPoint) {
           state.value = 'failed'
         }
       }
-    }, 400)
-  })
+    }, delay)
+  }
+
+  // retry sends the search for the same text again without the delay.
+  function retry() {
+    start(text.value, 0)
+  }
 
   onBeforeUnmount(() => clearTimeout(timer))
 
-  return { text, places, state, retryAfter }
+  return { text, places, state, retryAfter, retry }
 }
