@@ -1,5 +1,6 @@
 import type { Location, Place, Restaurant } from '@olive/sdk'
 import { ResponseError } from '@olive/sdk'
+import type { VueWrapper } from '@vue/test-utils'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -22,6 +23,10 @@ function mountField(props: Record<string, unknown> = {}) {
   const el = document.createElement('div')
   document.body.appendChild(el)
   return mount(LocationField, { props: { id: 'location', ...props }, attachTo: el })
+}
+
+function button(w: VueWrapper, text: string) {
+  return w.findAll('button').find((b) => b.text() === text)!
 }
 
 describe('places', () => {
@@ -137,10 +142,17 @@ describe('maps', () => {
 describe('LocationField', () => {
   // Vue ignores a click with a time before its listener. The clock therefore
   // stays real.
-  beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }))
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    // jsdom has no layout for a map.
+    resetMapConfig()
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ tiles: '', attribution: '' }))))
+  })
   afterEach(() => {
     vi.useRealTimers()
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+    resetMapConfig()
   })
 
   it('searches after a delay and selects a place', async () => {
@@ -189,6 +201,129 @@ describe('LocationField', () => {
     expect(w.emitted('update:modelValue')?.at(-1)).toEqual([null])
     vi.useRealTimers()
     await expectAccessible(w.element)
+  })
+
+  it('keeps the search box and its focus when the search fails', async () => {
+    const search = vi.spyOn(placesApi, 'searchPlaces').mockRejectedValue(new ResponseError(new Response('{}', { status: 503 })))
+    const w = mountField()
+    const input = w.get<HTMLInputElement>('input[type=search]')
+    input.element.focus()
+    await input.setValue('can sole')
+    await vi.advanceTimersByTimeAsync(1000)
+    await flushPromises()
+    expect(document.activeElement).toBe(input.element)
+    expect(input.element.value).toBe('can sole')
+    await w.get('input[name=address]').setValue('Carrer Nou 1')
+
+    // A second failure keeps the address.
+    await button(w, 'Try again').trigger('click')
+    expect(document.activeElement).toBe(input.element)
+    await vi.advanceTimersByTimeAsync(0)
+    await flushPromises()
+    expect(search).toHaveBeenCalledTimes(2)
+    expect(w.get<HTMLInputElement>('input[name=address]').element.value).toBe('Carrer Nou 1')
+
+    // The search answers again. Only a selected place replaces the fields.
+    search.mockResolvedValue({ items: [canSole] })
+    await button(w, 'Try again').trigger('click')
+    await vi.advanceTimersByTimeAsync(0)
+    await flushPromises()
+    expect(search.mock.lastCall![0]).toMatchObject({ search: 'can sole' })
+    expect(w.text()).not.toContain('The place search does not answer.')
+    expect(w.get<HTMLInputElement>('input[name=address]').element.value).toBe('Carrer Nou 1')
+    await w.get('ul button').trigger('click')
+    expect(w.emitted('update:modelValue')?.at(-1)).toEqual([canSole.location])
+    expect(w.find('input[name=address]').exists()).toBe(false)
+  })
+
+  it('keeps the fields by hand when an earlier search fails', async () => {
+    vi.spyOn(placesApi, 'searchPlaces').mockRejectedValue(new ResponseError(new Response('{}', { status: 503 })))
+    const w = mountField()
+    await w.get('input[type=search]').setValue('can sole')
+    await button(w, 'Enter the location by hand').trigger('click')
+    await w.get('input[name=address]').setValue('Carrer Nou 1')
+    await vi.advanceTimersByTimeAsync(1000)
+    await flushPromises()
+    expect(w.get<HTMLInputElement>('input[name=address]').element.value).toBe('Carrer Nou 1')
+    await button(w, 'Search for the place').trigger('click')
+    expect(w.find('input[type=search]').exists()).toBe(true)
+    expect(w.find('input[name=address]').exists()).toBe(false)
+  })
+
+  describe('with the position of the device', () => {
+    let give: (p: unknown) => void
+    let refuse: (e: unknown) => void
+
+    beforeEach(() => {
+      vi.stubGlobal('navigator', {
+        userAgent: navigator.userAgent,
+        geolocation: {
+          getCurrentPosition(ok: (p: unknown) => void, fail: (e: unknown) => void) {
+            give = ok
+            refuse = fail
+          },
+        },
+      })
+    })
+
+    async function locate() {
+      const w = mountField()
+      await button(w, 'Enter the location by hand').trigger('click')
+      await w.get('input[name=address]').setValue('Carrer Nou 1')
+      await button(w, 'Use my current location').trigger('click')
+      return w
+    }
+
+    it('sets the exact point', async () => {
+      const w = await locate()
+      give({ coords: { latitude: 41.3766121, longitude: 2.1893494 } })
+      await flushPromises()
+      expect(w.emitted('update:modelValue')?.at(-1)).toEqual([{ address: 'Carrer Nou 1', latitude: 41.376612, longitude: 2.189349 }])
+    })
+
+    it('refuses a position with a large error', async () => {
+      const w = await locate()
+      give({ coords: { latitude: 41.3766121, longitude: 2.1893494, accuracy: 3000 } })
+      await flushPromises()
+      expect(w.get('[role=alert]').text()).toContain('does not know its location well enough')
+      expect(w.get<HTMLInputElement>('input[name=latitude]').element.value).toBe('')
+    })
+
+    it('keeps a point that the person sets during the wait', async () => {
+      const w = await locate()
+      await w.get('input[name=latitude]').setValue('40')
+      give({ coords: { latitude: 41.3766121, longitude: 2.1893494 } })
+      await flushPromises()
+      expect(w.get<HTMLInputElement>('input[name=latitude]').element.value).toBe('40')
+    })
+
+    it('tells why there is no position and keeps the address', async () => {
+      const w = await locate()
+      refuse({ code: 1, PERMISSION_DENIED: 1 })
+      await flushPromises()
+      expect(w.get('[role=alert]').text()).toContain('Allow the location for this site')
+      expect(w.get<HTMLInputElement>('input[name=address]').element.value).toBe('Carrer Nou 1')
+    })
+  })
+
+  it('tells which part of the location is missing', async () => {
+    const w = mountField({ invalid: true })
+    const expectError = async (message: string, selector: string) => {
+      expect(w.vm.check()).toBe(message)
+      await w.vm.$nextTick()
+      w.vm.focus()
+      expect(document.activeElement).toBe(w.get(selector).element)
+      expect(w.findAll('[aria-invalid=true]').map((e) => e.element)).toEqual([w.get(selector).element])
+    }
+    await expectError('Search for the place and select it, or enter the location by hand.', 'input[type=search]')
+    await button(w, 'Enter the location by hand').trigger('click')
+    await expectError('Enter the address.', 'input[name=address]')
+    await w.get('input[name=address]').setValue('Carrer Nou 1')
+    await expectError('Enter a latitude from -90 to 90.', 'input[name=latitude]')
+    await w.get('input[name=latitude]').setValue('41.38')
+    await expectError('Enter a longitude from -180 to 180.', 'input[name=longitude]')
+    await w.get('input[name=longitude]').setValue('2.19')
+    expect(w.vm.check()).toBe('')
   })
 
   it('keeps the place ID when the fields by hand do not change', async () => {
@@ -264,6 +399,19 @@ describe('RestaurantFormPage drafts', () => {
     await flushPromises()
     return w
   }
+
+  it('checks for near restaurants without the exact point', async () => {
+    const w = await mountWithDraft(house.location)
+    const at = (id: string, latitude: number) => ({ ...restaurant, id, name: id, location: { latitude, longitude: 2.1893494, address: 'Carrer Nou 1' } })
+    // One degree of latitude is about 111 km.
+    const list = vi.spyOn(restaurantsApi, 'listRestaurants').mockResolvedValue({ items: [at('at60', 41.3771521), at('at100', 41.3775121)], nextCursor: null })
+    w.getComponent(LocationField).vm.$emit('update:modelValue', { latitude: 41.3766121, longitude: 2.1893494, address: 'Carrer Nou 1' })
+    await flushPromises()
+    expect(list.mock.lastCall![0]).toMatchObject({ near: { latitude: 41.377, longitude: 2.189, radius: 155 } })
+    expect(w.text()).toContain('at60')
+    expect(w.text()).not.toContain('at100')
+    w.unmount()
+  })
 
   it('takes the drafted location of a user who is not the creator', async () => {
     const w = await mountWithDraft(house.location, { id: 'u2g6k0m4o8q1s5w', name: 'Joe' })

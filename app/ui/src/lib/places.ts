@@ -7,6 +7,13 @@ export const defaultCenter = { latitude: 41.3874, longitude: 2.1686 }
 // nearbyRadius is the distance in meters of the "Is it one of these?" check.
 export const nearbyRadius = 75
 
+// nearbySearch is the near filter of this check. The point can be the
+// position of a person, so the API gets only 3 decimals. The larger radius
+// covers the rounding error of at most 79 meters.
+export function nearbySearch(l: { latitude: number; longitude: number }) {
+  return { latitude: roundCoordinate(l.latitude, 3), longitude: roundCoordinate(l.longitude, 3), radius: nearbyRadius + 80 }
+}
+
 export const minPlaceSearch = 3
 
 export function sameLocation(a: Location | null, b: Location | null): boolean {

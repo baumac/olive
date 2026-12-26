@@ -8,6 +8,7 @@ const tile = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQV
 // startPhoton starts a fake of the Photon geocoder of decision 00008. It also
 // gives a map tile for each path under /tiles. See decision 00008.
 //
+// A search with the word "outage" gets 503.
 // A search with the word "nothing" finds no place. Each other search finds a
 // restaurant with the name of the search and then an address. The restaurant
 // of a search with the word "details" has the extra tags of decision 00004.
@@ -20,6 +21,11 @@ export async function startPhoton(port: number): Promise<{ url: string; stop: ()
       return
     }
     const q = new URL(req.url ?? '/', 'http://photon').searchParams.get('q') ?? ''
+    if (/\boutage\b/i.test(q)) {
+      res.statusCode = 503
+      res.end()
+      return
+    }
     res.setHeader('Content-Type', 'application/json')
     res.end(JSON.stringify({ features: /\bnothing\b/i.test(q) ? [] : placesOf(q) }))
   })

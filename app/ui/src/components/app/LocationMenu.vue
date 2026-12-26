@@ -11,12 +11,12 @@ import type { MapPoint } from '@/components/ui/map'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { usePlaceSearch } from '@/composables/usePlaceSearch'
-import type { PositionFailure } from '@/lib/preferredLocation'
 import {
   currentPosition,
   defaultRadius,
   formatRadius,
   homePoint,
+  positionFailureText,
   preferredLocation,
   radiusOptions,
   setPreferredLocation,
@@ -47,12 +47,6 @@ function set(point: MapPoint, label: string) {
   open.value = false
 }
 
-const failures: Record<PositionFailure, string> = {
-  denied: 'The browser did not give the location. Allow the location for this site in the browser settings.',
-  insecure: 'The browser gives the location only to a site with HTTPS.',
-  unavailable: 'The location of this device is not available. Try again.',
-}
-
 async function useCurrent() {
   const request = ++locateRequest
   locating.value = true
@@ -64,7 +58,7 @@ async function useCurrent() {
     }
   } catch (reason) {
     if (request === locateRequest) {
-      failure.value = failures[reason as PositionFailure] ?? failures.unavailable
+      failure.value = positionFailureText(reason)
     }
   } finally {
     locating.value = false

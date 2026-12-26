@@ -16,10 +16,11 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { TagInput } from '@/components/ui/tag-input'
 import { Textarea } from '@/components/ui/textarea'
 import { usePageTitle } from '@/composables/usePageTitle'
-import { apiFailure, fieldErrors, notApprovedText, restaurantsApi, writeLimitText } from '@/lib/api'
+import { apiFailure, fieldErrors, loadAllLimit, notApprovedText, restaurantsApi, writeLimitText } from '@/lib/api'
 import { clearDraft, saveDraft, takeDraft } from '@/lib/drafts'
 import { type Undo, findUndo, undoNumber } from '@/lib/history'
-import { nearbyRadius, sameLocation } from '@/lib/places'
+import { nearbyRadius, nearbySearch, sameLocation } from '@/lib/places'
+import { distanceMeters } from '@/lib/preferredLocation'
 import { normalizeWebsite, priceLevels } from '@/lib/restaurantDetails'
 import { changedPatch, parentAccess } from '@/lib/parents'
 import { tagList } from '@/lib/reviews'
@@ -48,6 +49,7 @@ interface Fields {
 
 const emptyFields: Fields = { name: '', description: '', tags: [], location: null, website: '', phone: '', openingHours: '', priceLevel: null }
 const fields = ref<Fields>({ ...emptyFields })
+const locationField = ref<InstanceType<typeof LocationField>>()
 const errors = ref<Record<string, string>>({})
 const alert = ref<{ title: string; description: string; restaurant?: string } | null>(null)
 const nearby = ref<Restaurant[]>([])
@@ -133,11 +135,14 @@ watch(
     }
     try {
       const page = await restaurantsApi.listRestaurants({
-        near: { latitude: location.latitude, longitude: location.longitude, radius: nearbyRadius },
-        limit: 6,
+        near: nearbySearch(location),
+        sort: 'distance',
+        limit: loadAllLimit,
       })
       if (check === nearbyCheck) {
-        nearby.value = page.items.filter((r) => r.id !== props.restaurantId).slice(0, 5)
+        nearby.value = page.items
+          .filter((r) => r.id !== props.restaurantId && distanceMeters(location, r.location) <= nearbyRadius)
+          .slice(0, 5)
       }
     } catch {
       nearby.value = []
@@ -180,15 +185,15 @@ function validate(): boolean {
     name: checkName(fields.value.name, 'Enter a name with at least one character that is not a space.'),
     description: checkLongText(fields.value.description),
     tags: errors.value.tags ?? '',
-    location: fields.value.location
-      ? checkName(fields.value.location.address, 'Enter the address.')
-      : 'Search for the place and select it, or enter the location by hand.',
+    location: locationField.value?.check() ?? '',
     website: checkWebsite(fields.value.website),
     phone: checkPhone(fields.value.phone),
     opening_hours: checkOpeningHours(fields.value.openingHours),
   }
   const first = ['name', 'location', 'description', 'tags', 'website', 'phone', 'opening_hours'].find((k) => errors.value[k])
-  if (first) {
+  if (first === 'location') {
+    locationField.value?.focus()
+  } else if (first) {
     document.getElementById(`restaurant-${first}`)?.focus()
   }
   return !first
@@ -315,6 +320,7 @@ async function submit() {
       <FormItem id="restaurant-location" :error="errors.location" description>
         <FormLabel>Location</FormLabel>
         <LocationField
+          ref="locationField"
           id="restaurant-location"
           v-model="fields.location"
           :invalid="!!errors.location"

@@ -122,6 +122,10 @@ Restaurant form:
 - "Enter the location by hand" has a map. A click sets the latitude and the longitude. The pin can also be dragged.
 - the two number fields stay. They are the way for the keyboard, and the pin follows them.
 - the search box searches 0.4 seconds after the last key, from 3 characters. A link under it credits OpenStreetMap.
+- when the search fails, the search box keeps its text and its focus. The fields by hand open under it, and "Try again" repeats the search.
+- the values by hand stay when the search answers again. Only a selected place replaces them.
+- "Use my current location" of the fields by hand sets the point to the position of the device. The form refuses a position with an error of more than 100 meters.
+- a save without a complete location tells which part is missing and moves the focus to it
 - after a selection, the form shows the restaurants at most 75 meters away. See decision 00004.
 
 The list view is the text alternative of the map view. Each map has a name for screen readers.
@@ -236,6 +240,8 @@ A key in the tile URL of a paid server is visible to all users.
 - sign out does not remove it. It is a setting of the browser, not data of the account.
 - the UI calls `navigator.geolocation.getCurrentPosition` only after a click. A page load never asks.
 - it rounds the point to 3 decimals, about 100 meters. The API and its logs then do not get the exact position. The cards show "Less than 100 m" for a shorter distance.
+  "Use my current location" of the restaurant form rounds to 6 decimals, because the point of a restaurant is public.
+  The API gets this point only with the save. The check for restaurants at most 75 meters away sends 3 decimals and a larger radius, and the UI then removes the restaurants outside of the 75 meters.
 - browsers give a position only to a page with HTTPS or on `localhost`. A `Permissions-Policy` of the reverse proxy must not turn off `geolocation`.
 - `useListQuery` takes the sort options and the default sort as getters. "Nearest" is the first option and the default only while the person has a location.
 - the default sort of the API stays `-created`. Only the UI changes its default.
@@ -260,6 +266,7 @@ A key in the tile URL of a paid server is visible to all users.
 | A cluster library | Not selected. A small function in `MapView` makes the groups. |
 | A location in the user record | Not selected. The server would store where each person is, and a visitor could not set it. |
 | The `overall` default sort in the API | Not selected. Clients that page through the default order would get a new order. |
+| The fields by hand in place of the search box after a failed search | Removed. The person lost the text and the focus while typing. |
 | Ask for the position when the page loads | Not selected. Browsers and people refuse a request without a visible reason. |
 | The distance sort in the UI | Not selected. The UI has only one page of the list. |
 | The newest restaurants first as the default of the UI | Removed. A new restaurant is seldom the one that a person looks for. |
