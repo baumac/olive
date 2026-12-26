@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { CoverPhoto } from '@/components/ui/cover-photo'
 import { RatingDisplay } from '@/components/ui/rating-display'
 import { ScoreStamp } from '@/components/ui/score-stamp'
-import { type AnyReview, kindOf, parentNameOf, reviewPathOf } from '@/lib/reviewKinds'
+import { type AnyReview, kindOf, mainScoreOf, parentNameOf, reviewPathOf } from '@/lib/reviewKinds'
 import { kindIcons } from './kindIcons'
 import ReviewDate from './ReviewDate.vue'
 
@@ -19,6 +19,7 @@ const props = withDefaults(defineProps<{ review: AnyReview; variant?: 'photo' | 
 const photo = computed(() => props.review.photos[0] ?? null)
 const shape = computed(() => props.variant ?? (photo.value ? 'photo' : 'row'))
 const icon = computed(() => kindIcons[kindOf(props.review)])
+const score = computed(() => mainScoreOf(props.review))
 const subject = computed(() => parentNameOf(props.review))
 </script>
 
@@ -26,7 +27,7 @@ const subject = computed(() => parentNameOf(props.review))
   <article v-if="shape === 'photo'" class="relative flex flex-col gap-3">
     <div class="relative">
       <CoverPhoto :photo="photo" size="hero" class="h-56 rounded-2xl sm:aspect-auto aspect-auto" />
-      <ScoreStamp :value="review.overall" class="absolute right-3 bottom-3" />
+      <ScoreStamp v-bind="score" class="absolute right-3 bottom-3" />
     </div>
     <div class="flex flex-col gap-1 px-0.5">
       <p class="kicker flex items-center gap-1.5" aria-hidden="true">
@@ -60,6 +61,6 @@ const subject = computed(() => parentNameOf(props.review))
         <template v-if="showCreator">{{ review.creator.name }} · </template><ReviewDate :review="review" />
       </p>
     </div>
-    <RatingDisplay :value="review.overall" :max="10" label="Overall" size="md" />
+    <RatingDisplay v-bind="score" :max="10" size="md" />
   </article>
 </template>

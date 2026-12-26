@@ -158,8 +158,8 @@ func TestListRecipes(t *testing.T) {
 		{"total_time[gte]=1&sort=-total_time", "Shakshuka,Hummus"},
 		{"sort=total_time", "Hummus,Shakshuka,Bread"},
 		{"sort=-total_time", "Shakshuka,Hummus,Bread"},
-		{"sort=-overall&limit=1", "Hummus"},
-		{"overall[gte]=5", "Hummus"},
+		{"sort=-taste&limit=1", "Hummus"},
+		{"taste[gte]=5", "Hummus"},
 		{"creator[eq]=" + joe.User.ID, ""},
 		{"creator[eq]=" + ana.User.ID + "&sort=name", "Bread,Hummus,Shakshuka"},
 	} {
@@ -193,16 +193,16 @@ func TestListRecipes(t *testing.T) {
 		})
 	}
 
-	t.Run("the pages of -overall follow the cursor", func(t *testing.T) {
+	t.Run("the pages of -taste follow the cursor", func(t *testing.T) {
 		var got []string
-		path := "/v1/recipes?limit=1&sort=-overall"
+		path := "/v1/recipes?limit=1&sort=-taste"
 		for range 4 {
 			names, next := e.names(path)
 			got = append(got, names)
 			if next == nil {
 				break
 			}
-			path = "/v1/recipes?limit=1&sort=-overall&cursor=" + url.QueryEscape(*next)
+			path = "/v1/recipes?limit=1&sort=-taste&cursor=" + url.QueryEscape(*next)
 		}
 		// The recipes without reviews come in the order of their IDs.
 		slices.Sort(got[1:])
@@ -228,8 +228,8 @@ func TestListRecipes(t *testing.T) {
 	t.Run("a recipe has the rating of its reviews", func(t *testing.T) {
 		got := e.expect(request{method: "GET", path: "/v1/recipes/" + hummus}, http.StatusOK).object(t)
 		rating := got["rating"].(map[string]any)
-		if got["review_count"] != 1.0 || rating["overall"] != 8.3 || rating["taste"] != 9.0 || rating["value"] != 8.0 {
-			t.Errorf("recipe %v, want the overall 8.3 of 8.25", got)
+		if got["review_count"] != 1.0 || rating["taste"] != 9.0 || rating["value"] != 8.0 {
+			t.Errorf("recipe %v, want the scores of its review", got)
 		}
 	})
 }
@@ -369,7 +369,7 @@ func TestRecipeReviews(t *testing.T) {
 		if loc := res.header.Get("Location"); loc != reviews+"/"+reviewID {
 			t.Errorf("location %q", loc)
 		}
-		if review["overall"] != 8.25 || review["recipe"] != id || review["recipe_name"] != "Shakshuka" || review["title"] != "Quick breakfast" {
+		if review["recipe"] != id || review["recipe_name"] != "Shakshuka" || review["title"] != "Quick breakfast" {
 			t.Errorf("review %v", review)
 		}
 		if photos := review["photos"].([]any); len(photos) != 0 {
@@ -420,7 +420,7 @@ func TestRecipeReviews(t *testing.T) {
 
 	for _, tc := range []struct{ path, want string }{
 		{reviews + "?sort=-taste", "Quick breakfast,Fine"},
-		{reviews + "?sort=overall", "Fine,Quick breakfast"},
+		{reviews + "?sort=taste", "Fine,Quick breakfast"},
 		{reviews + "?taste[gte]=9", "Quick breakfast"},
 		{reviews + "?search=salt", "Quick breakfast"},
 		{reviews + "?search=shakshuka&sort=title", "Fine,Quick breakfast"},
@@ -428,7 +428,7 @@ func TestRecipeReviews(t *testing.T) {
 		{"/v1/recipe-reviews?recipe[eq]=" + id + "&sort=title", "Fine,Quick breakfast"},
 		{"/v1/recipe-reviews?recipe[eq]=" + other, ""},
 		{"/v1/recipe-reviews?creator[eq]=" + joe.User.ID, "Fine"},
-		{"/v1/recipe-reviews?overall[lt]=6", "Fine"},
+		{"/v1/recipe-reviews?taste[lt]=6", "Fine"},
 		{"/v1/reviewers/" + ana.User.ID + "/recipe-reviews", "Quick breakfast"},
 		{"/v1/reviewers/" + ana.User.ID + "/recipe-reviews?recipe[eq]=" + other, ""},
 	} {
@@ -446,7 +446,7 @@ func TestRecipeReviews(t *testing.T) {
 
 	t.Run("the reviewer profile counts the recipes and their reviews", func(t *testing.T) {
 		got := e.expect(request{method: "GET", path: "/v1/reviewers/" + ana.User.ID}, http.StatusOK).object(t)
-		if got["recipe_review_count"] != 1.0 || got["recipe_average_overall"] != 8.3 || got["recipe_count"] != 2.0 || got["restaurant_review_count"] != 0.0 {
+		if got["recipe_review_count"] != 1.0 || got["recipe_average_taste"] != 9.0 || got["recipe_count"] != 2.0 || got["restaurant_review_count"] != 0.0 {
 			t.Errorf("profile %v", got)
 		}
 	})
@@ -455,8 +455,8 @@ func TestRecipeReviews(t *testing.T) {
 		path := reviews + "/" + reviewID
 		e.expectCode(request{method: "PATCH", path: path, token: joe.Token, body: `{"ease":1}`}, http.StatusForbidden, "not_creator")
 		got := e.expect(request{method: "PATCH", path: path, token: ana.Token, body: `{"ease":6,"feedback":null}`}, http.StatusOK).object(t)
-		if got["overall"] != 7.75 || got["feedback"] != nil {
-			t.Errorf("review %v, want the overall 7.75 and no feedback", got)
+		if got["feedback"] != nil {
+			t.Errorf("review %v, want no feedback", got)
 		}
 		got = e.expect(request{method: "GET", path: path}, http.StatusOK).object(t)
 		if got["ease"] != 6.0 {
@@ -472,7 +472,7 @@ func TestRecipeReviews(t *testing.T) {
 	})
 }
 
-func TestRecipeOverallCountsEachReviewerOnce(t *testing.T) {
+func TestRecipeRatingCountsEachReviewerOnce(t *testing.T) {
 	t.Parallel()
 	e := newEnv(t, testOptions)
 	ana := e.signUp("ana@example.com", "Ana")
@@ -495,11 +495,11 @@ func TestRecipeOverallCountsEachReviewerOnce(t *testing.T) {
 
 	got := e.expect(request{method: "GET", path: "/v1/recipes/" + often}, http.StatusOK).object(t)
 	rating := got["rating"].(map[string]any)
-	if rating["overall"] != 8.0 || rating["taste"] != 8.0 || got["review_count"] != 5.0 {
+	if rating["taste"] != 8.0 || got["review_count"] != 5.0 {
 		t.Errorf("often: rating %v, review_count %v, want 8 and 5", rating, got["review_count"])
 	}
 
-	for sort, want := range map[string]string{"-overall": "Often,Pair,Single", "overall": "Single,Pair,Often"} {
+	for sort, want := range map[string]string{"-taste": "Often,Pair,Single", "taste": "Single,Pair,Often"} {
 		var pages []string
 		path := "/v1/recipes?limit=1&sort=" + sort
 		for range 4 {
@@ -512,28 +512,6 @@ func TestRecipeOverallCountsEachReviewerOnce(t *testing.T) {
 		}
 		if strings.Join(pages, ",") != want {
 			t.Errorf("%s pages %v, want %s", sort, pages, want)
-		}
-	}
-}
-
-func TestRecipeOverallColumnEqualsResponse(t *testing.T) {
-	t.Parallel()
-	e := newEnv(t, testOptions)
-	ana := e.signUp("ana@example.com", "Ana")
-	for i, body := range []string{
-		`{"date":"2024-11-06","taste":1,"ease":1,"instructions":1,"value":2,"title":"T"}`,
-		`{"date":"2024-11-06","taste":7,"ease":9,"instructions":8,"value":6,"title":"T"}`,
-		`{"date":"2024-11-06","taste":10,"ease":10,"instructions":10,"value":9,"title":"T"}`,
-		`{"date":"2024-11-06","taste":3,"ease":3,"instructions":4,"value":4,"title":"T"}`,
-	} {
-		recipe := e.createRecipe(ana.Token, fmt.Sprintf(`{"name":"R%d"}`, i))["id"].(string)
-		review := e.createRecipeReview(ana.Token, recipe, body)
-		var stored float64
-		if err := e.app.DB().Select("overall").From("recipe_reviews").Where(dbx.HashExp{"id": review["id"]}).Row(&stored); err != nil {
-			t.Fatal(err)
-		}
-		if stored != review["overall"] {
-			t.Errorf("%s: column is %v, response has %v", body, stored, review["overall"])
 		}
 	}
 }

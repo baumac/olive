@@ -9,14 +9,16 @@ export interface ScoreField {
   highest: string
 }
 
+// The first score of each kind is its main score. The UI shows it first. See
+// decision 00005.
 export const scoreFields: ScoreField[] = [
   {
-    name: 'space',
-    label: 'Space',
+    name: 'food',
+    label: 'Food',
     max: 10,
-    description: 'Decoration, comfort, atmosphere, cleanliness, and kitchen setup.',
-    lowest: 'uncomfortable',
-    highest: 'comfortable',
+    description: 'Presentation, flavor, ingredient quality, and culinary execution.',
+    lowest: 'bland',
+    highest: 'full of flavor',
   },
   {
     name: 'service',
@@ -27,12 +29,12 @@ export const scoreFields: ScoreField[] = [
     highest: 'attentive',
   },
   {
-    name: 'food',
-    label: 'Food',
+    name: 'space',
+    label: 'Space',
     max: 10,
-    description: 'Presentation, flavor, ingredient quality, and culinary execution.',
-    lowest: 'bland',
-    highest: 'full of flavor',
+    description: 'Decoration, comfort, atmosphere, cleanliness, and kitchen setup.',
+    lowest: 'uncomfortable',
+    highest: 'comfortable',
   },
   {
     name: 'price',
@@ -117,20 +119,6 @@ export const pantryItemScoreFields: ScoreField[] = [
     highest: 'great value',
   },
 ]
-
-// overallOf gives the overall score of a review with one decimal. It returns
-// null until each score has a value.
-export function overallOf(scores: Record<string, number | null | undefined>, fields: ScoreField[] = scoreFields): number | null {
-  let sum = 0
-  for (const f of fields) {
-    const v = scores[f.name]
-    if (v == null) {
-      return null
-    }
-    sum += v
-  }
-  return Math.round((sum / fields.length) * 10) / 10
-}
 
 export function tagList(tags: Set<string> | undefined | null): string[] {
   return tags ? Array.from(tags) : []

@@ -15,7 +15,6 @@ function visit(id: string, date: string, created: string): RestaurantReview {
     restaurant: 'k3x9m2p7q1w8z4a',
     restaurantName: "Luigi's Trattoria",
     date,
-    overall: 7.5,
     space: 7,
     service: 9,
     food: 8,
@@ -34,7 +33,6 @@ function cook(id: string, date: string, created: string): RecipeReview {
     recipe: 'c4r8e2p6i0s3t7a',
     recipeName: 'Shakshuka',
     date,
-    overall: 8.25,
     taste: 9,
     ease: 8,
     instructions: 8,
@@ -153,7 +151,7 @@ describe('EntryCard and ScoreStamp', () => {
     return r
   }
 
-  it('shows a review without photos as a row with the overall', async () => {
+  it('shows a review without photos as a row with the food score', async () => {
     const w = mount(EntryCard, {
       props: { review: visit('a', '2026-11-14', '2026-11-14T10:00:00.000Z') },
       global: { plugins: [await router()] },
@@ -162,13 +160,13 @@ describe('EntryCard and ScoreStamp', () => {
     await flushPromises()
     expect(w.get('h3 a').text()).toBe("Luigi's Trattoria: Visit a")
     expect(w.text()).toContain('Ana · Visited on 14 Nov 2026')
-    expect(w.get('[role=img]').attributes('aria-label')).toBe('Overall: 7.5 out of 10')
+    expect(w.get('[role=img]').attributes('aria-label')).toBe('Food: 8 out of 10')
     await expectAccessible(w.element)
   })
 
-  it('names the overall of the stamp', () => {
-    const w = mount(ScoreStamp, { props: { value: 8.25 } })
-    expect(w.attributes('aria-label')).toBe('Overall: 8.3 out of 10')
+  it('names the score of the stamp', () => {
+    const w = mount(ScoreStamp, { props: { value: 8.25, label: 'Taste' } })
+    expect(w.attributes('aria-label')).toBe('Taste: 8.3 out of 10')
     expect(w.text()).toBe('8.3')
   })
 })

@@ -22,7 +22,7 @@ import (
 
 var restaurantSorts = map[string]sortField{
 	"name":      textSort("restaurants", "name"),
-	"overall":   restaurantSubject.overallSort,
+	"food":      restaurantSubject.mainScoreSort,
 	"relevance": relevanceSort,
 	"created":   columnSort("restaurants", "created"),
 	"updated":   columnSort("restaurants", "updated"),
@@ -61,7 +61,8 @@ func (s *Server) ListRestaurants(ctx context.Context, req oliveapi.ListRestauran
 	if detail != "" {
 		return bad(detail)
 	}
-	if detail := overallDetail(p.Overall); detail != "" {
+	averages := averageRanges{"space": p.Space, "service": p.Service, "food": p.Food, "price": p.Price}
+	if detail := averages.detail(); detail != "" {
 		return bad(detail)
 	}
 	if p.Within != nil && p.Within.South > p.Within.North {
@@ -79,10 +80,7 @@ func (s *Server) ListRestaurants(ctx context.Context, req oliveapi.ListRestauran
 
 	w := newWhere()
 	search.filter(w)
-	if p.Overall != nil || sortsBy(sort, "overall") {
-		w.joinOverall(restaurantSubject)
-	}
-	w.compare(restaurantSubject.overallColumn(), averageComparisons(p.Overall))
+	w.averageFilters(restaurantSubject, sort, averages)
 	w.compare(priceLevelColumn, priceLevelComparisons(p.PriceLevel))
 	w.near(p.Near)
 	w.within(p.Within)

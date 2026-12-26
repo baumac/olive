@@ -111,13 +111,13 @@ a.ol-btn { text-decoration: none; }
 .ol-score-num { font-size: 24px; line-height: 28px; font-weight: 600; }
 .ol-score-label { font-family: var(--font-sans); font-size: 14px; color: var(--muted-foreground); }
 
-/* ScoreStamp (project component): the overall in a saffron disc */
+/* ScoreStamp (project component): the main score in a saffron disc */
 .ol-stamp { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 56px; height: 56px; border-radius: var(--radius-full); background: var(--saffron); color: var(--saffron-foreground); font-family: var(--font-serif); font-size: 21px; font-weight: 650; font-variant-numeric: lining-nums tabular-nums; box-shadow: var(--shadow-stamp); }
 .ol-stamp-sm { width: 36px; height: 36px; font-size: 14px; font-weight: 700; }
 
 /* ScoreSummary (project component): the score block with dotted leaders */
 .ol-scoreblock { display: flex; align-items: center; gap: var(--space-5); padding: 18px var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-2xl); background: var(--card); }
-.ol-scoreblock-overall { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.ol-scoreblock-main { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .ol-scoreblock-num { font-family: var(--font-serif); font-size: 60px; line-height: 58px; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
 .ol-scoreblock-max { font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
 .ol-scorelines { flex: 1; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }

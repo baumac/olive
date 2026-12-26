@@ -16,19 +16,21 @@ func TestRestaurantListsUseIndexes(t *testing.T) {
 		sort   string
 		filter func(w *where)
 		cursor bool
-		// sorts allows a temporary B-tree for the overall sort. A list has
+		// sorts allows a temporary B-tree for the food sort. A list has
 		// at most 500 restaurants.
 		sorts bool
-		want  string
+		// covering allows a scan of restaurants in the order of an index.
+		covering bool
+		want     string
 	}{
-		{name: "sort -overall", sort: "-overall", want: "SCAN restaurant_overall USING INDEX idx_restaurant_overall_desc"},
-		{name: "sort overall", sort: "overall", want: "SCAN restaurant_overall USING INDEX idx_restaurant_overall_asc"},
-		{name: "sort -overall after cursor", sort: "-overall", cursor: true, want: "SEARCH restaurant_overall USING INDEX idx_restaurant_overall_desc"},
-		{name: "sort overall,name after cursor", sort: "overall,name", cursor: true, want: "SEARCH restaurant_overall USING INDEX idx_restaurant_overall_asc"},
-		{name: "overall filter", sort: "name", filter: func(w *where) {
-			w.joinOverall(restaurantSubject)
-			w.compare(restaurantSubject.overallColumn(), []comparison{{">=", 4.0}})
-		}, want: "SEARCH restaurant_overall USING COVERING INDEX idx_restaurant_overall_value"},
+		{name: "sort -food", sort: "-food", want: "SCAN restaurant_ratings USING INDEX idx_restaurant_ratings_food_desc"},
+		{name: "sort -food after cursor", sort: "-food", cursor: true, want: "SEARCH restaurant_ratings USING INDEX idx_restaurant_ratings_food_desc"},
+		{name: "sort food after cursor", sort: "food", cursor: true, want: "SEARCH restaurant_ratings USING INDEX idx_restaurant_ratings_food_asc"},
+		{name: "sort food,name after cursor", sort: "food,name", cursor: true, want: "SEARCH restaurant_ratings USING INDEX idx_restaurant_ratings_food_asc"},
+		{name: "food filter", sort: "name", filter: func(w *where) {
+			w.joinRatings(restaurantSubject)
+			w.compare(restaurantSubject.averageColumn("food"), []comparison{{">=", 4.0}})
+		}, covering: true, want: "SCAN restaurants USING COVERING INDEX idx_restaurants_name"},
 		{name: "tags has", sort: "name", filter: func(w *where) {
 			w.tagFilters(restaurantSubject, new("italian"), nil, nil)
 		}, want: "SEARCH restaurant_tags USING PRIMARY KEY (tag=?)"},
@@ -39,7 +41,7 @@ func TestRestaurantListsUseIndexes(t *testing.T) {
 			w.tagFilters(restaurantSubject, nil, &[]string{"italian", "pizza"}, &[]string{"cheap", "late"})
 		}, want: "SEARCH restaurant_tags USING PRIMARY KEY (tag=?)"},
 		{name: "list -created", sort: "-created", filter: func(w *where) { w.inList(restaurantSubject, new("k3x9m2p7q1w8z4a")) }, want: "SEARCH list_items USING COVERING INDEX idx_list_items_list_restaurant (list=?)"},
-		{name: "list -overall", sort: "-overall", filter: func(w *where) { w.inList(restaurantSubject, new("k3x9m2p7q1w8z4a")) }, sorts: true, want: "SEARCH list_items USING COVERING INDEX idx_list_items_list_restaurant (list=?)"},
+		{name: "list -food", sort: "-food", filter: func(w *where) { w.inList(restaurantSubject, new("k3x9m2p7q1w8z4a")) }, sorts: true, want: "SEARCH list_items USING COVERING INDEX idx_list_items_list_restaurant (list=?)"},
 		{name: "list name", sort: "name", filter: func(w *where) { w.inList(restaurantSubject, new("k3x9m2p7q1w8z4a")) }, want: "SEARCH list_items USING COVERING INDEX idx_list_items_list_restaurant (list=?)"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
@@ -48,8 +50,8 @@ func TestRestaurantListsUseIndexes(t *testing.T) {
 				t.Fatal(detail)
 			}
 			w := newWhere()
-			if sortsBy(sort, "overall") {
-				w.joinOverall(restaurantSubject)
+			if sortsBy(sort, "food") {
+				w.joinRatings(restaurantSubject)
 			}
 			if c.filter != nil {
 				c.filter(w)
@@ -66,11 +68,11 @@ func TestRestaurantListsUseIndexes(t *testing.T) {
 				t.Errorf("plan has no %q:\n%s", c.want, plan)
 			}
 			for _, bad := range []string{"SCAN restaurants", "reviews", "json_each"} {
-				if strings.Contains(plan, bad) {
+				if strings.Contains(plan, bad) && !(c.covering && bad == "SCAN restaurants") {
 					t.Errorf("plan has %q:\n%s", bad, plan)
 				}
 			}
-			if !c.sorts && strings.TrimPrefix(sort, "-") == "overall" && strings.Contains(plan, "TEMP B-TREE") {
+			if !c.sorts && sortsBy(sort, "food") && strings.Contains(plan, "TEMP B-TREE") {
 				t.Errorf("plan sorts rows:\n%s", plan)
 			}
 		})
@@ -85,9 +87,9 @@ func TestRatingsUseIndexes(t *testing.T) {
 		sub  subject
 		want string
 	}{
-		{restaurantSubject, "SEARCH restaurant_overall USING PRIMARY KEY (restaurant=?)"},
-		{recipeSubject, "SEARCH recipe_overall USING PRIMARY KEY (recipe=?)"},
-		{pantryItemSubject, "SEARCH pantry_item_overall USING PRIMARY KEY (pantry_item=?)"},
+		{restaurantSubject, "SEARCH restaurant_ratings USING PRIMARY KEY (restaurant=?)"},
+		{recipeSubject, "SEARCH recipe_ratings USING PRIMARY KEY (recipe=?)"},
+		{pantryItemSubject, "SEARCH pantry_item_ratings USING PRIMARY KEY (pantry_item=?)"},
 	} {
 		p := queryPlan(t, s, s.ratingsQuery(c.sub, ids))
 		if !strings.Contains(p, c.want) {
@@ -116,7 +118,7 @@ func TestGalleryUsesIndexes(t *testing.T) {
 	t.Parallel()
 	s := newTestServer(t)
 	w := galleryWhere(restaurantSubject, false, "k3x9m2p7q1w8z4a")
-	w.keyset(restaurantSubject.galleryKeys, []any{7.6, "2024-11-04 01:26:55.002Z", "r1b8c5e2g9i6k3m", "2024-11-04 01:26:55.002Z", "p4h7j1l5n9q2s6v"})
+	w.keyset(restaurantSubject.galleryKeys, []any{8, "2024-11-04 01:26:55.002Z", "r1b8c5e2g9i6k3m", "2024-11-04 01:26:55.002Z", "p4h7j1l5n9q2s6v"})
 	for name, p := range map[string]string{
 		"page":  queryPlan(t, s, s.sortQuery("review_photos", w, restaurantSubject.galleryKeys, defaultLimit+1).Build()),
 		"cover": queryPlan(t, s, s.coverQuery(restaurantSubject, []string{"k3x9m2p7q1w8z4a", "u5n1c8r3t6y0b2e"})),
@@ -132,39 +134,39 @@ func TestGalleryUsesIndexes(t *testing.T) {
 	}
 }
 
-func TestReviewOverallUsesIndexes(t *testing.T) {
+func TestReviewsByFoodUseIndexes(t *testing.T) {
 	t.Parallel()
 	s := newTestServer(t)
 	restaurant := func(w *where) { w.idFilters("reviews", "restaurant", new("k3x9m2p7q1w8z4a"), nil) }
 	creator := func(w *where) { w.idFilters("reviews", "creator", new("u5n1c8r3t6y0b2e"), nil) }
-	const cursorRange, filterRange = "(overall,id)", "overall>"
+	const cursorRange, filterRange = "(food,date,created,id)", "food>"
+	foodCursor := []any{8, "2024-11-06", "2024-11-06 19:02:11.120Z", "r1b8c5e2g9i6k3m"}
 	for _, c := range []struct {
-		name    string
-		sort    string
-		filter  func(w *where)
-		overall bool
-		cursor  bool
-		// after is the cursor of a sort that is not overall.
-		after []any
-		want  []string
+		name   string
+		sort   string
+		filter func(w *where)
+		food   bool
+		after  []any
+		want   []string
 	}{
-		{name: "restaurant", sort: "-overall", filter: restaurant, want: []string{"idx_reviews_restaurant_overall"}},
-		{name: "restaurant after cursor", sort: "-overall", filter: restaurant, cursor: true, want: []string{"idx_reviews_restaurant_overall", cursorRange}},
-		{name: "restaurant ascending after cursor", sort: "overall", filter: restaurant, cursor: true, want: []string{"idx_reviews_restaurant_overall", cursorRange}},
-		{name: "restaurant with overall filter", sort: "-overall", filter: restaurant, overall: true, want: []string{"idx_reviews_restaurant_overall", filterRange}},
-		{name: "reviewer", sort: "-overall", filter: creator, want: []string{"idx_reviews_creator_overall"}},
-		{name: "reviewer after cursor", sort: "overall", filter: creator, cursor: true, want: []string{"idx_reviews_creator_overall", cursorRange}},
-		{name: "all", sort: "-overall", want: []string{"idx_reviews_overall"}},
-		{name: "all after cursor", sort: "-overall", cursor: true, want: []string{"idx_reviews_overall", cursorRange}},
-		{name: "all with overall filter", sort: "-overall", overall: true, want: []string{"idx_reviews_overall", filterRange}},
-		{name: "restaurant by created with overall filter", sort: "-created", filter: restaurant, overall: true, want: []string{"idx_reviews_restaurant_created"}},
-		{name: "all by created with overall filter", sort: "-created", overall: true, want: []string{"idx_reviews_created"}},
-		{name: "all by title with overall filter", sort: "title", overall: true, want: []string{"idx_reviews_title"}},
+		{name: "restaurant", sort: "-food,-date", filter: restaurant, want: []string{"idx_reviews_restaurant_food"}},
+		{name: "restaurant after cursor", sort: "-food,-date", filter: restaurant, after: foodCursor, want: []string{"idx_reviews_restaurant_food", cursorRange}},
+		{name: "restaurant ascending after cursor", sort: "food,date", filter: restaurant, after: foodCursor, want: []string{"idx_reviews_restaurant_food", cursorRange}},
+		{name: "restaurant with food filter", sort: "-food,-date", filter: restaurant, food: true, want: []string{"idx_reviews_restaurant_food", filterRange}},
+		{name: "reviewer", sort: "-food,-date", filter: creator, want: []string{"idx_reviews_creator_food"}},
+		{name: "reviewer after cursor", sort: "food,date", filter: creator, after: foodCursor, want: []string{"idx_reviews_creator_food", cursorRange}},
+		{name: "all", sort: "-food,-date", want: []string{"idx_reviews_food"}},
+		{name: "all after cursor", sort: "-food,-date", after: foodCursor, want: []string{"idx_reviews_food", cursorRange}},
+		{name: "all with food filter", sort: "-food,-date", food: true, want: []string{"idx_reviews_food", filterRange}},
+		{name: "restaurant by created with food filter", sort: "-created", filter: restaurant, food: true, want: []string{"idx_reviews_restaurant_created"}},
+		{name: "all by created with food filter", sort: "-created", food: true, want: []string{"idx_reviews_created"}},
+		{name: "all by title with food filter", sort: "title", food: true, want: []string{"idx_reviews_title"}},
+		{name: "restaurant by date with food filter", sort: "-date", filter: restaurant, food: true, want: []string{"idx_reviews_restaurant_date"}},
 		{name: "restaurant by date", sort: "-date", filter: restaurant, want: []string{"idx_reviews_restaurant_date"}},
-		{name: "restaurant by date after cursor", sort: "-date", filter: restaurant, cursor: true,
+		{name: "restaurant by date after cursor", sort: "-date", filter: restaurant,
 			after: []any{"2024-11-06", "2024-11-06 19:02:11.120Z", "r1b8c5e2g9i6k3m"}, want: []string{"idx_reviews_restaurant_date", "(date,created,id)"}},
 		{name: "reviewer by date", sort: "-date", filter: creator, want: []string{"idx_reviews_creator_date"}},
-		{name: "all by date with overall filter", sort: "-date", overall: true, want: []string{"idx_reviews_date"}},
+		{name: "all by date with food filter", sort: "-date", food: true, want: []string{"idx_reviews_date"}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			keys, sort, detail := parseSort(&c.sort, "reviews", restaurantSubject.reviewSorts)
@@ -175,13 +177,11 @@ func TestReviewOverallUsesIndexes(t *testing.T) {
 			if c.filter != nil {
 				c.filter(w)
 			}
-			if c.overall {
-				w.compare(restaurantSubject.overallFilter(sort), []comparison{{">=", 8.0}})
+			if c.food {
+				w.compare(restaurantSubject.scoreFilter("food", sort), []comparison{{">=", 8}})
 			}
 			if c.after != nil {
 				w.keyset(keys, c.after)
-			} else if c.cursor {
-				w.keyset(keys, []any{7.6, "r1b8c5e2g9i6k3m"})
 			}
 			plan := queryPlan(t, s, s.sortQuery("reviews", w, keys, defaultLimit+1).Build())
 			for _, want := range c.want {
@@ -200,8 +200,7 @@ func TestReviewerStatsUseIndexes(t *testing.T) {
 	t.Parallel()
 	s := newTestServer(t)
 	plan := queryPlan(t, s, s.reviewerStatsQuery("u5n1c8r3t6y0b2e"))
-	// The creator indexes of the overall and of the date read the same rows.
-	for _, want := range []string{"SEARCH reviews USING INDEX idx_reviews_creator_", "COVERING INDEX idx_restaurants_creator_created"} {
+	for _, want := range []string{"SEARCH reviews USING COVERING INDEX idx_reviews_creator_food", "COVERING INDEX idx_restaurants_creator_created"} {
 		if !strings.Contains(plan, want) {
 			t.Errorf("plan has no %q:\n%s", want, plan)
 		}

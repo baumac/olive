@@ -35,7 +35,7 @@ test('the UI works under the Content Security Policy', async ({ page, api, user 
   await expect(page.getByText('Review saved')).toBeVisible()
 
   // A short review list shows the filters only with a sort in the URL.
-  await page.goto(`/restaurants/${restaurant.id}?sort=overall`)
+  await page.goto(`/restaurants/${restaurant.id}?sort=-food`)
   await page.getByRole('button', { name: 'Filters' }).click()
   await page.getByRole('combobox', { name: 'Food' }).click()
   await page.getByRole('option', { name: '7 or more' }).click()

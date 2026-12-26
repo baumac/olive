@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useLoad } from '@/composables/useLoad'
 import { listsApi, pantryApi, recipesApi, restaurantsApi } from '@/lib/api'
 import { forgetOwnLists, itemCountOf, listCountText, listFailureText } from '@/lib/lists'
+import { mainScoreOfKind } from '@/lib/reviewKinds'
 import { pendingApproval } from '@/lib/session'
 
 // JournalLists shows the favorites as cards and the other lists as rows.
@@ -31,7 +32,9 @@ interface FavoriteItem {
   path: string
   name: string
   cover: Restaurant['cover']
-  overall: number | null
+  // score is the main score of the kind.
+  score: number | null
+  scoreLabel: string
 }
 const favoriteItems = useLoad<FavoriteItem[]>(async () => {
   const list = favorites.value
@@ -39,16 +42,16 @@ const favoriteItems = useLoad<FavoriteItem[]>(async () => {
     return []
   }
   const [restaurants, recipes, pantry] = await Promise.all([
-    list.restaurantCount ? restaurantsApi.listRestaurants({ listEq: list.id, limit: favoritesShown, sort: '-overall' }) : null,
-    list.recipeCount ? recipesApi.listRecipes({ listEq: list.id, limit: favoritesShown, sort: '-overall' }) : null,
-    list.pantryItemCount ? pantryApi.listPantryItems({ listEq: list.id, limit: favoritesShown, sort: '-overall' }) : null,
+    list.restaurantCount ? restaurantsApi.listRestaurants({ listEq: list.id, limit: favoritesShown, sort: '-food' }) : null,
+    list.recipeCount ? recipesApi.listRecipes({ listEq: list.id, limit: favoritesShown, sort: '-taste' }) : null,
+    list.pantryItemCount ? pantryApi.listPantryItems({ listEq: list.id, limit: favoritesShown, sort: '-taste' }) : null,
   ])
   const items: FavoriteItem[] = [
-    ...(restaurants?.items ?? []).map((r: Restaurant) => ({ id: r.id, path: `/restaurants/${r.id}`, name: r.name, cover: r.cover, overall: r.rating?.overall ?? null })),
-    ...(recipes?.items ?? []).map((r: RecipeSummary) => ({ id: r.id, path: `/recipes/${r.id}`, name: r.name, cover: r.cover, overall: r.rating?.overall ?? null })),
-    ...(pantry?.items ?? []).map((p: PantryItem) => ({ id: p.id, path: `/pantry/${p.id}`, name: p.name, cover: p.cover, overall: p.rating?.overall ?? null })),
+    ...(restaurants?.items ?? []).map((r: Restaurant) => ({ id: r.id, path: `/restaurants/${r.id}`, name: r.name, cover: r.cover, score: r.rating?.food ?? null, scoreLabel: mainScoreOfKind('restaurant').label })),
+    ...(recipes?.items ?? []).map((r: RecipeSummary) => ({ id: r.id, path: `/recipes/${r.id}`, name: r.name, cover: r.cover, score: r.rating?.taste ?? null, scoreLabel: mainScoreOfKind('recipe').label })),
+    ...(pantry?.items ?? []).map((p: PantryItem) => ({ id: p.id, path: `/pantry/${p.id}`, name: p.name, cover: p.cover, score: p.rating?.taste ?? null, scoreLabel: mainScoreOfKind('pantryItem').label })),
   ]
-  return items.sort((a, b) => (b.overall ?? -1) - (a.overall ?? -1)).slice(0, favoritesShown)
+  return items.sort((a, b) => (b.score ?? -1) - (a.score ?? -1)).slice(0, favoritesShown)
 })
 watch(favorites, () => void favoriteItems.load())
 
@@ -99,7 +102,7 @@ async function create() {
             <CoverPhoto :photo="f.cover" size="card" class="aspect-auto h-[110px] rounded-xl" />
             <span class="flex items-baseline justify-between gap-2">
               <span class="truncate text-sm font-semibold">{{ f.name }}</span>
-              <RatingDisplay v-if="f.overall !== null" :value="f.overall" :max="10" label="Overall" />
+              <RatingDisplay v-if="f.score !== null" :value="f.score" :max="10" :label="f.scoreLabel" />
             </span>
           </RouterLink>
         </li>

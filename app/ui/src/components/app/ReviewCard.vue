@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { RatingDisplay } from '@/components/ui/rating-display'
 import { isEdited } from '@/lib/format'
-import { type AnyReview, parentNameOf, parentPathOf, reviewPathOf } from '@/lib/reviewKinds'
+import { type AnyReview, mainScoreOf, parentNameOf, parentPathOf, reviewPathOf } from '@/lib/reviewKinds'
 import ReviewDate from './ReviewDate.vue'
 import ReviewerLink from './ReviewerLink.vue'
 
@@ -32,7 +32,7 @@ const edited = computed(() => isEdited(props.review.created, props.review.update
       <h3 class="min-w-0 flex-1 font-serif text-[19px] leading-6 font-semibold wrap-anywhere">
         <RouterLink :to="reviewPathOf(review)" class="rounded-sm hover:underline">{{ review.title }}</RouterLink>
       </h3>
-      <RatingDisplay :value="review.overall" :max="10" label="Overall" size="md" class="shrink-0" />
+      <RatingDisplay v-bind="mainScoreOf(review)" :max="10" size="md" class="shrink-0" />
     </div>
     <p v-if="showRestaurant" class="text-muted-foreground text-sm">
       <RouterLink :to="parentPathOf(review)" class="hover:underline">{{ parentNameOf(review) }}</RouterLink>

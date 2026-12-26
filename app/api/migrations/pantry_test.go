@@ -15,18 +15,18 @@ func pantryItemReview(user, item *core.Record, taste int) map[string]any {
 	return map[string]any{"pantry_item": item.Id, "creator": user.Id, "title": "T", "date": "2024-11-06", "taste": taste, "aroma": 8, "texture": 8, "value": 8}
 }
 
-// storedPantryItemOverall returns false when the pantry item has no row.
-func storedPantryItemOverall(t *testing.T, app core.App, item string) (overall sql.NullFloat64, reviewers int, ok bool) {
+// storedPantryItemTaste returns false when the pantry item has no row.
+func storedPantryItemTaste(t *testing.T, app core.App, item string) (taste sql.NullFloat64, reviewers int, ok bool) {
 	t.Helper()
-	err := app.DB().NewQuery("SELECT [[overall]], [[reviewers]] FROM {{pantry_item_overall}} WHERE [[pantry_item]] = {:id}").
-		Bind(dbx.Params{"id": item}).Row(&overall, &reviewers)
+	err := app.DB().NewQuery("SELECT [[taste]], [[reviewers]] FROM {{pantry_item_ratings}} WHERE [[pantry_item]] = {:id}").
+		Bind(dbx.Params{"id": item}).Row(&taste, &reviewers)
 	if errors.Is(err, sql.ErrNoRows) {
-		return overall, reviewers, false
+		return taste, reviewers, false
 	}
 	if err != nil {
 		t.Fatal(err)
 	}
-	return overall, reviewers, true
+	return taste, reviewers, true
 }
 
 func pantryItemTags(t *testing.T, app core.App, item string) []string {
@@ -41,6 +41,9 @@ func pantryItemTags(t *testing.T, app core.App, item string) []string {
 func TestPantryItemsMigration(t *testing.T) {
 	t.Parallel()
 	app := newApp(t)
+	if err := mainScoresDown(app); err != nil {
+		t.Fatal(err)
+	}
 	if err := pantryItemsDown(app); err != nil {
 		t.Fatal(err)
 	}
@@ -54,6 +57,9 @@ func TestPantryItemsMigration(t *testing.T) {
 	cheese := newTag(t, app, "cheese")
 	restaurant := newRecord(t, app, "restaurants", map[string]any{"address": "Carrer 1", "name": "Fromagerie", "tags": []string{cheese}})
 	if err := pantryItemsUp(app); err != nil {
+		t.Fatal(err)
+	}
+	if err := mainScoresUp(app); err != nil {
 		t.Fatal(err)
 	}
 
@@ -141,22 +147,21 @@ func TestPantryItemTriggers(t *testing.T) {
 	soft, aged := newTag(t, app, "soft"), newTag(t, app, "aged")
 	brie := newRecord(t, app, "pantry_items", map[string]any{"name": "Brie", "category": "cheese", "tags": []string{soft, soft, aged}})
 
-	if overall, reviewers, ok := storedPantryItemOverall(t, app, brie.Id); !ok || overall.Valid || reviewers != 0 {
-		t.Errorf("new pantry item: overall %v, reviewers %d, row %v", overall, reviewers, ok)
+	if taste, reviewers, ok := storedPantryItemTaste(t, app, brie.Id); !ok || taste.Valid || reviewers != 0 {
+		t.Errorf("new pantry item: taste %v, reviewers %d, row %v", taste, reviewers, ok)
 	}
 	first := newRecord(t, app, "pantry_item_reviews", pantryItemReview(ana, brie, 9))
 	newRecord(t, app, "pantry_item_reviews", pantryItemReview(joe, brie, 6))
-	// The overall values are 8.25 and 7.5.
-	if overall, reviewers, _ := storedPantryItemOverall(t, app, brie.Id); overall.Float64 != 7.9 || reviewers != 2 {
-		t.Errorf("two reviews: overall %v, reviewers %d", overall, reviewers)
+	if taste, reviewers, _ := storedPantryItemTaste(t, app, brie.Id); taste.Float64 != 7.5 || reviewers != 2 {
+		t.Errorf("two reviews: taste %v, reviewers %d", taste, reviewers)
 	}
-	first.Set("aroma", 4)
+	first.Set("taste", 4)
 	if err := app.Save(first); err != nil {
 		t.Fatal(err)
 	}
-	// Ana has 7.25. Joe has 7.5.
-	if overall, _, _ := storedPantryItemOverall(t, app, brie.Id); overall.Float64 != 7.4 {
-		t.Errorf("changed review: overall %v, want 7.4", overall)
+	// Ana has 4. Joe has 6.
+	if taste, _, _ := storedPantryItemTaste(t, app, brie.Id); taste.Float64 != 5 {
+		t.Errorf("changed review: taste %v, want 5", taste)
 	}
 
 	if got := pantryItemTags(t, app, brie.Id); !slices.Equal(got, sorted(soft, aged)) {
@@ -176,13 +181,13 @@ func TestPantryItemTriggers(t *testing.T) {
 	if err := app.Delete(first); err != nil {
 		t.Fatal(err)
 	}
-	if overall, reviewers, ok := storedPantryItemOverall(t, app, brie.Id); !ok || overall.Valid || reviewers != 0 {
-		t.Errorf("no reviews: overall %v, reviewers %d, row %v", overall, reviewers, ok)
+	if taste, reviewers, ok := storedPantryItemTaste(t, app, brie.Id); !ok || taste.Valid || reviewers != 0 {
+		t.Errorf("no reviews: taste %v, reviewers %d, row %v", taste, reviewers, ok)
 	}
 	if err := app.Delete(brie); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, ok := storedPantryItemOverall(t, app, brie.Id); ok {
+	if _, _, ok := storedPantryItemTaste(t, app, brie.Id); ok {
 		t.Error("deleted pantry item still has a row")
 	}
 	if got := pantryItemTags(t, app, brie.Id); len(got) != 0 {

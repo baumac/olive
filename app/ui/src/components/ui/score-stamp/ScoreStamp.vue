@@ -3,14 +3,14 @@ import type { HTMLAttributes } from 'vue'
 import { formatScore } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-// ScoreStamp shows an overall on a photo. See decision 00009.
-const props = withDefaults(defineProps<{ value: number; size?: 'sm' | 'md'; class?: HTMLAttributes['class'] }>(), { size: 'md' })
+// ScoreStamp shows a score on a photo. label names the score. See decision 00009.
+const props = withDefaults(defineProps<{ value: number; label: string; size?: 'sm' | 'md'; class?: HTMLAttributes['class'] }>(), { size: 'md' })
 </script>
 
 <template>
   <span
     role="img"
-    :aria-label="`Overall: ${formatScore(value)} out of 10`"
+    :aria-label="`${label}: ${formatScore(value)} out of 10`"
     :class="
       cn(
         'bg-saffron text-saffron-foreground score-numerals inline-flex shrink-0 items-center justify-center rounded-full shadow-[0_1px_2px_0_#00000040]',

@@ -50,20 +50,20 @@ Out of scope:
   "id": "u5n1c8r3t6y0b2e",
   "name": "Ana",
   "restaurant_review_count": 12,
-  "restaurant_average_overall": 7.4,
+  "restaurant_average_food": 8.2,
   "restaurant_count": 3,
   "recipe_review_count": 4,
-  "recipe_average_overall": 8.1,
+  "recipe_average_taste": 8.6,
   "recipe_count": 1,
   "pantry_item_review_count": 3,
-  "pantry_item_average_overall": 7.9,
+  "pantry_item_average_taste": 8.4,
   "pantry_item_count": 2,
   "list_count": 2
 }
 ```
 
 - the profile has no email address and no timestamps
-- an average is the average of the `overall` values of the reviews of the user, rounded to one decimal. It is `null` without reviews.
+- an average is the average of the `food` or `taste` values of the reviews of the user, rounded to one decimal. It is `null` without reviews.
 - `restaurant_count`, `recipe_count`, and `pantry_item_count` count the subjects with the user as their creator. `listRestaurants` with `creator[eq]` lists them.
 - the journal reads like "12 visits · 4 cooks · 3 tastings · 2 lists". The pantry items are the subjects of decision 00012.
 - an unknown user, a deleted user, and a user who waits for approval get `404`
@@ -131,7 +131,7 @@ GET /v1/restaurants?list[eq]=l7d2f9h4j1k8m3p&sort=distance&near[latitude]=41.38&
 ```
 
 - `list[eq]` of `listRestaurants` and `listRecipes` gives only the subjects of one list
-- it works with each other parameter, such as `search`, `within`, `tags[has_any]`, and `overall[gte]`
+- it works with each other parameter, such as `search`, `within`, `tags[has_any]`, and `food[gte]`
 - an ID without a list gives an empty page. A value that is not a record ID gets `400`.
 - the word `favorites` is not a value. A response with it would change with the token.
 
@@ -139,10 +139,10 @@ GET /v1/restaurants?list[eq]=l7d2f9h4j1k8m3p&sort=distance&near[latitude]=41.38&
 
 The journal:
 - `/reviewers/{id}` is the journal of a reviewer. "You" in the navigation opens the journal of the signed in user. It replaces "My reviews", and `/my-reviews` redirects to it.
-- the top has the avatar with the first letter, the name, the counts, such as "12 visits · 4 cooks · 3 lists", and the averages, such as "Average score 7.4 for restaurants, 8.1 for recipes"
+- the top has the avatar with the first letter, the name, the counts, such as "12 visits · 4 cooks · 3 lists", and the averages, such as "Average score 8.2 for restaurant food, 8.6 for recipe taste". The averages are of the main score of decision 00005.
 - then "Favorites" as a row of cards with "See all", and the other lists with their counts
 - then "Restaurants added" and "Recipes added". Each shows 3 cards and "Load more restaurants" or "Load more recipes". They are above the entries, so a "Load more" of the entries does not move them.
-- then the entries by the month of their `date`. Each month is a grid of tiles with the day, the first photo, the overall, and the name. A tile without a photo shows the name and the overall on `accent`.
+- then the entries by the month of their `date`. Each month is a grid of tiles with the day, the first photo, the main score, and the name. A tile without a photo shows the name and the main score on `accent`.
 - a `KindSwitch` with "All", "Restaurants", and "Recipes" selects the kinds of the entries. `?kind=recipes` selects the recipes on the journal.
 - with "All", the entries are always the newest date first. The sort control and the score filters show only for one kind.
 - a section without items is not shown. A reviewer without reviews has "No reviews yet".
@@ -151,7 +151,7 @@ Lists:
 - each card and each row of a subject has a heart button. The subject page has a "Favorite" button.
 - the subject page has a "Save to list" menu with a checkbox for each list and a field for a new list
 - `/lists/{id}` shows the list as a menu: "A list by Ana", the name, the counts, and the date of the last change. Then it has a section for the restaurants and a section for the recipes.
-- each item of the menu has the name, a dotted leader, the overall, and a line with the address or the total time and the tags. Each section has the highest overall first.
+- each item of the menu has the name, a dotted leader, the main score, and a line with the address or the total time and the tags. Each section has the best main score first.
 - each section shows 100 items, then "Load more restaurants" or "Load more recipes"
 - "Menu" and "Map" select the view. "Map" opens `/restaurants?list=<id>&view=map`. "Sort and filter" opens `/restaurants?list=<id>`.
 - the creator of a custom list sees "Rename list", "Delete list", and "Remove" next to each item
@@ -167,7 +167,7 @@ Lists:
 
 - `findReviewer` returns no user for a deleted user or a user without approval, except for the user of the token. The reviewer and list read operations use it.
 - `reviewerStats` reads the counts and the averages in one statement. The counts and the averages then come from the same reviews.
-- the averages are `ROUND(AVG(overall), 1)` of the generated `overall` columns of decision 00005. The statement finds the reviews through the creator indexes.
+- the averages are `ROUND(AVG(food), 1)` or the same of `taste`. The statement finds the reviews through the creator indexes.
 - the cursor fingerprint of a reviewer list has its own prefix and the user ID. A cursor of one list does not work in another.
 - the `webui` package gives `/reviewers/{id}` its own page meta with `og:type` `profile`. See decision 00002.
 
@@ -193,8 +193,8 @@ Lists:
 - `viewerDataOf` gets the favorites and the own review counts of a page in two queries. A request without a token runs none.
 - `listCounts` counts the restaurants and the recipes of the lists in one statement
 - `inList` adds an inner join on the item table with the list ID in the `ON` term. SQLite then starts from the unique index and reads at most 500 rows.
-- with `list[eq]`, the `overall` sort sorts the rows of the list in a temporary B-tree. A list has at most 500 items.
-- `TestRestaurantListsUseIndexes` checks the plans of the list filter for the `-created`, `-overall`, and `name` sorts
+- with `list[eq]`, the score sorts sort the rows of the list in a temporary B-tree. A list has at most 500 items.
+- `TestRestaurantListsUseIndexes` checks the plans of the list filter for the `-created`, `-food`, and `name` sorts
 
 ## The UI
 
@@ -208,7 +208,7 @@ Lists:
 - the map view of a list filter moves to the box of the restaurants of the list. A list filter ignores the distance of the preferred location.
 - `ReviewerAdded` loads `listRestaurants` or `listRecipes` with `creator[eq]`, `-created`, and a limit of 3. A reviewer with a count of 0 causes no request.
 - the journal loads its entries with `useEntries` of decision 00009 from `listReviewerRestaurantReviews` and `listReviewerRecipeReviews`
-- the menu of a list loads `listRestaurants` and `listRecipes` with `list[eq]` and `sort=-overall`
+- the menu of a list loads `listRestaurants` and `listRecipes` with `list[eq]` and `sort=-food` or `sort=-taste`
 
 ## Corner cases
 

@@ -31,19 +31,19 @@ const router = useRouter()
 
 const list = useLoad<SavedList>(() => listsApi.getList({ listId: props.listId }))
 
-// The menu shows each section with the highest overall first. limit is the
+// The menu shows each section with the best food or taste first. limit is the
 // maximum of the API. See decision 00006.
 const limit = 100
 const restaurants = usePagedList<Restaurant>(async (cursor) => {
-  const page = await restaurantsApi.listRestaurants({ listEq: props.listId, limit, cursor, sort: '-overall' })
+  const page = await restaurantsApi.listRestaurants({ listEq: props.listId, limit, cursor, sort: '-food' })
   return { items: page.items, nextCursor: page.nextCursor }
 })
 const recipes = usePagedList<RecipeSummary>(async (cursor) => {
-  const page = await recipesApi.listRecipes({ listEq: props.listId, limit, cursor, sort: '-overall' })
+  const page = await recipesApi.listRecipes({ listEq: props.listId, limit, cursor, sort: '-taste' })
   return { items: page.items, nextCursor: page.nextCursor }
 })
 const pantry = usePagedList<PantryItem>(async (cursor) => {
-  const page = await pantryApi.listPantryItems({ listEq: props.listId, limit, cursor, sort: '-overall' })
+  const page = await pantryApi.listPantryItems({ listEq: props.listId, limit, cursor, sort: '-taste' })
   return { items: page.items, nextCursor: page.nextCursor }
 })
 
@@ -272,7 +272,7 @@ function favoriteChanged(restaurant: Restaurant, favorite: boolean) {
                         <RouterLink :to="`/restaurants/${item.id}`" class="rounded-sm after:absolute after:inset-0">{{ item.name }}</RouterLink>
                       </h3>
                       <span class="mx-2 min-w-4 flex-1 border-b-2 border-dotted" aria-hidden="true" />
-                      <RatingDisplay v-if="item.rating" :value="item.rating.overall" :max="10" label="Overall" />
+                      <RatingDisplay v-if="item.rating" :value="item.rating.food" :max="10" label="Food" />
                     </div>
                     <p class="text-muted-foreground text-[13px] leading-[18px]">{{ restaurantMeta(item) }}</p>
                   </div>
@@ -326,7 +326,7 @@ function favoriteChanged(restaurant: Restaurant, favorite: boolean) {
                         <RouterLink :to="`/recipes/${item.id}`" class="rounded-sm after:absolute after:inset-0">{{ item.name }}</RouterLink>
                       </h3>
                       <span class="mx-2 min-w-4 flex-1 border-b-2 border-dotted" aria-hidden="true" />
-                      <RatingDisplay v-if="item.rating" :value="item.rating.overall" :max="10" label="Overall" />
+                      <RatingDisplay v-if="item.rating" :value="item.rating.taste" :max="10" label="Taste" />
                     </div>
                     <p class="text-muted-foreground text-[13px] leading-[18px]">{{ recipeMeta(item) }}</p>
                   </div>
@@ -375,7 +375,7 @@ function favoriteChanged(restaurant: Restaurant, favorite: boolean) {
                         <RouterLink :to="`/pantry/${item.id}`" class="rounded-sm after:absolute after:inset-0">{{ item.name }}</RouterLink>
                       </h3>
                       <span class="mx-2 min-w-4 flex-1 border-b-2 border-dotted" aria-hidden="true" />
-                      <RatingDisplay v-if="item.rating" :value="item.rating.overall" :max="10" label="Overall" />
+                      <RatingDisplay v-if="item.rating" :value="item.rating.taste" :max="10" label="Taste" />
                     </div>
                     <p class="text-muted-foreground text-[13px] leading-[18px]">{{ pantryMeta(item) }}</p>
                   </div>

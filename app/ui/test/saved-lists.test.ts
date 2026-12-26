@@ -395,7 +395,7 @@ describe('useListFilter', () => {
       defineComponent({
         setup() {
           filter = useListFilter()
-          query = useListQuery(() => (filter.def.value ? [filter.def.value] : []), [], '-overall')
+          query = useListQuery(() => (filter.def.value ? [filter.def.value] : []), [], '-food')
           return () => null
         },
       }),

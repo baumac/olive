@@ -98,7 +98,7 @@ Out of scope:
   "creator": { "id": "u5n1c8r3t6y0b2e", "name": "Ana" },
   "review_count": 2,
   "own_review_count": 1,
-  "rating": { "overall": 7.6, "space": 7.5, "service": 8.5, "food": 9, "price": 5.5 },
+  "rating": { "space": 7.5, "service": 8.5, "food": 9, "price": 5.5 },
   "cover": null,
   "favorite": false,
   "created": "2024-11-04T01:26:55.002Z",
@@ -157,15 +157,15 @@ The list operations:
 
 | | `listRestaurants` | `listRecipes` |
 |---|---|---|
-| sorts | `name`, `overall`, `relevance`, `distance`, `created`, `updated` | `name`, `overall`, `relevance`, `total_time`, `created`, `updated` |
-| filters | `overall`, `price_level`, `near`, `within`, `tags`, `created`, `updated`, `creator`, `list` | `overall`, `total_time`, `tags`, `created`, `updated`, `creator`, `list` |
+| sorts | `name`, `food`, `relevance`, `distance`, `created`, `updated` | `name`, `taste`, `relevance`, `total_time`, `created`, `updated` |
+| filters | `food`, `service`, `space`, `price`, `price_level`, `near`, `within`, `tags`, `created`, `updated`, `creator`, `list` | `taste`, `ease`, `instructions`, `value`, `total_time`, `tags`, `created`, `updated`, `creator`, `list` |
 | search | `name` 10, `tags` 4, `address` 2, `description` 1 | `name` 10, `tags` 4, `ingredients` 2, `description` 1 |
 
 - the default sort of the API is `-created`. With `search`, it is `relevance`. The UI has its own default. See decision 00008.
 - decision 00001 has the rules of the filters, the search, and the sorts
-- decision 00005 has the `overall` sort and filter. Decision 00008 has `near`, `within`, and `distance`. Decision 00006 has `list[eq]`.
+- decision 00005 has the score sorts and filters. Decision 00008 has `near`, `within`, and `distance`. Decision 00006 has `list[eq]`.
 - the `total_time` sort puts recipes without a `total_time` last in both directions
-- a restaurant without a `price_level` matches no `price_level` filter, like a restaurant without reviews and the `overall` filter
+- a restaurant without a `price_level` matches no `price_level` filter, like a restaurant without reviews and the score filters
 
 ## Tags
 
@@ -307,7 +307,7 @@ Joe can change the values. The save makes version 4 with the editor Joe.
 | `Path` | `restaurants` | `recipes` | `pantry` |
 | `Reviews`, `Photos` | `reviews`, `review_photos` | `recipe_reviews`, `recipe_review_photos` | `pantry_item_reviews`, `pantry_item_review_photos` |
 | `ListItems` | `list_items` | `list_recipes` | `list_pantry_items` |
-| `Overall`, `Tags` | `restaurant_overall`, `restaurant_tags` | `recipe_overall`, `recipe_tags` | `pantry_item_overall`, `pantry_item_tags` |
+| `Ratings`, `Tags` | `restaurant_ratings`, `restaurant_tags` | `recipe_ratings`, `recipe_tags` | `pantry_item_ratings`, `pantry_item_tags` |
 | `FTS`, `ReviewsFTS` | `restaurants_fts`, `reviews_fts` | `recipes_fts`, `recipe_reviews_fts` | `pantry_items_fts`, `pantry_item_reviews_fts` |
 | `scores` | `space`, `service`, `food`, `price` | `taste`, `ease`, `instructions`, `value` | `taste`, `aroma`, `texture`, `value` |
 | `search`, `reviewSearch` | the column weights of the search | the column weights of the search | the column weights of the search |

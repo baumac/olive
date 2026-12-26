@@ -39,18 +39,18 @@ watch(
 
 const tag = useLoad<TagSummary>(() => tagsApi.getTag({ tagName: name.value }))
 
-// Each kind has its own section. The overall sort of the API also counts the
+// Each kind has its own section. The score sorts of the API also count the
 // reviewers. The UI then cannot merge the lists. See decision 00011.
 const restaurants = usePagedList<Restaurant>(async (cursor) => {
-  const page = await restaurantsApi.listRestaurants({ tagsHas: name.value, cursor, sort: '-overall' })
+  const page = await restaurantsApi.listRestaurants({ tagsHas: name.value, cursor, sort: '-food' })
   return { items: page.items, nextCursor: page.nextCursor }
 })
 const recipes = usePagedList<RecipeSummary>(async (cursor) => {
-  const page = await recipesApi.listRecipes({ tagsHas: name.value, cursor, sort: '-overall' })
+  const page = await recipesApi.listRecipes({ tagsHas: name.value, cursor, sort: '-taste' })
   return { items: page.items, nextCursor: page.nextCursor }
 })
 const pantry = usePagedList<PantryItem>(async (cursor) => {
-  const page = await pantryApi.listPantryItems({ tagsHas: name.value, cursor, sort: '-overall' })
+  const page = await pantryApi.listPantryItems({ tagsHas: name.value, cursor, sort: '-taste' })
   return { items: page.items, nextCursor: page.nextCursor }
 })
 

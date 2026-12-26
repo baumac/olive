@@ -1,35 +1,35 @@
 import { expect, test } from '../fixtures'
 
-test('a review card shows the overall score and links the reviewer page', async ({ page, api }) => {
+test('a review card shows the food score and links the reviewer page', async ({ page, api }) => {
   const owner = await api.signUp('Joe')
   const ana = await api.signUp('Ana')
-  const first = await api.createRestaurant(owner, { name: 'Overall Kitchen' })
-  const second = await api.createRestaurant(owner, { name: 'Overall Grill' })
+  const first = await api.createRestaurant(owner, { name: 'Score Kitchen' })
+  const second = await api.createRestaurant(owner, { name: 'Score Grill' })
   await api.createReview(ana, first.id, { space: 7, service: 9, food: 8, price: 6, title: 'Ana likes it' })
   await api.createReview(ana, second.id, { space: 2, service: 2, food: 2, price: 2, title: 'Ana does not' })
   await api.createReview(owner, first.id, { space: 5, service: 5, food: 5, price: 5, title: 'Joe at his place' })
 
   await page.goto(`/restaurants/${first.id}`)
   const card = page.getByRole('listitem').filter({ hasText: 'Ana likes it' })
-  await expect(card.getByRole('img', { name: 'Overall: 7.5 out of 10' })).toBeVisible()
+  await expect(card.getByRole('img', { name: 'Food: 8 out of 10' })).toBeVisible()
   await card.getByRole('link', { name: 'Ana', exact: true }).click()
 
   await expect(page).toHaveURL(new RegExp(`/reviewers/${ana.auth.user.id}$`))
   await expect(page.getByRole('heading', { name: 'Ana', level: 1 })).toBeVisible()
-  await expect(page.getByRole('img', { name: 'Average restaurant score: 4.8 out of 10' })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Average restaurant food score: 5 out of 10' })).toBeVisible()
   await expect(page.getByText('2 visits · 0 cooks · 0 tastings · 1 list', { exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Restaurants added' })).toHaveCount(0)
   const tiles = page.getByRole('region', { name: 'Journal' }).getByRole('heading', { level: 4 })
-  await expect(tiles).toHaveText([/^Overall Grill: Ana does not/, /^Overall Kitchen: Ana likes it/])
+  await expect(tiles).toHaveText([/^Score Grill: Ana does not/, /^Score Kitchen: Ana likes it/])
   await expect(page.locator('body')).not.toContainText(ana.email)
   await expect(page.getByRole('main').getByRole('link', { name: 'Ana', exact: true })).toHaveCount(0)
 
   // The sort and the score filters need one kind. See decision 00006.
-  await page.goto(`/reviewers/${ana.auth.user.id}?kind=restaurants&sort=-overall`)
-  await expect(tiles).toHaveText([/^Overall Kitchen/, /^Overall Grill/])
-  await page.goto(`/reviewers/${ana.auth.user.id}?kind=restaurants&overall=5`)
-  await expect(tiles).toHaveText([/^Overall Kitchen/])
-  await expect(page.getByText('Overall: 5 or more')).toBeVisible()
+  await page.goto(`/reviewers/${ana.auth.user.id}?kind=restaurants&sort=-food`)
+  await expect(tiles).toHaveText([/^Score Kitchen/, /^Score Grill/])
+  await page.goto(`/reviewers/${ana.auth.user.id}?kind=restaurants&food=5`)
+  await expect(tiles).toHaveText([/^Score Kitchen/])
+  await expect(page.getByText('Food: 5 or more')).toBeVisible()
 })
 
 test('a reviewer page names a reviewer without reviews', async ({ page, api }) => {

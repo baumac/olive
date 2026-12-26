@@ -18,7 +18,7 @@ func (s *Server) ListRecipeReviews(_ context.Context, req oliveapi.ListRecipeRev
 	all := oliveapi.ListAllRecipeReviewsParams{
 		Limit: p.Limit, Cursor: p.Cursor, Sort: p.Sort, Search: p.Search, RecipeEq: &req.RecipeId,
 		Taste: p.Taste, Ease: p.Ease, Instructions: p.Instructions, Value: p.Value,
-		Overall: p.Overall, Date: p.Date, Created: p.Created, Updated: p.Updated, CreatorEq: p.CreatorEq, CreatorIn: p.CreatorIn,
+		Date: p.Date, Created: p.Created, Updated: p.Updated, CreatorEq: p.CreatorEq, CreatorIn: p.CreatorIn,
 	}
 	fingerprintOf := func(sort string) []any {
 		q := req.Params
@@ -64,7 +64,7 @@ func (s *Server) ListReviewerRecipeReviews(ctx context.Context, req oliveapi.Lis
 		Limit: p.Limit, Cursor: p.Cursor, Sort: p.Sort, Search: p.Search, CreatorEq: &req.ReviewerId,
 		RecipeEq: p.RecipeEq, RecipeIn: p.RecipeIn,
 		Taste: p.Taste, Ease: p.Ease, Instructions: p.Instructions, Value: p.Value,
-		Overall: p.Overall, Date: p.Date, Created: p.Created, Updated: p.Updated,
+		Date: p.Date, Created: p.Created, Updated: p.Updated,
 	}
 	fingerprintOf := func(sort string) []any {
 		q := req.Params
@@ -116,7 +116,7 @@ func (s *Server) recipeReviewPage(
 		scores: map[string]*oliveapi.ScoreRange{
 			"taste": p.Taste, "ease": p.Ease, "instructions": p.Instructions, "value": p.Value,
 		},
-		overall: p.Overall, date: p.Date, created: p.Created, updated: p.Updated, creatorEq: p.CreatorEq, creatorIn: p.CreatorIn,
+		date: p.Date, created: p.Created, updated: p.Updated, creatorEq: p.CreatorEq, creatorIn: p.CreatorIn,
 	}, fingerprintOf, recipe)
 	if err != nil || page.bad != "" || page.notFound {
 		return recipeReviewPageResult{bad: page.bad, notFound: page.notFound}, err
@@ -248,12 +248,9 @@ func toRecipeReview(r *core.Record, creator *core.Record, recipeName string, pho
 		photos = []oliveapi.Photo{}
 	}
 	taste, ease, instructions, value := r.GetInt("taste"), r.GetInt("ease"), r.GetInt("instructions"), r.GetInt("value")
-	// TestRecipeOverallColumnEqualsResponse keeps the overall column equal
-	// to this.
 	return oliveapi.RecipeReview{
 		Id: r.Id, Recipe: r.GetString("recipe"), RecipeName: recipeName,
-		Date: r.GetString("date"), Overall: float64(taste+ease+instructions+value) / 4,
-		Taste: taste, Ease: ease, Instructions: instructions, Value: value,
+		Date: r.GetString("date"), Taste: taste, Ease: ease, Instructions: instructions, Value: value,
 		Title: r.GetString("title"), Feedback: optionalText(r, "feedback"),
 		Creator: toCreator(creator), Photos: photos, Created: apiTimestamp(r.GetDateTime("created")), Updated: apiTimestamp(r.GetDateTime("updated")),
 	}, nil

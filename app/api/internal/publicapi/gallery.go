@@ -18,7 +18,7 @@ import (
 // of a parent is its cover. See decision 00007.
 func makeGalleryKeys(sub subject) []sortKey {
 	return []sortKey{
-		{expr: sub.reviewOverall(), desc: true},
+		{expr: column(sub.Reviews, sub.MainScore), desc: true},
 		{expr: column(sub.Reviews, "created"), desc: true},
 		{expr: column(sub.Reviews, "id"), desc: true},
 		{expr: column(sub.Photos, "created")},

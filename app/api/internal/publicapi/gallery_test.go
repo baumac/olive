@@ -25,10 +25,10 @@ func TestRestaurantGallery(t *testing.T) {
 		return e.expect(request{method: "POST", path: base + "/reviews/" + review + "/photos",
 			body: string(testJPEG(t, 40, 20, 0)), contentType: "image/jpeg", token: token}, http.StatusCreated).object(t)["id"].(string)
 	}
-	// Ana and Bob have the overall 7.6. Joe has 9. Bob is newer than Ana.
+	// Joe has the best food. Ana and Bob have the same food. Bob is newer than Ana.
 	anaReview := e.createReview(ana.Token, restaurant, reviewBody)["id"].(string)
 	a1, a2 := addPhoto(ana.Token, anaReview), addPhoto(ana.Token, anaReview)
-	joeReview := e.createReview(joe.Token, restaurant, `{"date":"2024-11-06","space":9,"service":9,"food":9,"price":9,"title":"Best"}`)["id"].(string)
+	joeReview := e.createReview(joe.Token, restaurant, `{"date":"2024-11-06","space":9,"service":9,"food":10,"price":9,"title":"Best"}`)["id"].(string)
 	j1 := addPhoto(joe.Token, joeReview)
 	bobReview := e.createReview(bob.Token, restaurant, reviewBody)["id"].(string)
 	b1 := addPhoto(bob.Token, bobReview)

@@ -54,7 +54,7 @@ Examples:
 - Ana opens a bottle of Riesling at home. She selects "Add review", then "I tasted". The search finds no Riesling of that producer. She selects "Add a new pantry item", enters the name, the category "Wine", the producer, the origin "Mosel, Germany", and the style "Riesling", and saves. The form of the tasting opens with the new wine. She selects "Today", four scores, and a title.
 - Marco buys a blue cheese at a market. He adds it with the category "Cheese" and the style "Blue", and writes a tasting. Priya tastes the same cheese a week later and adds her own tasting to it.
 - Marco types `Raw Milk` in the tags. The tag input suggests the existing `raw-milk`, which a restaurant already has. The tag page of `raw-milk` then shows the restaurant and the cheese.
-- Jules opens the Pantry, selects the category "Beer", and sorts by the highest overall.
+- Jules opens the Pantry, selects the category "Beer", and sees the best taste first.
 - Ana saves a chocolate to her favorites. Her journal shows "12 visits · 4 cooks · 3 tastings · 2 lists".
 
 ## The scores
@@ -68,7 +68,7 @@ Each score is an integer from 1 to 10, as in decision 00005. All categories have
 | `texture` | how good is the feel in the mouth? This is the body of a wine or a beer, the paste of a cheese, and the snap and melt of a chocolate. |
 | `value` | is it worth its price? A high score is good. |
 
-- the overall of a tasting is the average of its four scores, as in decision 00005
+- the main score is `taste`. See decision 00005.
 - the rating of a pantry item counts each reviewer one time, as for restaurants and recipes
 - recipes also have `taste` and `value`. The names are the same, but each kind has its own reviews and tables.
 
@@ -106,7 +106,7 @@ Each score is an integer from 1 to 10, as in decision 00005. All categories have
   "creator": { "id": "u5n1c8r3t6y0b2e", "name": "Ana" },
   "review_count": 2,
   "own_review_count": 1,
-  "rating": { "overall": 8.1, "taste": 8.5, "aroma": 8, "texture": 7.5, "value": 8.5 },
+  "rating": { "taste": 8.5, "aroma": 8, "texture": 7.5, "value": 8.5 },
   "cover": null,
   "favorite": false,
   "created": "2026-11-23T18:20:11.410Z",
@@ -150,14 +150,14 @@ The tag `pantry` has 21 operations, one for each recipe operation of decision 00
 
 | | `listPantryItems` |
 |---|---|
-| sorts | `name`, `overall`, `relevance`, `created`, `updated` |
-| filters | `category[eq]`, `category[in]`, `overall`, `tags`, `created`, `updated`, `creator`, `list` |
+| sorts | `name`, `taste`, `relevance`, `created`, `updated` |
+| filters | `category[eq]`, `category[in]`, `taste`, `aroma`, `texture`, `value`, `tags`, `created`, `updated`, `creator`, `list` |
 | search | `name` 10, `tags` 4, `producer` 3, `style` 2, `origin` 2, `description` 1 |
 
 - the filters `tags[has]`, `tags[has_any]`, and `tags[has_all]` reuse the parameters of `listRecipes`. They have `x-tag`, like the bodies of `createPantryItem` and `updatePantryItem`.
 - the tag `tags` of decision 00011 gets the new kind. `TagSummary` gets `pantry_item_count`. `kind` of `listTags` gets the value `pantry`.
 - the `-count` sort of `listTags` uses the sum of the three counts. `getTag` gets `404` only for a tag without a restaurant, a recipe, or a pantry item.
-- `Reviewer` gets `pantry_item_review_count`, `pantry_item_average_overall`, and `pantry_item_count`. `SavedList` gets `pantry_item_count`.
+- `Reviewer` gets `pantry_item_review_count`, `pantry_item_average_taste`, and `pantry_item_count`. `SavedList` gets `pantry_item_count`.
 - a review of a pantry item has `pantry_item`, `pantry_item_name`, and the four scores, like a recipe review has `recipe` and `recipe_name`
 
 ## The database
@@ -179,8 +179,7 @@ A new migration makes the collections, the tables, the triggers, and the indexes
 | `pantry_item_versions` | the fields of `recipe_versions` with `pantry_item` |
 
 - `category` is a select field with the four values. The spec and the collection have the same values.
-- `pantry_item_reviews` has the generated `overall` column and its indexes, like `recipe_reviews`. See decision 00005.
-- `pantry_item_overall`, `pantry_item_tags`, `pantry_items_fts`, and `pantry_item_reviews_fts` have the same columns and triggers as the recipe tables, with the pantry scores
+- `pantry_item_ratings`, `pantry_item_tags`, `pantry_items_fts`, and `pantry_item_reviews_fts` have the same columns and triggers as the recipe tables, with the pantry scores
 - `pantry_item_tags` has one row for each tag ID of a pantry item. `insertTags` of `subjects.go` already reads the IDs of a relation.
 
 The subject pattern of decision 00004 gets a third column:
@@ -190,7 +189,7 @@ The subject pattern of decision 00004 gets a third column:
 | `Table`, `Parent` | `pantry_items`, `pantry_item` |
 | `Reviews`, `Photos` | `pantry_item_reviews`, `pantry_item_review_photos` |
 | `ListItems` | `list_pantry_items` |
-| `Overall`, `Tags` | `pantry_item_overall`, `pantry_item_tags` |
+| `Ratings`, `Tags` | `pantry_item_ratings`, `pantry_item_tags` |
 | `FTS`, `ReviewsFTS` | `pantry_items_fts`, `pantry_item_reviews_fts` |
 | `scores` | `taste`, `aroma`, `texture`, `value` |
 
@@ -222,7 +221,7 @@ The subject pattern of decision 00004 gets a third column:
 - `FavoriteButton` and `SaveToListMenu` take a pantry item
 - `TagKind` of `lib/tags.ts` gets `pantry`. `tagSuggester`, `tagCountText`, and `countOf` read `pantryItemCount`. `countOf` gives the recipe count for each kind except `restaurants` today. It matches each kind exactly. The text of a tag with three kinds is "4 restaurants, 1 recipe, and 2 pantry items".
 - the pantry item form and the tag filter of the Pantry use `TagInput` with `tagSuggester('pantry')`. The filter has `onlyUsed`.
-- `TagPage.vue` gets a section for pantry items with `listPantryItems`, `tags[has]`, and `sort=-overall`. It loads when `KindSwitch` shows it.
+- `TagPage.vue` gets a section for pantry items with `listPantryItems`, `tags[has]`, and `sort=-taste`. It loads when `KindSwitch` shows it.
 - `showRestaurants` and `showRecipes` of `TagPage.vue` use `kind !== 'recipe'` and `kind !== 'restaurant'` today. Each section shows for no kind or for its own kind only.
 - `specs/design-system` gets `PantryItemCard`, the category chips, the icons, and the new `BottomNav`
 

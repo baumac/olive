@@ -129,13 +129,13 @@ The home and the digest page show the parts of a digest in the same way.
 - the lead is a photo card, like the photo form of `EntryCard`. The score stamp sits on its photo.
 - the kicker of a shared lead is the subject and the count, such as "Luigi's Trattoria · 2 visits". The words are "visits", "cooks", and "tastings".
 - the heading of a shared lead is its headline. Below it, each entry of the lead has one line.
-- such a line has the reviewer, the title, a dotted leader, and the overall
-- the stamp of a shared lead shows the average overall of its entries. 8.6 and 8.2 give 8.4.
-- the UI gets the average from the exact values and shows one decimal, like each overall. See decision 00005.
+- such a line has the reviewer, the title, a dotted leader, and the main score of decision 00005
+- the stamp of a shared lead shows the average main score of its entries. 8.6 and 8.2 give 8.4.
+- the UI gets the average from the exact values and shows one decimal, like each average. See decision 00005.
 - a lead with one entry is the photo card of that entry with its title
 - a lead with one entry has a headline such as "Ana tasted Comté 24 months". It names the reviewer, the verb, and the subject.
 - the archive rows use the headline of each lead
-- the top scores are one card, like a menu. Each kind has a line with the kind, the subject, a dotted leader, and the overall.
+- the top scores are one card, like a menu. Each kind has a line with the kind, the subject, a dotted leader, and the main score.
 - the reviewer and the title of a top score are below its line
 - "New on the table" is a row of chips with the icon of the kind and the `accent` fill. More than six subjects add the text "and 2 more".
 - "On this day" is a tag with the `accent` fill above the subject of a memory. `saffron` stays only for the score stamp. See decision 00009.
@@ -238,10 +238,10 @@ All rules are in `lib/weeks.ts`. They use the entries that were written in the w
 
 The lead:
 1. A shared subject has entries of two or more reviewers in the week. The shared subject with the most reviewers is the lead. Its entries of the week are the entries of the lead, the newest first.
-2. Without a shared subject, the lead is the entry with photos and the highest overall.
-3. Without photos in the week, the lead is the entry with the highest overall.
+2. Without a shared subject, the lead is the entry with photos and the highest main score.
+3. Without photos in the week, the lead is the entry with the highest main score.
 
-- in rule 1, a tie goes to the higher average overall of the entries of the week. The next tie goes to the newest entry.
+- in rule 1, a tie goes to the higher average main score of the entries of the week. The next tie goes to the newest entry.
 - in rules 2 and 3, a tie goes to the newest `created`, then to the higher ID
 - one reviewer with two entries of a subject does not make it shared
 - the headline of a shared lead names the reviewers, such as "Priya and Marco both went to Luigi's Trattoria"
@@ -249,7 +249,7 @@ The lead:
 - the photo of the lead is the first photo of the newest entry with photos
 
 The top scores:
-- each kind has the entry with the highest overall that is not in the lead
+- each kind has the entry with the highest main score that is not in the lead
 - the order is "Ate out", "Cooked", and "Tasted". A kind without such an entry is not there.
 - a tie goes to the newest `created`, then to the higher ID
 - the rows show no rank numbers
@@ -268,7 +268,7 @@ The memories:
 - 29 February shifts to 28 February in a year without it
 - the memories come from at most three years, the nearest first. Each year has at most two memories.
 - in the current week, a memory with the month and the day of today goes first in its year
-- then a memory with photos goes first, then the higher overall, then the newest `created`
+- then a memory with photos goes first, then the higher main score, then the newest `created`
 - the UI ranks all entries of the week in that year. The requests load each page, so no memory falls out before the ranking.
 - the UI shows "On this day" on these memories of the current week. On a finished week, no memory has it.
 - the memories use `date`, not `created`. A memory is about the meal.
@@ -312,7 +312,7 @@ The memories:
 - the short rows use `EntryCard` with `variant="row"`
 - `EntryCard` gets a `tag` above the subject. The memories use it for "On this day".
 - `DigestSections` has `DigestLead`, `TopScores`, and `NewOnTheTable`. The home and the digest page use it.
-- `MemoryList` shows the memories. `WeekRow` is a row of the archive. `ScoreLine` is a line with a dotted leader and the overall.
+- `MemoryList` shows the memories. `WeekRow` is a row of the archive. `ScoreLine` is a line with a dotted leader and a score.
 - `groupByWritten` of `lib/entries.ts` goes away. The journal keeps `groupByMonth` and `useEntries`.
 - `specs/design-system` gets the lead, the top scores, "New on the table", the memories, and the week rows
 - the words of the design system change. "Past week" and the month groups go away.
@@ -373,7 +373,7 @@ Each pull request has its Go, unit, and end-to-end tests.
 - the unit tests of `lib/weeks.ts` check the rules with fixed data and a fixed time of now
 - they check the ties of the lead and the top scores
 - they check the memories of 29 February and of the turn of the year
-- they check that a memory with a low overall and the date of today still goes first
+- they check that a memory with a low score and the date of today still goes first
 - they check the weeks of the summer time changes in `Europe/Berlin`
 - they check the zones with a jump at Monday 00:00, such as `Asia/Tehran` on 22 March 2021. `America/Santiago` jumps only on a Sunday. It checks the start of a day.
 - `specs/api/week-starts.json` has these weeks and days. The Go tests and the UI tests both read it. Go and TypeScript then give the same start.
@@ -391,7 +391,7 @@ Each pull request has its Go, unit, and end-to-end tests.
 | `ReviewDate` for the values of the `date` filter | Not selected. Its format refuses a date after today. |
 | A filter of the month and the day of `date` | Not selected. It is a new kind of filter. The `date` range works like the `created` range. |
 | Memories from more than five years back | Not selected. Each year costs three requests. |
-| The 20 best memories of each kind and year | Not selected. An entry of today with a low overall could fall out before the ranking. |
+| The 20 best memories of each kind and year | Not selected. An entry of today with a low score could fall out before the ranking. |
 | The photo of the lead in the link preview | Not selected. `webui` would need a copy of the lead rule. |
 | One time zone for the site in `/digest-config.json` | Not selected. The group lives in one zone. Its browsers already agree. The file was one more request that can fail. |
 | A setting for the time zone in the UI | Not selected. The group lives in one zone. The weeks of a traveller differ only near Monday 00:00. |
@@ -402,7 +402,7 @@ Each pull request has its Go, unit, and end-to-end tests.
 | A weekly email | Not selected. The group talks in its own chats. A person shares the link of a digest there. |
 | The ISO week in the URL, such as `2026-W47` | Not selected. A date is easier to read. ISO week years also have corner cases. |
 | The top score first as the lead rule | Not selected. A shared subject tells more about the group. |
-| The overall of one entry on the stamp of a shared lead | Not selected. The stamp would show one entry as the score of the subject. |
+| The score of one entry on the stamp of a shared lead | Not selected. The stamp would show one entry as the score of the subject. |
 | A headline only for a shared lead | Not selected. Each row of the archive needs a headline. |
 | `saffron` for the tag "On this day" | Not selected. The design system keeps `saffron` for the score stamp. |
 | Rank numbers on the top scores | Not selected. They make the digest a leaderboard. People then avoid honest low scores. |

@@ -1,6 +1,8 @@
 import type { FilterDef, FilterValue, Option } from '@/components/ui/filter-bar'
 import type { PriceLevelRange } from '@olive/sdk'
 import { priceLevelLabel } from '@/lib/restaurantDetails'
+import { scoreFields } from '@/lib/reviews'
+import { averageMinimums, bestSort, scoreFilterDefs, scoreFilterParams } from '@/lib/scoreFilters'
 import { tagSuggester } from '@/lib/tags'
 
 // priceLevelRanges are the ranges of the price level filter. A link has
@@ -25,14 +27,7 @@ const priceLevelRanges = new Map<string, { label: string; range: PriceLevelRange
 export const restaurantFilterDefs: FilterDef[] = [
   { key: 'search', label: 'Search restaurants', type: 'search', placeholder: 'Search restaurants', chip: (v) => `Search: ${v}` },
   { key: 'tags', label: 'Tags', type: 'tags', help: 'Shows restaurants with at least one of the tags.', suggest: tagSuggester('restaurants', { onlyUsed: true }), chip: (v) => `Tag: ${v}` },
-  {
-    key: 'overall',
-    label: 'Overall',
-    type: 'select',
-    options: [9, 8, 7, 6, 5].map((n) => ({ value: String(n), label: `${n} or more` })),
-    help: 'Restaurants without reviews do not match.',
-    chip: (v) => `Overall: ${v} or more`,
-  },
+  ...scoreFilterDefs(scoreFields, averageMinimums, 'A score filter hides restaurants without reviews.'),
   {
     key: 'price_level',
     label: 'Price level',
@@ -44,7 +39,7 @@ export const restaurantFilterDefs: FilterDef[] = [
 ]
 
 export const restaurantSortOptions: Option[] = [
-  { value: '-overall', label: 'Highest rated' },
+  bestSort(scoreFields),
   { value: '-created', label: 'Newest' },
   { value: 'name', label: 'Name' },
 ]
@@ -55,7 +50,6 @@ export const nearestSort: Option = { value: 'distance', label: 'Nearest' }
 // oldRestaurantSortOptions are the sorts that only a link can select.
 export const oldRestaurantSortOptions: Option[] = [
   { value: 'created', label: 'Oldest' },
-  { value: 'overall', label: 'Lowest rated' },
   { value: '-name', label: 'Name, Z to A' },
   { value: '-updated', label: 'Recently updated' },
 ]
@@ -64,11 +58,10 @@ export const oldRestaurantSortOptions: Option[] = [
 // SDK.
 export function restaurantFilterParams(f: Record<string, FilterValue>) {
   const tags = f.tags as string[] | undefined
-  const overall = Number(f.overall)
   return {
     search: typeof f.search === 'string' ? f.search : undefined,
     tagsHasAny: tags?.length ? tags : undefined,
-    overall: f.overall !== undefined && Number.isFinite(overall) ? { gte: overall } : undefined,
+    ...scoreFilterParams(f, ['food', 'service', 'space', 'price']),
     listEq: typeof f.list === 'string' ? f.list : undefined,
     priceLevel: typeof f.price_level === 'string' ? priceLevelRanges.get(f.price_level)?.range : undefined,
   }

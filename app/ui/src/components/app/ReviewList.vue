@@ -7,7 +7,7 @@ import { FilterBar } from '@/components/ui/filter-bar'
 import { searchRelevance, useListQuery } from '@/composables/useListQuery'
 import { usePagedList } from '@/composables/usePagedList'
 import { formatCount } from '@/lib/format'
-import { oldReviewSortOptionsOf, reviewDefaultSort, reviewFilterDefsOf, reviewFilterParamsOf, reviewSortOptionsOf } from '@/lib/reviewFilters'
+import { oldReviewSortOptionsOf, reviewDefaultSort, reviewFilterDefsOf, reviewFilterParamsOf, reviewSortOptionsOf, reviewSortParam } from '@/lib/reviewFilters'
 import { groupByMonth } from '@/lib/entries'
 import { type AnyReview, type Parent, type ReviewKind, kinds } from '@/lib/reviewKinds'
 import { currentUser } from '@/lib/session'
@@ -51,7 +51,7 @@ const { filters, sort, active, sortOptions } = useListQuery(
 )
 
 const list = usePagedList<AnyReview>(async (cursor) => {
-  const params = { limit, cursor, sort: sort.value, ...reviewFilterParamsOf(props.kind, filters.value) }
+  const params = { limit, cursor, sort: reviewSortParam(props.kind, sort.value), ...reviewFilterParamsOf(props.kind, filters.value) }
   const page = props.parent
     ? await info.value.listReviews(props.parent.id, params)
     : await info.value.listReviewerReviews(props.creator ?? '', params)

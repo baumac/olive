@@ -71,7 +71,7 @@ test('the restaurant card and page show the cover and the gallery', async ({ pag
   // The projects share one app. The search then finds only this restaurant.
   const name = uniqueTag('Gallery Place')
   const restaurant = await api.createRestaurant(owner, { name })
-  const best = await api.createReview(owner, restaurant.id, { space: 9, service: 9, food: 9, price: 9, title: 'Great' })
+  const best = await api.createReview(owner, restaurant.id, { space: 9, service: 9, food: 10, price: 9, title: 'Great' })
   const cover = await api.addPhoto(owner, best, 'gps-rotated.jpg', 'The best dish')
   const other = await api.signUp('Bo')
   const worse = await api.createReview(other, restaurant.id, { ...scores, title: 'Fine' })

@@ -14,7 +14,7 @@ func TestWithDetailsKeepsTheSummary(t *testing.T) {
 	var sum oliveapi.RecipeSummary
 	if err := json.Unmarshal([]byte(`{"id":"c4r8e2p6i0s3t7a","name":"Dal","description":"Red","tags":["lentils"],
 		"source":"https://dal.example","total_time":30,"servings":2,"creator":{"id":"u5n1c8r3t6y0b2e","name":"Ana"},
-		"review_count":1,"rating":{"overall":8,"taste":8,"ease":8,"instructions":8,"value":8},"cover":null,"favorite":true,
+		"review_count":1,"rating":{"taste":8,"ease":8,"instructions":8,"value":8},"cover":null,"favorite":true,
 		"created":"2024-11-04T01:26:55.002Z","updated":"2024-11-04T01:26:55.002Z"}`), &sum); err != nil {
 		t.Fatal(err)
 	}
@@ -66,16 +66,16 @@ func TestRecipeQueriesUseIndexes(t *testing.T) {
 		filter            func(w *where)
 		want              string
 	}{
-		{"recipes -overall", "recipes", "-overall", recipeSorts, func(w *where) { w.joinOverall(recipeSubject) }, "idx_recipe_overall_desc"},
-		{"recipes overall", "recipes", "overall", recipeSorts, func(w *where) { w.joinOverall(recipeSubject) }, "idx_recipe_overall_asc"},
+		{"recipes -taste", "recipes", "-taste", recipeSorts, func(w *where) { w.joinRatings(recipeSubject) }, "idx_recipe_ratings_taste_desc"},
+		{"recipes taste", "recipes", "taste", recipeSorts, func(w *where) { w.joinRatings(recipeSubject) }, "idx_recipe_ratings_taste_asc"},
 		{"recipes by name", "recipes", "name", recipeSorts, nil, "idx_recipes_name"},
 		{"recipes of a creator", "recipes", "-created", recipeSorts, func(w *where) { w.idFilters("recipes", "creator", new("u5n1c8r3t6y0b2e"), nil) }, "idx_recipes_creator_created"},
 		{"recipes with a tag", "recipes", "-created", recipeSorts, func(w *where) { w.tagFilters(recipeSubject, new("dal"), nil, nil) }, "SEARCH recipe_tags USING PRIMARY KEY (tag=?)"},
 		{"recipes of a list", "recipes", "-created", recipeSorts, func(w *where) { w.inList(recipeSubject, new("l7d2f9h4j1k8m3p")) }, "idx_list_recipes_list_recipe (list=?)"},
-		{"reviews of a recipe", "recipe_reviews", "-overall", recipeSubject.reviewSorts, recipe, "idx_recipe_reviews_recipe_overall"},
+		{"reviews of a recipe", "recipe_reviews", "-taste", recipeSubject.reviewSorts, recipe, "idx_recipe_reviews_recipe_taste"},
 		{"reviews of a recipe by created", "recipe_reviews", "-created", recipeSubject.reviewSorts, recipe, "idx_recipe_reviews_recipe_created"},
-		{"reviews of a reviewer", "recipe_reviews", "-overall", recipeSubject.reviewSorts, creator, "idx_recipe_reviews_creator_overall"},
-		{"all reviews", "recipe_reviews", "-overall", recipeSubject.reviewSorts, nil, "idx_recipe_reviews_overall"},
+		{"reviews of a reviewer", "recipe_reviews", "-taste", recipeSubject.reviewSorts, creator, "idx_recipe_reviews_creator_taste"},
+		{"all reviews", "recipe_reviews", "-taste", recipeSubject.reviewSorts, nil, "idx_recipe_reviews_taste"},
 		{"all reviews by title", "recipe_reviews", "title", recipeSubject.reviewSorts, nil, "idx_recipe_reviews_title"},
 		{"reviews of a recipe by date", "recipe_reviews", "-date", recipeSubject.reviewSorts, recipe, "idx_recipe_reviews_recipe_date"},
 		{"reviews of a reviewer by date", "recipe_reviews", "-date", recipeSubject.reviewSorts, creator, "idx_recipe_reviews_creator_date"},
@@ -127,7 +127,7 @@ func TestRecipeQueriesUseIndexes(t *testing.T) {
 
 	t.Run("reviewer stats", func(t *testing.T) {
 		plan := queryPlan(t, s, s.reviewerStatsQuery("u5n1c8r3t6y0b2e"))
-		for _, want := range []string{"idx_recipe_reviews_creator_overall", "COVERING INDEX idx_recipes_creator_created"} {
+		for _, want := range []string{"COVERING INDEX idx_recipe_reviews_creator_taste", "COVERING INDEX idx_recipes_creator_created"} {
 			if !strings.Contains(plan, want) {
 				t.Errorf("plan has no %q:\n%s", want, plan)
 			}

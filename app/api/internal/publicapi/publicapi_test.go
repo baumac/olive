@@ -571,7 +571,6 @@ func TestSkipRequestValidation(t *testing.T) {
 		"/v1/restaurants?near[latitude]=NaN&near[longitude]=2",
 		"/v1/restaurant-reviews?search=***",
 		"/v1/restaurant-reviews?sort=nothing",
-		"/v1/restaurant-reviews?overall[gte]=NaN",
 		"/v1/restaurants/" + restaurantID + "/reviews?sort=nothing",
 	} {
 		e.expect(request{method: "GET", path: path}, http.StatusBadRequest)
@@ -620,7 +619,7 @@ func TestSkipRequestValidation(t *testing.T) {
 			t.Errorf("limit %s: %d items, want %d", limit, len(page.Items), want)
 		}
 	}
-	e.expect(request{method: "GET", path: "/v1/restaurants?overall[gte]=NaN"}, http.StatusBadRequest)
+	e.expect(request{method: "GET", path: "/v1/restaurants?food[gte]=NaN"}, http.StatusBadRequest)
 }
 
 func TestSignInRateLimit(t *testing.T) {
@@ -1124,7 +1123,7 @@ func TestRestaurantOwnership(t *testing.T) {
 		e.expect(request{method: "GET", path: path}, http.StatusNotFound)
 		for _, row := range [][3]string{
 			{"reviews", "restaurant", id}, {"reviews_fts", "id", own}, {"restaurants_fts", "id", id},
-			{"restaurant_overall", "restaurant", id}, {"restaurant_tags", "restaurant", id},
+			{"restaurant_ratings", "restaurant", id}, {"restaurant_tags", "restaurant", id},
 		} {
 			if n := count(row[0], row[1], row[2]); n != 0 {
 				t.Errorf("%d rows in %s after the delete", n, row[0])
@@ -1438,7 +1437,7 @@ func TestRestaurantRating(t *testing.T) {
 	e.createReview(sam.Token, id, `{"date":"2024-11-06","space":1,"service":1,"food":1,"price":1,"title":"C"}`)
 	e.createRestaurant(ana.Token, `{"name":"Empty"}`)
 
-	want := map[string]any{"overall": 4.7, "space": 4.0, "service": 5.0, "food": 5.0, "price": 4.7}
+	want := map[string]any{"space": 4.0, "service": 5.0, "food": 5.0, "price": 4.7}
 	check := func(name string, r map[string]any) {
 		t.Helper()
 		if r["review_count"] != float64(3) {
@@ -1467,7 +1466,7 @@ func TestRestaurantRating(t *testing.T) {
 	check("list", page.Items[1])
 }
 
-func TestListRestaurantsByOverall(t *testing.T) {
+func TestListRestaurantsByFood(t *testing.T) {
 	t.Parallel()
 	e := newEnv(t, testOptions)
 	ana := e.signUp("ana@example.com", "Ana")
@@ -1505,15 +1504,15 @@ func TestListRestaurantsByOverall(t *testing.T) {
 	}
 
 	for query, want := range map[string]string{
-		"sort=-overall":                 "High,Mid,Low,None",
-		"sort=overall":                  "Low,Mid,High,None",
-		"sort=-overall&limit=1":         "High,Mid,Low,None",
-		"sort=overall&limit=1":          "Low,Mid,High,None",
-		"sort=name&overall[gte]=6.5":    "High,Mid",
-		"sort=name&overall[gt]=6.5":     "High",
-		"sort=name&overall[eq]=8.5":     "High",
-		"sort=name&overall[lt]=5":       "Low",
-		"sort=-overall&overall[lte]=10": "High,Mid,Low",
+		"sort=-food":              "High,Mid,Low,None",
+		"sort=food":               "Low,Mid,High,None",
+		"sort=-food&limit=1":      "High,Mid,Low,None",
+		"sort=food&limit=1":       "Low,Mid,High,None",
+		"sort=name&food[gte]=7":   "High,Mid",
+		"sort=name&food[gt]=7":    "High",
+		"sort=name&food[eq]=8.5":  "High",
+		"sort=name&food[lt]=5":    "Low",
+		"sort=-food&food[lte]=10": "High,Mid,Low",
 	} {
 		if got := names(query); got != want {
 			t.Errorf("%s: %s, want %s", query, got, want)
@@ -1522,30 +1521,30 @@ func TestListRestaurantsByOverall(t *testing.T) {
 	lowPath := "/v1/restaurants/" + low + "/reviews/" + lowReview
 	e.expect(request{method: "PATCH", path: lowPath, body: scores(10), token: ana.Token}, http.StatusOK)
 	// Low has one review of 10. High has two reviews with an average of 8.5.
-	if got := names("sort=-overall"); got != "Low,High,Mid,None" {
+	if got := names("sort=-food"); got != "Low,High,Mid,None" {
 		t.Errorf("after update: %s", got)
 	}
-	if got := names("sort=overall&limit=1"); got != "Mid,High,Low,None" {
+	if got := names("sort=food&limit=1"); got != "Mid,High,Low,None" {
 		t.Errorf("ascending after update: %s", got)
 	}
-	if got := names("sort=name&overall[eq]=10"); got != "Low" {
+	if got := names("sort=name&food[eq]=10"); got != "Low" {
 		t.Errorf("filter after update: %s", got)
 	}
 	e.expect(request{method: "DELETE", path: lowPath, token: ana.Token}, http.StatusNoContent)
-	if got := names("sort=-overall"); got != "High,Mid,Low,None" && got != "High,Mid,None,Low" {
+	if got := names("sort=-food"); got != "High,Mid,Low,None" && got != "High,Mid,None,Low" {
 		t.Errorf("after delete: %s", got)
 	}
-	if got := names("sort=name&overall[gte]=1"); got != "High,Mid" {
+	if got := names("sort=name&food[gte]=1"); got != "High,Mid" {
 		t.Errorf("filter after delete: %s", got)
 	}
 
-	for _, query := range []string{"overall[gte]=0", "overall[gte]=11", "overall[gte]=x", "overall[gte]=NaN", "overall[lt]=Inf", "overall[gt]=-Inf", "sort=rating"} {
+	for _, query := range []string{"food[gte]=0", "food[gte]=11", "food[gte]=x", "food[gte]=NaN", "food[lt]=Inf", "food[gt]=-Inf", "sort=rating", "sort=-overall", "overall[gte]=5"} {
 		e.expect(request{method: "GET", path: "/v1/restaurants?" + query}, http.StatusBadRequest)
 	}
-	e.expect(request{method: "GET", path: "/v1/restaurant-reviews?overall[gte]=0"}, http.StatusBadRequest)
+	e.expect(request{method: "GET", path: "/v1/restaurant-reviews?food[gte]=0"}, http.StatusBadRequest)
 }
 
-func TestOverallCountsEachReviewerOnce(t *testing.T) {
+func TestRatingCountsEachReviewerOnce(t *testing.T) {
 	t.Parallel()
 	e := newEnv(t, testOptions)
 	ana := e.signUp("ana@example.com", "Ana")
@@ -1568,7 +1567,7 @@ func TestOverallCountsEachReviewerOnce(t *testing.T) {
 
 	got := e.expect(request{method: "GET", path: "/v1/restaurants/" + often}, http.StatusOK).object(t)
 	rating := got["rating"].(map[string]any)
-	if rating["overall"] != 8.0 || rating["food"] != 8.0 || got["review_count"] != 5.0 {
+	if rating["food"] != 8.0 || got["review_count"] != 5.0 {
 		t.Errorf("often: rating %v, review_count %v, want 8 and 5", rating, got["review_count"])
 	}
 
@@ -1592,10 +1591,10 @@ func TestOverallCountsEachReviewerOnce(t *testing.T) {
 		return strings.Join(out, ",")
 	}
 	for query, want := range map[string]string{
-		"sort=-overall":               "Often,Pair,Single",
-		"sort=overall":                "Single,Pair,Often",
-		"sort=name&overall[eq]=8":     "Often,Pair,Single",
-		"sort=-overall&overall[gt]=8": "",
+		"sort=-food":            "Often,Pair,Single",
+		"sort=food":             "Single,Pair,Often",
+		"sort=name&food[eq]=8":  "Often,Pair,Single",
+		"sort=-food&food[gt]=8": "",
 	} {
 		if got := names(query); got != want {
 			t.Errorf("%s: %s, want %s", query, got, want)

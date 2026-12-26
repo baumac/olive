@@ -30,7 +30,7 @@ var pantryItemSubject = newSubject(subject{
 
 var pantryItemSorts = map[string]sortField{
 	"name":      textSort("pantry_items", "name"),
-	"overall":   pantryItemSubject.overallSort,
+	"taste":     pantryItemSubject.mainScoreSort,
 	"relevance": relevanceSort,
 	"created":   columnSort("pantry_items", "created"),
 	"updated":   columnSort("pantry_items", "updated"),
@@ -56,7 +56,8 @@ func (s *Server) ListPantryItems(ctx context.Context, req oliveapi.ListPantryIte
 	if detail != "" {
 		return bad(detail)
 	}
-	if detail := overallDetail(p.Overall); detail != "" {
+	averages := averageRanges{"taste": p.Taste, "aroma": p.Aroma, "texture": p.Texture, "value": p.Value}
+	if detail := averages.detail(); detail != "" {
 		return bad(detail)
 	}
 	p.Limit, p.Cursor, p.Sort = nil, nil, &sort
@@ -71,10 +72,7 @@ func (s *Server) ListPantryItems(ctx context.Context, req oliveapi.ListPantryIte
 
 	w := newWhere()
 	search.filter(w)
-	if p.Overall != nil || sortsBy(sort, "overall") {
-		w.joinOverall(pantryItemSubject)
-	}
-	w.compare(pantryItemSubject.overallColumn(), averageComparisons(p.Overall))
+	w.averageFilters(pantryItemSubject, sort, averages)
 	w.categoryFilters(p.CategoryEq, p.CategoryIn)
 	w.tagFilters(pantryItemSubject, p.TagsHas, p.TagsHasAny, p.TagsHasAll)
 	w.idFilters("pantry_items", "creator", p.CreatorEq, p.CreatorIn)
@@ -240,7 +238,6 @@ func (s *Server) DeletePantryItem(ctx context.Context, req oliveapi.DeletePantry
 type pantryItemRating struct {
 	PantryItem string  `db:"pantry_item"`
 	Count      int     `db:"count"`
-	Overall    float64 `db:"overall"`
 	Taste      float64 `db:"taste"`
 	Aroma      float64 `db:"aroma"`
 	Texture    float64 `db:"texture"`
@@ -248,7 +245,7 @@ type pantryItemRating struct {
 }
 
 func (r pantryItemRating) toAPI() oliveapi.PantryItemRating {
-	return oliveapi.PantryItemRating{Overall: r.Overall, Taste: r.Taste, Aroma: r.Aroma, Texture: r.Texture, Value: r.Value}
+	return oliveapi.PantryItemRating{Taste: r.Taste, Aroma: r.Aroma, Texture: r.Texture, Value: r.Value}
 }
 
 // pantryItems gets the creators, the ratings, the covers, the favorites, and

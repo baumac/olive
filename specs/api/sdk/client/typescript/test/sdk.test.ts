@@ -134,12 +134,12 @@ describe('reviews', () => {
 
 describe('restaurant rating', () => {
   it('keeps a null rating and reads the averages', async () => {
-    const rated = { ...restaurant, review_count: 2, rating: { overall: 7.6, space: 7.5, service: 8.5, food: 9, price: 5.5 } }
+    const rated = { ...restaurant, review_count: 2, rating: { space: 7.5, service: 8.5, food: 9, price: 5.5 } }
     const { config } = fakeFetch(200, { items: [restaurant, rated], next_cursor: null })
     const page = await new RestaurantsApi(config).listRestaurants({})
     expect(page.items[0].rating).toBeNull()
     expect(page.items[1].reviewCount).toBe(2)
-    expect(page.items[1].rating?.overall).toBe(7.6)
+    expect(page.items[1].rating?.food).toBe(9)
   })
 })
 

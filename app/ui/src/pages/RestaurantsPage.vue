@@ -52,7 +52,7 @@ const filterDefs = computed(() => (listFilter.value ? [...restaurantFilterDefs, 
 const { filters, sort, active, sortOptions } = useListQuery(
   filterDefs,
   () => (origin.value ? [nearestSort, ...restaurantSortOptions] : restaurantSortOptions),
-  () => (origin.value ? nearestSort.value : '-overall'),
+  () => (origin.value ? nearestSort.value : restaurantSortOptions[0]!.value),
   searchRelevance,
   ['view', 'at'],
   oldRestaurantSortOptions,
@@ -267,8 +267,8 @@ const markers = computed(() =>
     id: r.id,
     latitude: r.location.latitude,
     longitude: r.location.longitude,
-    label: `${r.name}, ${r.rating ? formatScore(r.rating.overall) : 'No reviews yet'}`,
-    score: r.rating?.overall ?? null,
+    label: `${r.name}, ${r.rating ? formatScore(r.rating.food) : 'No reviews yet'}`,
+    score: r.rating?.food ?? null,
   })),
 )
 

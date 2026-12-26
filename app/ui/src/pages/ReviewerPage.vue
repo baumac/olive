@@ -43,16 +43,16 @@ const counts = computed(() => {
   ].join(' · ')
 })
 
-// averages has the average score of each kind with reviews.
+// averages has the average main score of each kind with reviews.
 const averages = computed(() => {
   const r = reviewer.data.value
   if (!r) {
     return []
   }
   return [
-    { value: r.restaurantAverageOverall, label: 'Average restaurant score', text: 'for restaurants' },
-    { value: r.recipeAverageOverall, label: 'Average recipe score', text: 'for recipes' },
-    { value: r.pantryItemAverageOverall, label: 'Average pantry score', text: 'for the pantry' },
+    { value: r.restaurantAverageFood, label: 'Average restaurant food score', text: 'for restaurant food' },
+    { value: r.recipeAverageTaste, label: 'Average recipe taste score', text: 'for recipe taste' },
+    { value: r.pantryItemAverageTaste, label: 'Average pantry taste score', text: 'for pantry taste' },
   ].filter((a): a is { value: number; label: string; text: string } => a.value !== null)
 })
 

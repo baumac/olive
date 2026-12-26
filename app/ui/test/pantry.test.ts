@@ -9,9 +9,8 @@ import { listsApi, pantryApi, recipesApi, restaurantsApi, tagsApi } from '@/lib/
 import { changedProperties, propertyLabel, undoChange, valueText } from '@/lib/history'
 import { listCountText } from '@/lib/lists'
 import { categoryLabel, pantryFilterParams, pantryItemMeta } from '@/lib/pantry'
-import { pantryItemReviewFilterParams, reviewFilterDefsOf } from '@/lib/reviewFilters'
+import { reviewFilterDefsOf, reviewFilterParamsOf } from '@/lib/reviewFilters'
 import { kindOf, kindOfQuery, parentNameOf, reviewPathOf } from '@/lib/reviewKinds'
-import { overallOf, pantryItemScoreFields } from '@/lib/reviews'
 import { clearSession, saveSession } from '@/lib/session'
 import NewReviewPage from '@/pages/NewReviewPage.vue'
 import PantryItemFormPage from '@/pages/PantryItemFormPage.vue'
@@ -31,7 +30,7 @@ const item: PantryItem = {
   tags: new Set(['white']),
   creator: { id: 'u5n1c8r3t6y0b2e', name: 'Ana' },
   reviewCount: 2,
-  rating: { overall: 8.1, taste: 8.5, aroma: 8, texture: 7.5, value: 8.5 },
+  rating: { taste: 8.5, aroma: 8, texture: 7.5, value: 8.5 },
   cover: null,
   favorite: false,
   ownReviewCount: 1,
@@ -44,7 +43,6 @@ const review: PantryItemReview = {
   pantryItem: item.id,
   pantryItemName: item.name,
   date: '2026-11-23',
-  overall: 8.25,
   taste: 9,
   aroma: 8,
   texture: 7,
@@ -92,20 +90,18 @@ describe('pantry helpers', () => {
   })
 
   it('changes the pantry filters to the parameters of the SDK', () => {
-    expect(pantryFilterParams({ search: 'riesling', tags: ['white'], overall: '8', list: 'l7d2f9h4j1k8m3p' }, 'wine')).toEqual({
+    expect(pantryFilterParams({ search: 'riesling', tags: ['white'], taste: '9', aroma: '7', texture: '6', value: '5', list: 'l7d2f9h4j1k8m3p' }, 'wine')).toEqual({
       search: 'riesling',
       tagsHasAny: ['white'],
-      overall: { gte: 8 },
+      taste: { gte: 9 },
+      aroma: { gte: 7 },
+      texture: { gte: 6 },
+      value: { gte: 5 },
       categoryEq: 'wine',
       listEq: 'l7d2f9h4j1k8m3p',
     })
-    expect(pantryItemReviewFilterParams({ aroma: '7' })).toMatchObject({ aroma: { gte: 7 }, texture: undefined })
-    expect(reviewFilterDefsOf('pantryItem').map((d) => d.key)).toEqual(['search', 'overall', 'taste', 'aroma', 'texture', 'value'])
-  })
-
-  it('gives the overall of the four tasting scores', () => {
-    expect(overallOf({ taste: 9, aroma: 8, texture: 7, value: 9 }, pantryItemScoreFields)).toBe(8.3)
-    expect(overallOf({ taste: 9, aroma: 8, texture: null, value: 9 }, pantryItemScoreFields)).toBeNull()
+    expect(reviewFilterParamsOf('pantryItem', { aroma: '7' })).toEqual({ search: undefined, aroma: { gte: 7 } })
+    expect(reviewFilterDefsOf('pantryItem').map((d) => d.key)).toEqual(['search', 'taste', 'aroma', 'texture', 'value'])
   })
 
   it('knows the kind and the paths of a tasting', () => {
@@ -323,7 +319,7 @@ describe('TagPage', () => {
     await flushPromises()
     expect(w.text()).toContain('1 pantry item')
     expect(w.findAll('h2').map((h) => h.text())).toEqual(['Pantry'])
-    expect(pantry.mock.calls[0]![0]).toMatchObject({ tagsHas: 'aged', sort: '-overall' })
+    expect(pantry.mock.calls[0]![0]).toMatchObject({ tagsHas: 'aged', sort: '-taste' })
     expect(restaurants).not.toHaveBeenCalled()
     expect(recipes).not.toHaveBeenCalled()
     expect(w.findAll('a').find((a) => a.text().includes('Sort and filter'))!.attributes('href')).toBe('/pantry?tags=aged')

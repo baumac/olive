@@ -14,7 +14,6 @@ const review: RestaurantReview = {
   restaurant: 'k3x9m2p7q1w8z4a',
   restaurantName: "Luigi's Trattoria",
   date: '2024-11-06',
-  overall: 7.5,
   space: 7,
   service: 9,
   food: 8,
@@ -59,10 +58,10 @@ function attach() {
 }
 
 describe('ReviewCard', () => {
-  it('shows the overall score first and links the reviewer', async () => {
+  it('shows only the food score and links the reviewer', async () => {
     const w = mount(ReviewCard, { props: { review, showCreator: true }, attachTo: attach() })
     const labels = w.findAll('[role=img]').map((e) => e.attributes('aria-label'))
-    expect(labels).toEqual(['Overall: 7.5 out of 10'])
+    expect(labels).toEqual(['Food: 8 out of 10'])
     const link = w.findAll('a').find((a) => a.text() === 'Ana')
     expect(link?.attributes('href')).toBe('/reviewers/u5n1c8r3t6y0b2e')
     await expectAccessible(w.element)
@@ -107,13 +106,13 @@ describe('ReviewerPage', () => {
       id: 'u5n1c8r3t6y0b2e',
       name: 'Ana',
       restaurantReviewCount: 1,
-      restaurantAverageOverall: 7.6,
+      restaurantAverageFood: 8.2,
       restaurantCount: 0,
       recipeReviewCount: 0,
-      recipeAverageOverall: null,
+      recipeAverageTaste: null,
       recipeCount: 0,
       pantryItemReviewCount: 0,
-      pantryItemAverageOverall: null,
+      pantryItemAverageTaste: null,
       pantryItemCount: 0,
       listCount: 1,
     })
@@ -121,7 +120,7 @@ describe('ReviewerPage', () => {
     const restaurants = vi.spyOn(restaurantsApi, 'listRestaurants')
     const w = await mountPage('u5n1c8r3t6y0b2e')
     expect(w.get('h1').text()).toBe('Ana')
-    expect(w.find('[aria-label="Average restaurant score: 7.6 out of 10"]').exists()).toBe(true)
+    expect(w.find('[aria-label="Average restaurant food score: 8.2 out of 10"]').exists()).toBe(true)
     expect(w.text()).toContain('1 visit · 0 cooks · 0 tastings · 1 list')
     expect(w.text()).not.toContain('added')
     expect(restaurants).not.toHaveBeenCalled()
@@ -140,13 +139,13 @@ describe('ReviewerPage', () => {
       id: 'u2g6k0m4o8q1s5w',
       name: 'Joe',
       restaurantReviewCount: 0,
-      restaurantAverageOverall: null,
+      restaurantAverageFood: null,
       restaurantCount: 0,
       recipeReviewCount: 0,
-      recipeAverageOverall: null,
+      recipeAverageTaste: null,
       recipeCount: 0,
       pantryItemReviewCount: 0,
-      pantryItemAverageOverall: null,
+      pantryItemAverageTaste: null,
       pantryItemCount: 0,
       listCount: 1,
     })
@@ -162,13 +161,13 @@ describe('ReviewerPage', () => {
       id: 'u2g6k0m4o8q1s5w',
       name: 'Joe',
       restaurantReviewCount: 0,
-      restaurantAverageOverall: null,
+      restaurantAverageFood: null,
       restaurantCount: 2,
       recipeReviewCount: 0,
-      recipeAverageOverall: null,
+      recipeAverageTaste: null,
       recipeCount: 0,
       pantryItemReviewCount: 0,
-      pantryItemAverageOverall: null,
+      pantryItemAverageTaste: null,
       pantryItemCount: 0,
       listCount: 1,
     })
@@ -188,13 +187,13 @@ describe('ReviewerPage', () => {
       id: 'u2g6k0m4o8q1s5w',
       name: 'Joe',
       restaurantReviewCount: 0,
-      restaurantAverageOverall: null,
+      restaurantAverageFood: null,
       restaurantCount: 1,
       recipeReviewCount: 0,
-      recipeAverageOverall: null,
+      recipeAverageTaste: null,
       recipeCount: 0,
       pantryItemReviewCount: 0,
-      pantryItemAverageOverall: null,
+      pantryItemAverageTaste: null,
       pantryItemCount: 0,
       listCount: 1,
     })
@@ -209,13 +208,13 @@ describe('ReviewerPage', () => {
       id: 'u2g6k0m4o8q1s5w',
       name: 'Joe',
       restaurantReviewCount: 0,
-      restaurantAverageOverall: null,
+      restaurantAverageFood: null,
       restaurantCount: 1,
       recipeReviewCount: 0,
-      recipeAverageOverall: null,
+      recipeAverageTaste: null,
       recipeCount: 0,
       pantryItemReviewCount: 0,
-      pantryItemAverageOverall: null,
+      pantryItemAverageTaste: null,
       pantryItemCount: 0,
       listCount: 1,
     })

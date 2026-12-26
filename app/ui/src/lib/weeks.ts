@@ -1,7 +1,7 @@
 import type { Photo } from '@olive/sdk'
 import { compareEntries } from './entries'
 import { formatCount, parseTimestamp } from './format'
-import { type AnyReview, type ParentSummary, type ReviewKind, kindOf, kinds, parentIdOf, parentNameOf, reviewKinds } from './reviewKinds'
+import { type AnyReview, type ParentSummary, type ReviewKind, kindOf, kinds, mainScoreOf, parentIdOf, parentNameOf, reviewKinds } from './reviewKinds'
 
 // The weeks, the digest rules, and their texts. See decision 00013.
 
@@ -205,10 +205,10 @@ function subjectKey(e: AnyReview): string {
 
 const newestFirst = compareEntries('created')
 
-// byOverall puts the higher overall first. A tie goes to the newest
+// byMainScore puts the higher main score first. A tie goes to the newest
 // created, then to the higher ID.
-function byOverall(a: AnyReview, b: AnyReview): number {
-  return b.overall - a.overall || newestFirst(a, b)
+function byMainScore(a: AnyReview, b: AnyReview): number {
+  return mainScoreOf(b).value - mainScoreOf(a).value || newestFirst(a, b)
 }
 
 function average(values: number[]): number {
@@ -224,8 +224,8 @@ export interface Lead {
   // reviewers are the names of the reviewers, the newest entry first.
   reviewers: string[]
   shared: boolean
-  // overall is the average overall of the entries.
-  overall: number
+  // score is the average main score of the entries.
+  score: number
   photo: Photo | null
   headline: string
 }
@@ -264,7 +264,7 @@ function makeLead(entries: AnyReview[]): Lead {
     entries: sorted,
     reviewers,
     shared,
-    overall: average(sorted.map((e) => e.overall)),
+    score: average(sorted.map((e) => mainScoreOf(e).value)),
     photo: sorted.find((e) => e.photos.length > 0)?.photos[0] ?? null,
     headline,
   }
@@ -281,19 +281,24 @@ export function leadOf(entries: AnyReview[]): Lead | null {
     const key = subjectKey(e)
     groups.set(key, [...(groups.get(key) ?? []), e])
   }
-  let best: { entries: AnyReview[]; reviewers: number; average: number; newest: AnyReview } | null = null
+  let best: { entries: AnyReview[]; reviewers: number; score: number; newest: AnyReview } | null = null
   for (const group of groups.values()) {
     const reviewers = new Set(group.map((e) => e.creator.id)).size
     if (reviewers < 2) {
       continue
     }
-    const candidate = { entries: group, reviewers, average: average(group.map((e) => e.overall)), newest: [...group].sort(newestFirst)[0]! }
-    if (
-      !best ||
-      candidate.reviewers > best.reviewers ||
-      (candidate.reviewers === best.reviewers &&
-        (candidate.average > best.average || (candidate.average === best.average && newestFirst(candidate.newest, best.newest) < 0)))
-    ) {
+    const candidate = {
+      entries: group,
+      reviewers,
+      score: average(group.map((e) => mainScoreOf(e).value)),
+      newest: [...group].sort(newestFirst)[0]!,
+    }
+    const order = best
+      ? candidate.reviewers - best.reviewers ||
+        candidate.score - best.score ||
+        newestFirst(best.newest, candidate.newest)
+      : 1
+    if (order > 0) {
       best = candidate
     }
   }
@@ -302,7 +307,7 @@ export function leadOf(entries: AnyReview[]): Lead | null {
   }
   const withPhotos = entries.filter((e) => e.photos.length > 0)
   const pool = withPhotos.length > 0 ? withPhotos : entries
-  return makeLead([[...pool].sort(byOverall)[0]!])
+  return makeLead([[...pool].sort(byMainScore)[0]!])
 }
 
 export interface TopScore {
@@ -315,7 +320,7 @@ export function topScoresOf(entries: AnyReview[], lead: Lead | null): TopScore[]
   const inLead = new Set(lead?.entries.map((e) => e.id) ?? [])
   const out: TopScore[] = []
   for (const kind of reviewKinds) {
-    const best = entries.filter((e) => kindOf(e) === kind && !inLead.has(e.id)).sort(byOverall)[0]
+    const best = entries.filter((e) => kindOf(e) === kind && !inLead.has(e.id)).sort(byMainScore)[0]
     if (best) {
       out.push({ kind, entry: best })
     }
@@ -428,14 +433,14 @@ export interface MemoryYear {
 
 // pickMemories ranks the entries of the week in one earlier year. With a
 // today, an entry of the same month and day goes first. Then an entry with
-// photos, then the higher overall, then the newest created.
+// photos, then the order of byMainScore.
 export function pickMemories(entries: AnyReview[], yearsBack: number, today: Day | null): Memory[] {
   const thisDay = today === null ? null : shiftYears(today, -yearsBack)
   const rank = (e: AnyReview) => [e.date === thisDay ? 0 : 1, e.photos.length > 0 ? 0 : 1] as const
   return [...entries]
     .sort((a, b) => {
       const [ra, rb] = [rank(a), rank(b)]
-      return ra[0] - rb[0] || ra[1] - rb[1] || byOverall(a, b)
+      return ra[0] - rb[0] || ra[1] - rb[1] || byMainScore(a, b)
     })
     .slice(0, memoriesPerYear)
     .map((entry) => ({ entry, onThisDay: entry.date === thisDay }))

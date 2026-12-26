@@ -96,7 +96,7 @@ The other decisions cover the implementation. Each one covers one area:
 - [00002](00002-app-server-link-previews-and-crawlers.md): the PocketBase app, the UI route, the Content Security Policy, the link previews, and robots.txt
 - [00003](00003-accounts-access-and-rate-limits.md): the sign up, the email confirmation, the approval, the session, and the rate limits
 - [00004](00004-restaurants-recipes-and-their-history.md): the restaurants, the recipes, their tags, the edit and delete rules, and the history of changes
-- [00005](00005-reviews-and-ratings.md): the reviews, the overall, and the ratings
+- [00005](00005-reviews-and-ratings.md): the reviews, the scores, and the ratings
 - [00006](00006-reviewers-and-lists.md): the reviewer pages and the lists
 - [00007](00007-photos.md): the photos, the cover, and the gallery
 - [00008](00008-places-and-maps.md): the place search, the maps, and the preferred location
