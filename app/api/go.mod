@@ -1,21 +1,21 @@
 module github.com/baumac/olive/app/api
 
-go 1.27
+go 1.27.5
 
 toolchain go1.27.5
 
 require (
 	github.com/baumac/olive/specs/api/sdk/server/go v0.0.0-00010101000000-000000000000
-	github.com/getkin/kin-openapi v0.153.0
+	github.com/getkin/kin-openapi v0.154.0
 	github.com/oapi-codegen/nullable v1.2.0
-	github.com/oapi-codegen/runtime v1.8.0
+	github.com/oapi-codegen/runtime v1.11.0
 	github.com/pocketbase/dbx v1.12.0
 	github.com/pocketbase/ozzo-validation/v4 v4.3.0
 	github.com/pocketbase/pocketbase v0.40.6
-	golang.org/x/crypto v0.60.0
-	golang.org/x/image v0.47.0
+	golang.org/x/crypto v0.62.0
+	golang.org/x/image v0.49.0
 	golang.org/x/sync v0.25.0
-	golang.org/x/text v0.44.0
+	golang.org/x/text v0.45.0
 )
 
 require (
