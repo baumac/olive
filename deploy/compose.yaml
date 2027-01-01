@@ -39,7 +39,7 @@ services:
   # The tunnel is the only way in. Do not publish the port of the app. A
   # client could then send its own CF-Connecting-IP.
   cloudflared:
-    image: cloudflare/cloudflared:2026.10.7
+    image: cloudflare/cloudflared:2026.12.2
     restart: unless-stopped
     depends_on:
       - app

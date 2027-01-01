@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # The build context is the root of the repository. See decision 00010.
 
-FROM node:22.23.5-alpine3.24 AS ui
+FROM node:26.15.1-alpine3.24 AS ui
 WORKDIR /src
 COPY package.json package-lock.json ./
 COPY specs/api/sdk/client/typescript/package.json specs/api/sdk/client/typescript/
@@ -27,7 +27,7 @@ COPY --from=ui /src/app/api/internal/webui/dist app/api/internal/webui/dist
 # PocketBase uses a SQLite driver in Go. The build needs no C compiler.
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/olive ./app/api
 
-FROM alpine:3.24.4
+FROM alpine:3.25.1
 RUN apk add --no-cache ca-certificates tzdata \
     && adduser -D -u 10001 olive \
     && mkdir /pb_data \

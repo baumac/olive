@@ -2,24 +2,24 @@ BIN := $(CURDIR)/bin
 
 # TOOLS_GO builds the tools. Its version changes the embedded spec of the Go
 # SDK. A new version gets a new folder of tools.
-TOOLS_GO := go1.27.3
+TOOLS_GO := go1.27.5
 TOOLS_BIN := $(BIN)/tools-$(TOOLS_GO)
 SPEC := specs/api/public-openapi.yaml
 
 # renovate: depName=github.com/daveshanley/vacuum
-VACUUM_VERSION := v0.33.2
+VACUUM_VERSION := v0.44.0
 VACUUM := $(TOOLS_BIN)/vacuum
 
 # renovate: depName=github.com/oapi-codegen/oapi-codegen/v2
-OAPI_CODEGEN_VERSION := v2.8.2
+OAPI_CODEGEN_VERSION := v2.9.0
 OAPI_CODEGEN := $(TOOLS_BIN)/oapi-codegen
 
 # renovate: depName=golang.org/x/vuln
-GOVULNCHECK_VERSION := v1.9.0
+GOVULNCHECK_VERSION := v1.11.0
 GOVULNCHECK := $(TOOLS_BIN)/govulncheck
 
-OPENAPI_GENERATOR_IMAGE := openapitools/openapi-generator-cli:v7.27.0
-RENOVATE_IMAGE := ghcr.io/renovatebot/renovate:44.239.1
+OPENAPI_GENERATOR_IMAGE := openapitools/openapi-generator-cli:v7.29.0
+RENOVATE_IMAGE := ghcr.io/renovatebot/renovate:45.61.0
 RENOVATE_REPORT := $(BIN)/renovate-report.json
 
 COVERAGE_APP := $(BIN)/coverage-app.out
